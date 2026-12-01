@@ -1,11 +1,23 @@
 import { Button } from '@/components/ui/button'
-import { Pause, Play, RotateCcw, Square } from 'lucide-react'
+import { Pause, Play, RotateCcw, SkipForward, Square } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { SendAction } from './game'
-import { playerLabel, remainingTime, type Game } from './game-state'
+import { placeOf, playerLabel, type Game } from './game-state'
+import { remainingTime, type NextSpeech, type Timer } from './local-timer'
 
-export function SpeechTimer({ game, send }: { game: Game; send: SendAction }) {
-  const { timer } = game
+export function SpeechTimer({
+  game,
+  timer,
+  nextSpeech,
+  onNextSpeech,
+  send,
+}: {
+  game: Game
+  timer: Timer
+  nextSpeech: NextSpeech | null
+  onNextSpeech: () => void
+  send: SendAction
+}) {
   const [now, setNow] = useState(Date.now)
   useEffect(() => {
     const deadline = timer.deadline
@@ -31,16 +43,13 @@ export function SpeechTimer({ game, send }: { game: Game; send: SendAction }) {
     ':' +
     String(seconds % 60).padStart(2, '0')
   const speaker =
-    left > 0 && timer.speaker !== null
-      ? 'Говорит ' + playerLabel(game, timer.speaker)
-      : null
+    timer.speaker === null ? null : playerLabel(game, timer.speaker)
   const status =
-    speaker ??
-    (timer.mode === 'countdown'
+    timer.mode === 'countdown'
       ? 'Общий отсчёт'
-      : left === 0
-        ? 'Время вышло'
-        : 'Таймер речи')
+      : speaker
+        ? (left === 0 ? 'Последним говорил ' : 'Говорит ') + speaker
+        : 'Таймер речи'
 
   return (
     <section className="judge-panel judge-timer" aria-label="Таймер">
@@ -86,9 +95,30 @@ export function SpeechTimer({ game, send }: { game: Game; send: SendAction }) {
         >
           <RotateCcw aria-hidden="true" />
         </Button>
+        <Button
+          className="judge-compact judge-primary"
+          aria-label="Следующий говорящий"
+          aria-keyshortcuts="N Т"
+          title={
+            nextSpeech
+              ? playerLabel(game, nextSpeech.id) + ' · N / Т'
+              : 'Нет следующего говорящего'
+          }
+          disabled={!nextSpeech}
+          onClick={onNextSpeech}
+        >
+          <SkipForward aria-hidden="true" />
+          {nextSpeech
+            ? 'Следующий · №' +
+              placeOf(game, nextSpeech.id) +
+              ' · ' +
+              nextSpeech.duration +
+              ' с'
+            : 'Следующий'}
+        </Button>
       </div>
       <div className="judge-controls" role="group" aria-label="Общий отсчёт">
-        {([10, 20, 60] as const).map((duration) => (
+        {([10, 20, 40, 60] as const).map((duration) => (
           <Button
             className="judge-compact judge-secondary"
             key={duration}

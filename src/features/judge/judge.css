@@ -11,6 +11,7 @@
   --judge-accent: #efbd79;
   --judge-ink: #25190d;
   --judge-danger: #f09a92;
+  --judge-positive: #8ed5a3;
   color: var(--judge-text);
 }
 
@@ -55,36 +56,15 @@
   gap: 16px;
 }
 
-.judge-header h1 {
-  margin-inline-end: auto;
-  font-size: clamp(16px, 2vw, 22px);
-  font-weight: 680;
-  letter-spacing: -0.035em;
-}
-
 .judge-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  font-size: 17px;
-  font-weight: 720;
-  letter-spacing: -0.035em;
+  display: block;
+  flex: 0 0 auto;
+  margin-inline-end: auto;
 }
 
-.judge-brand > span {
-  display: grid;
-  width: 30px;
-  height: 30px;
-  place-items: center;
-  border-radius: 9px;
-  background: var(--judge-accent);
-  color: var(--judge-ink);
-}
-
-.judge-brand svg {
-  width: 17px;
-  height: 17px;
-  fill: currentColor;
+.judge-brand-image {
+  width: 116px;
+  height: auto;
 }
 
 .judge-result {
@@ -327,25 +307,6 @@
   accent-color: var(--judge-accent);
 }
 
-.judge-seating-fields {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
-  gap: 7px;
-}
-
-.judge-seating-fields label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--judge-muted);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-}
-
-.judge-seating-fields span {
-  width: 16px;
-}
-
 .judge-table-wrap {
   overflow-x: auto;
 }
@@ -375,11 +336,25 @@
   border-bottom: 0;
 }
 
+.judge-table tbody tr[data-out='true'] {
+  background: var(--judge-bg);
+  color: var(--judge-muted);
+}
+
+.judge-table
+  tbody
+  tr[data-out='true']
+  :is(
+    .judge-player-nick,
+    .judge-stepper,
+    .judge-compact:not([aria-pressed='true']),
+    .judge-icon-button:not(.judge-remove-player, [aria-pressed='true'])
+  ) {
+  color: var(--judge-muted);
+}
+
 .judge-table tbody tr[data-speaking='true'] {
   background: #393023;
-}
-.judge-table tbody tr[data-out='true'] .judge-player-name {
-  color: var(--judge-muted);
 }
 
 .judge-seat-number {
@@ -398,25 +373,41 @@
   text-align: left;
 }
 
-.judge-player-name {
-  display: grid;
-  justify-items: start;
-  max-width: 100%;
-  padding: 2px;
-  background: transparent;
-  color: var(--judge-text);
-  font-size: 13px;
-  line-height: 1.15;
-  text-align: left;
-  overflow-wrap: anywhere;
-  cursor: pointer;
+.judge-player-nick {
+  width: min(100%, 104px);
+  min-width: 0;
+  padding-inline: 5px;
 }
 
-.judge-player-name:hover:not(:disabled) {
-  background: var(--judge-hover);
+.judge-player-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: #272d37;
+  color: #b7c1d0;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
 }
 
-.judge-player-name small,
+.judge-player-status[data-status='killed'] {
+  background: #32262b;
+  color: #e2b8b2;
+}
+
+.judge-player-status[data-status='voted'] {
+  background: #332b22;
+  color: #dccaac;
+}
+
+.judge-player-status svg {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+
 .judge-reports-table small {
   display: block;
   color: var(--judge-muted);
@@ -428,8 +419,10 @@
   gap: 3px;
 }
 .judge-speech-options .judge-compact {
-  min-height: 23px;
-  padding: 2px 4px;
+  min-width: 38px;
+  min-height: 32px;
+  padding: 3px 6px;
+  font-size: 13px;
   white-space: nowrap;
 }
 
@@ -461,6 +454,24 @@
 
 .judge-tech output {
   color: var(--judge-danger);
+}
+
+.judge-table [data-score='bonus'] {
+  color: var(--judge-positive);
+}
+
+.judge-table :is([data-score='penalty'], [data-score='technical']) {
+  color: var(--judge-danger);
+}
+
+.judge .judge-remove-player {
+  color: var(--judge-danger);
+}
+
+.judge .judge-remove-player[aria-pressed='true'],
+.judge .judge-remove-player[aria-pressed='true']:hover:not(:disabled) {
+  border-color: var(--judge-danger);
+  background: #492426;
 }
 .judge-score {
   width: 56px;
@@ -523,12 +534,67 @@
   min-width: 40px;
 }
 
+.judge-reports-table [data-report-field='red'] {
+  --report-color: var(--judge-danger);
+  --report-fill: #492426;
+  --report-border: #b8615d;
+}
+
+.judge-reports-table [data-report-field='black'] {
+  --report-color: #e0e3ed;
+  --report-fill: #0e0f14;
+  --report-border: #777e8d;
+}
+
+.judge-reports-table [data-report-field='sheriff'] {
+  --report-color: var(--judge-accent);
+  --report-fill: #3a2c20;
+  --report-border: #9c7854;
+}
+
+.judge-reports-table th[data-report-field] {
+  color: var(--report-color);
+}
+
+.judge-reports-table .judge-report-picks[data-filled='true'],
+.judge-reports-table [data-report-field] .judge-picker [aria-pressed='true'] {
+  border-color: var(--report-border);
+  background: var(--report-fill);
+  color: var(--report-color);
+}
+
 .judge-ballot-row {
   padding: 8px;
 }
 .judge-ballot-heading {
   justify-content: space-between;
   font-size: 13px;
+}
+
+.judge-lift-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.judge-lift-choice {
+  min-height: 48px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.judge-lift-choice[data-choice='lift'] {
+  background: #b52e32;
+  color: #fff;
+}
+
+.judge-lift-choice[data-choice='stay'] {
+  background: #7cb518;
+  color: #10200a;
+}
+
+.judge-lift-choice:hover:not(:disabled) {
+  filter: brightness(1.12);
 }
 .judge-vote-number {
   width: 49px;
@@ -611,11 +677,12 @@
 
 @media (min-width: 1380px) {
   .judge-player {
-    display: flex;
+    grid-template-columns: minmax(76px, 104px) auto;
     align-items: center;
-    justify-content: space-between;
   }
   .judge-speech-options {
+    grid-column: 2;
+    grid-row: 1;
     flex-wrap: nowrap;
   }
 }
@@ -631,14 +698,11 @@
     gap: 7px;
     flex-wrap: wrap;
   }
-  .judge-brand {
-    font-size: 0;
+  .judge-brand-image {
+    width: 84px;
   }
   .judge-result {
     display: none;
-  }
-  .judge-header h1 {
-    font-size: 17px;
   }
   .judge-table :is(th, td) {
     padding-inline: 2px;

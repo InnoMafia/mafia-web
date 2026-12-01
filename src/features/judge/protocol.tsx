@@ -8,7 +8,6 @@ import {
   type Game,
   type Vote,
 } from './game-state'
-import { election } from './vote-state'
 
 const voteCounts = Array.from({ length: 11 }, (_, count) => count)
 const roundLabels = { main: 'Основное голосование', runoff: 'Переголосование' }
@@ -172,7 +171,7 @@ function EditRoundButtons({
 }
 
 function Ballot({ game, send }: { game: Game; send: SendAction }) {
-  const { day, round, votes, electorate } = election(game)
+  const { day, round, votes, electorate } = game.election
   const review = game.review
   const voteTotal = votes.reduce((sum, vote) => sum + (vote.count ?? 0), 0)
   return (
@@ -184,18 +183,24 @@ function Ballot({ game, send }: { game: Game; send: SendAction }) {
             После переголосования снова поровну.{' '}
             {day.tied.map((id) => playerLabel(game, id)).join(', ')}
           </p>
-          <div className="judge-controls">
+          <div
+            className="judge-lift-actions"
+            role="group"
+            aria-label="Решение по подъёму стола"
+          >
             <Button
-              className="judge-compact judge-primary"
+              className="judge-lift-choice"
+              data-choice="lift"
               onClick={() => send({ type: 'lift', eliminate: true })}
             >
-              Поднять всех
+              Подняли
             </Button>
             <Button
-              className="judge-compact judge-secondary"
+              className="judge-lift-choice"
+              data-choice="stay"
               onClick={() => send({ type: 'lift', eliminate: false })}
             >
-              Оставить всех
+              Оставили
             </Button>
           </div>
         </>

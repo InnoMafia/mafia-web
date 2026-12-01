@@ -1,23 +1,21 @@
 import { Button } from '@/components/ui/button'
-import { Dialog } from '@base-ui/react/dialog'
-import { ThumbsUp } from 'lucide-react'
+import { Moon, ThumbsUp, UserMinus, Vote, X } from 'lucide-react'
 import { Fragment, useState } from 'react'
-import { nominationNeedsConfirmation, type SendAction } from './game'
+import type { SendAction } from './game'
 import {
   currentDay,
   placeOf,
   playerLabel,
   roleLabels,
   roles,
-  shotNight,
   statusLabels,
-  statusOf,
-  technicalPoints,
   type Game,
   type Player,
 } from './game-state'
 
 import { PlayerPicker } from './player-picker'
+import type { Timer } from './local-timer'
+import { PlayerNameField, ShuffleSeating } from './seating'
 
 type ScoreField = 'bonus' | 'penalty' | 'technical'
 
@@ -25,6 +23,12 @@ const scoreLabels: Record<ScoreField, string> = {
   bonus: 'Допы',
   penalty: 'Минус',
   technical: 'Тех. минус',
+}
+
+const exitIcons = {
+  killed: Moon,
+  voted: Vote,
+  removed: UserMinus,
 }
 
 function decimal(value: number) {
@@ -47,6 +51,7 @@ function ScoreInput({
     <input
       key={value}
       className="judge-field judge-score"
+      data-score={field}
       aria-label={scoreLabels[field] + ', игрок ' + place}
       defaultValue={value ? decimal(value) : ''}
       placeholder="0,00"
@@ -91,17 +96,19 @@ function ScoreInput({
 function TechnicalScore({
   player,
   place,
+  technical,
   send,
 }: {
   player: Player
   place: number
+  technical: number
   send: SendAction
 }) {
   return (
     <div className="judge-tech">
       {player.techFouls.length > 0 ? (
         <output aria-label={'Тех. минус, игрок ' + place}>
-          −{decimal(technicalPoints(player))}
+          −{decimal(technical)}
         </output>
       ) : (
         <ScoreInput
@@ -147,17 +154,17 @@ function TechnicalScore({
 
 export function PlayerTable({
   game,
+  timer,
   timerActive,
   send,
 }: {
   game: Game
+  timer: Timer
   timerActive: boolean
   send: SendAction
 }) {
   const [mode, setMode] = useState<'game' | 'points'>('game')
-  const [expanded, setExpanded] = useState<number | null>(null)
   const [bestMoveOwner, setBestMoveOwner] = useState<number | null>(null)
-  const [nomination, setNomination] = useState<number | null>(null)
   const day = currentDay(game)
   const nominations =
     day.stage === 'lift'
@@ -176,6 +183,7 @@ export function PlayerTable({
         <span className="judge-muted">
           Открывает {playerLabel(game, day.opener)}
         </span>
+        <ShuffleSeating game={game} send={send} />
         <div
           className="judge-mode judge-controls"
           role="group"
@@ -222,14 +230,25 @@ export function PlayerTable({
                   Роль
                 </th>
               )}
-              <th className="judge-score-column" scope="col">
+              <th className="judge-score-column" scope="col" data-score="bonus">
                 Допы
               </th>
-              <th className="judge-score-column" scope="col">
+              <th
+                className="judge-score-column"
+                scope="col"
+                data-score="penalty"
+              >
                 Минус
               </th>
-              <th className="judge-score-column" scope="col">
+              <th
+                className="judge-score-column"
+                scope="col"
+                data-score="technical"
+              >
                 Тех. минус
+              </th>
+              <th scope="col">
+                <span className="sr-only">Удаление</span>
               </th>
             </tr>
           </thead>
@@ -237,9 +256,11 @@ export function PlayerTable({
             {game.players.map((player, index) => {
               const id = player.seat
               const place = index + 1
-              const status = statusOf(game, player)
-              const speaking = game.timer.speaker === id && timerActive
-              const colspan = game.hideRoles ? 8 : 9
+              const { status, shotNight, technical } = game.playerViews[id]
+              const ExitIcon = status === 'alive' ? null : exitIcons[status]
+              const manuallyRemoved = player.status === 'removed'
+              const speaking = timer.speaker === id && timerActive
+              const colspan = game.hideRoles ? 9 : 10
               return (
                 <Fragment key={id}>
                   <tr data-out={status !== 'alive'} data-speaking={speaking}>
@@ -254,11 +275,7 @@ export function PlayerTable({
                           day.stage !== 'main' ||
                           Boolean(game.review)
                         }
-                        onClick={() =>
-                          nominationNeedsConfirmation(game, id, Date.now())
-                            ? setNomination(id)
-                            : send({ type: 'nominate', id })
-                        }
+                        onClick={() => send({ type: 'nominate', id })}
                       >
                         <ThumbsUp aria-hidden="true" />
                       </Button>
@@ -272,24 +289,23 @@ export function PlayerTable({
                     </th>
                     <td className="judge-player-cell">
                       <div className="judge-player">
-                        <Button
-                          className="judge-player-name"
-                          disabled={!player.name}
-                          aria-expanded={expanded === id}
-                          onClick={() =>
-                            setExpanded(expanded === id ? null : id)
-                          }
-                        >
-                          <span>{player.name || 'Свободно'}</span>
-                          {status !== 'alive' && (
-                            <small>
-                              {statusLabels[status]}
-                              {status === 'killed'
-                                ? ' · ночь ' + (shotNight(game, id) + 1)
-                                : ''}
-                            </small>
-                          )}
-                        </Button>
+                        <PlayerNameField
+                          player={player}
+                          place={place}
+                          send={send}
+                        />
+                        {ExitIcon && (
+                          <small
+                            className="judge-player-status"
+                            data-status={status}
+                          >
+                            <ExitIcon aria-hidden="true" />
+                            {statusLabels[status]}
+                            {status === 'killed'
+                              ? ' · ночь ' + (shotNight + 1)
+                              : ''}
+                          </small>
+                        )}
                         <div className="judge-controls judge-speech-options">
                           {([60, 30] as const).map((duration) => (
                             <Button
@@ -300,7 +316,7 @@ export function PlayerTable({
                                 'Речь ' + duration + ' секунд, игрок ' + place
                               }
                               aria-pressed={
-                                speaking && game.timer.duration === duration
+                                speaking && timer.duration === duration
                               }
                               onClick={() =>
                                 send({ type: 'speech', id, duration })
@@ -312,7 +328,7 @@ export function PlayerTable({
                           <Button
                             className="judge-compact judge-secondary"
                             disabled={
-                              !speaking || player.fouls >= 2 || game.timer.extra
+                              !speaking || player.fouls >= 2 || timer.extra
                             }
                             aria-label={
                               'Дополнительные 30 секунд и два фола, игрок ' +
@@ -414,53 +430,30 @@ export function PlayerTable({
                       <TechnicalScore
                         player={player}
                         place={place}
+                        technical={technical}
                         send={send}
                       />
                     </td>
+                    <td>
+                      <Button
+                        className="judge-icon-button judge-remove-player"
+                        aria-label={'Удалить игрока ' + place}
+                        aria-pressed={manuallyRemoved}
+                        title={
+                          manuallyRemoved
+                            ? 'Отменить удаление'
+                            : 'Удалить игрока'
+                        }
+                        disabled={
+                          !manuallyRemoved &&
+                          (!player.name.trim() || status !== 'alive')
+                        }
+                        onClick={() => send({ type: 'toggleRemoval', id })}
+                      >
+                        <X aria-hidden="true" />
+                      </Button>
+                    </td>
                   </tr>
-                  {expanded === id && (
-                    <tr className="judge-expanded-row">
-                      <td colSpan={colspan}>
-                        <div className="judge-controls">
-                          <Button
-                            className="judge-compact judge-secondary"
-                            aria-pressed={status === 'killed'}
-                            onClick={() => send({ type: 'shot', id })}
-                          >
-                            Убит
-                          </Button>
-                          <Button
-                            className="judge-compact judge-secondary"
-                            aria-pressed={status === 'voted'}
-                            onClick={() =>
-                              send({
-                                type: 'status',
-                                id,
-                                status: status === 'voted' ? 'alive' : 'voted',
-                              })
-                            }
-                          >
-                            Заголосован
-                          </Button>
-                          <Button
-                            className="judge-compact judge-secondary"
-                            aria-pressed={status === 'removed'}
-                            disabled={player.techFouls.length === 2}
-                            onClick={() =>
-                              send({
-                                type: 'status',
-                                id,
-                                status:
-                                  status === 'removed' ? 'alive' : 'removed',
-                              })
-                            }
-                          >
-                            Удалён
-                          </Button>
-                        </div>
-                      </td>
-                    </tr>
-                  )}
                   {bestMoveOwner === id && (
                     <tr className="judge-expanded-row">
                       <td colSpan={colspan}>
@@ -483,37 +476,6 @@ export function PlayerTable({
           </tbody>
         </table>
       </div>
-      <Dialog.Root
-        open={nomination !== null}
-        onOpenChange={(open) => {
-          if (!open) setNomination(null)
-        }}
-      >
-        <Dialog.Portal>
-          <Dialog.Backdrop className="judge-backdrop" />
-          <Dialog.Popup className="judge-dialog">
-            <Dialog.Title>Выставить ещё одного игрока?</Dialog.Title>
-            <Dialog.Description>
-              Во время этой речи уже выставили кандидата.
-            </Dialog.Description>
-            <div className="judge-controls">
-              <Dialog.Close className="judge-compact judge-secondary">
-                Отмена
-              </Dialog.Close>
-              <Button
-                className="judge-compact judge-primary"
-                onClick={() => {
-                  if (nomination !== null)
-                    send({ type: 'nominate', id: nomination, confirmed: true })
-                  setNomination(null)
-                }}
-              >
-                Выставить
-              </Button>
-            </div>
-          </Dialog.Popup>
-        </Dialog.Portal>
-      </Dialog.Root>
     </section>
   )
 }

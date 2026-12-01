@@ -1,18 +1,11 @@
 import type { SendAction } from './game'
-import { playerLabel, type Game, type Night } from './game-state'
+import { playerLabel, type Game } from './game-state'
 
 const fields = [
   ['shot', 'Отстрел'],
   ['don', 'Дон'],
   ['sheriff', 'Шериф'],
 ] as const
-
-function result(game: Game, field: keyof Night, id: number | null) {
-  const player = game.players.find((p) => p.seat === id)
-  if (!player || field === 'shot') return ''
-  if (field === 'don') return player.role === 'sheriff' ? 'Шериф' : 'Не шериф'
-  return player.role === 'mafia' || player.role === 'don' ? 'Чёрный' : 'Красный'
-}
 
 export function Nights({ game, send }: { game: Game; send: SendAction }) {
   return (
@@ -26,9 +19,8 @@ export function Nights({ game, send }: { game: Game; send: SendAction }) {
           <summary>Ночь {index + 1}</summary>
           <div className="judge-section">
             {fields.map(([field, label]) => {
-              const check = game.hideRoles
-                ? ''
-                : result(game, field, night[field])
+              const check =
+                field === 'shot' ? '' : game.shootingChecks[index][field]
               return (
                 <label className="judge-night-field" key={field}>
                   <span>

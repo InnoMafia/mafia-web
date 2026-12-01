@@ -3,14 +3,7 @@ import { AlertDialog } from '@base-ui/react/alert-dialog'
 import { Trash2 } from 'lucide-react'
 import { Fragment, useState } from 'react'
 import type { SendAction } from './game'
-import {
-  placeOf,
-  playerLabel,
-  reportFor,
-  shotNight,
-  type Game,
-  type Report,
-} from './game-state'
+import { placeOf, playerLabel, type Game } from './game-state'
 import { PlayerPicker } from './player-picker'
 
 const fields = [
@@ -64,9 +57,7 @@ export function DeathReports({ game, send }: { game: Game; send: SendAction }) {
     id: number
     field: 'red' | 'black' | 'sheriff'
   } | null>(null)
-  const reports = game.players
-    .map((p) => reportFor(game, p.seat))
-    .filter((report): report is Report => report !== undefined)
+  const reports = game.visibleReports
   const owners = game.players.filter(
     (p) => !reports.some((report) => report.player === p.seat),
   )
@@ -112,7 +103,7 @@ export function DeathReports({ game, send }: { game: Game; send: SendAction }) {
             <tr>
               <th scope="col">№</th>
               {fields.map(([field, label]) => (
-                <th key={field} scope="col">
+                <th key={field} scope="col" data-report-field={field}>
                   {label}
                 </th>
               ))}
@@ -121,7 +112,7 @@ export function DeathReports({ game, send }: { game: Game; send: SendAction }) {
           <tbody>
             {reports.map((report) => {
               const id = report.player
-              const night = shotNight(game, id)
+              const night = game.playerViews[id].shotNight
               const title = playerLabel(game, id)
               const activeField = edit?.id === id ? edit.field : null
               return (
@@ -152,9 +143,10 @@ export function DeathReports({ game, send }: { game: Game; send: SendAction }) {
                             : [report.sheriff]
                           : report[field]
                       return (
-                        <td key={field}>
+                        <td key={field} data-report-field={field}>
                           <Button
-                            className="judge-compact judge-secondary"
+                            className="judge-compact judge-secondary judge-report-picks"
+                            data-filled={ids.length > 0}
                             aria-label={label + ', протокол ' + title}
                             aria-expanded={activeField === field}
                             onClick={() =>
@@ -172,7 +164,7 @@ export function DeathReports({ game, send }: { game: Game; send: SendAction }) {
                     })}
                   </tr>
                   {activeField && (
-                    <tr>
+                    <tr data-report-field={activeField}>
                       <td colSpan={4}>
                         <PlayerPicker
                           key={activeField}

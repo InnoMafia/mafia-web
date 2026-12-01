@@ -1,11 +1,4 @@
-import {
-  placeOf,
-  shotNight,
-  technicalPoints,
-  type Game,
-  type Player,
-} from './game-state'
-import { election } from './vote-state'
+import { placeOf, type Game, type Player } from './game-state'
 
 type SeatExport = {
   position: number
@@ -28,7 +21,7 @@ export function exportProtocol(game: Game): Protocol {
   const first = game.bestMoveOrder[0] ?? game.nights[0].shot
   const bestMove =
     game.players.find(({ seat }) => seat === first)?.bestMove ?? []
-  const active = election({ ...game, review: null })
+  const active = game.currentElection
   const history = game.days.flatMap((day, index) => {
     if (!day.main.length) return []
     const display = (votes: typeof day.main) =>
@@ -64,13 +57,14 @@ export function exportProtocol(game: Game): Protocol {
               fouls: player.fouls,
               bonus: player.bonus,
               penalty: player.penalty,
-              technical: technicalPoints(player),
+              technical: game.playerViews[player.seat].technical,
             },
           ]
         : [],
     ),
     first:
-      first === null || (!bestMove.length && shotNight(game, first) < 0)
+      first === null ||
+      (!bestMove.length && game.playerViews[first].shotNight < 0)
         ? null
         : placeOf(game, first),
     bestMove: bestMove.map((id) => placeOf(game, id)),

@@ -1,40 +1,10 @@
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@base-ui/react/dialog'
-import { Download, Plus } from 'lucide-react'
+import { Download } from 'lucide-react'
 import { useState } from 'react'
 import type { SendAction } from './game'
 import { outcomes, type Game } from './game-state'
 import { bookmarklet } from './mu-export'
-
-export function NewGame({ send }: { send: SendAction }) {
-  return (
-    <Dialog.Root>
-      <Dialog.Trigger className="judge-compact judge-secondary">
-        <Plus aria-hidden="true" /> Новая игра
-      </Dialog.Trigger>
-      <Dialog.Portal>
-        <Dialog.Backdrop className="judge-backdrop" />
-        <Dialog.Popup className="judge-dialog">
-          <Dialog.Title>Новая игра</Dialog.Title>
-          <Dialog.Description>
-            Текущая рассадка и протокол будут сброшены.
-          </Dialog.Description>
-          <div className="judge-controls">
-            <Dialog.Close className="judge-compact judge-secondary">
-              Отмена
-            </Dialog.Close>
-            <Dialog.Close
-              className="judge-compact judge-primary"
-              onClick={() => send({ type: 'newGame' })}
-            >
-              Начать новую
-            </Dialog.Close>
-          </div>
-        </Dialog.Popup>
-      </Dialog.Portal>
-    </Dialog.Root>
-  )
-}
 
 export function GameActions({ game, send }: { game: Game; send: SendAction }) {
   const [address, setAddress] = useState('')
