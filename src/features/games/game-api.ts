@@ -24,7 +24,7 @@ const summarySchema = z.object({
         place: z.int(),
         name: z.string(),
         role: z.enum(roles),
-        bonus: z.number().default(0),
+        totalPoints: z.number().default(0),
       }),
     )
     .default([]),
@@ -85,6 +85,14 @@ export async function readSavedGame(
   })
   if (!data) throw new GameApiError(response.status, error?.code)
   return parseGame(data.game)
+}
+
+export async function deleteSavedGame(id: string): Promise<void> {
+  const { response, error } = await client.DELETE('/api/v1/games/{id}', {
+    params: { path: { id } },
+  })
+  if (!response.ok && response.status !== 404)
+    throw new GameApiError(response.status, error?.code)
 }
 
 export async function applyGameAction(

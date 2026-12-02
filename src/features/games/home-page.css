@@ -1,0 +1,47 @@
+.game-card-header[data-outcome] {
+  background: #c41e3a;
+  color: #fff;
+}
+
+.game-card-header[data-outcome='mafia'] {
+  background: #000;
+}
+
+.game-result-row[data-role='civilian'] {
+  --seat-background: #c41e3a;
+  --seat-text: #fff;
+}
+
+.game-result-row[data-role='mafia'] {
+  --seat-background: #000;
+  --seat-border: #8c8c8c;
+  --seat-text: #fff;
+  --role-text: #fff;
+}
+
+.game-result-row[data-role='don'] {
+  --seat-background: #8977fe;
+  --seat-text: #1d1607;
+  --role-text: #a599fa;
+}
+
+.game-result-row[data-role='sheriff'] {
+  --seat-background: #c9a44c;
+  --seat-text: #1d1607;
+  --role-text: #c9a44c;
+}
+
+.game-result-seat {
+  display: inline-grid;
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+  place-items: center;
+  border: 1px solid var(--seat-border, transparent);
+  border-radius: 4px;
+  background: var(--seat-background, transparent);
+  color: var(--seat-text, inherit);
+}
+
+.game-result-role {
+  color: var(--role-text);
+}

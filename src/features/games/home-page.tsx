@@ -1,10 +1,14 @@
 import clubLogo from '@/assets/innopolis-mafia-club.png'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { outcomeLabels, roleLabels } from '../judge/game-state'
 import { CreateGameButton } from './create-game-button'
+import { DeleteGameButton } from './delete-game-button'
 import { judgePath, listSavedGames, type GameSummary } from './game-api'
+import './home-page.css'
 
-const bonusFormat = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 })
+const pointsFormat = new Intl.NumberFormat('ru-RU', {
+  maximumFractionDigits: 2,
+})
 
 function GamePreview({ players }: { players: GameSummary['players'] }) {
   if (players.length === 0) {
@@ -24,34 +28,37 @@ function GamePreview({ players }: { players: GameSummary['players'] }) {
           <th scope="col" className="pb-2 pr-2 font-medium">
             Роль
           </th>
-          <th
-            scope="col"
-            className="pb-2 text-right font-medium text-emerald-300"
-          >
-            Допы
+          <th scope="col" className="pb-2 text-right font-medium">
+            Баллы
           </th>
         </tr>
       </thead>
       <tbody>
         {players.map((player) => (
-          <tr key={player.place} className="border-border border-t">
+          <tr
+            key={player.place}
+            className="game-result-row border-border border-t"
+            data-role={player.role}
+          >
             <td className="text-muted-foreground py-1.5 pr-2 tabular-nums">
-              {player.place}
+              <span className="game-result-seat">{player.place}</span>
             </td>
             <th scope="row" className="py-1.5 pr-2 font-medium break-all">
               {player.name}
             </th>
             <td className="text-muted-foreground py-1.5 pr-2">
-              {player.role === 'unassigned' ? '—' : roleLabels[player.role]}
-            </td>
-            <td className="py-1.5 text-right tabular-nums">
-              {player.bonus ? (
-                <span className="text-emerald-300">
-                  +{bonusFormat.format(player.bonus)}
+              {player.role !== 'unassigned' && player.role !== 'civilian' && (
+                <span className="game-result-role font-semibold">
+                  {roleLabels[player.role]}
                 </span>
-              ) : (
-                <span className="text-muted-foreground">—</span>
               )}
+            </td>
+            <td className="py-1.5 text-right font-semibold tabular-nums">
+              <span
+                className={player.totalPoints < 0 ? 'text-red-300' : undefined}
+              >
+                {pointsFormat.format(player.totalPoints)}
+              </span>
             </td>
           </tr>
         ))}
@@ -63,31 +70,37 @@ function GamePreview({ players }: { players: GameSummary['players'] }) {
 export function HomePage() {
   const [games, setGames] = useState<GameSummary[] | null>(null)
   const [failed, setFailed] = useState(false)
+  const request = useRef<AbortController | null>(null)
+
+  const refresh = useCallback(() => {
+    request.current?.abort()
+    const current = new AbortController()
+    request.current = current
+    void listSavedGames(current.signal).then(
+      (games) => {
+        if (current.signal.aborted) return
+        setFailed(false)
+        setGames(games)
+      },
+      () => {
+        if (!current.signal.aborted) setFailed(true)
+      },
+    )
+  }, [])
 
   useEffect(() => {
-    let request: AbortController | undefined
-    const refresh = () => {
-      request?.abort()
-      const current = new AbortController()
-      request = current
-      void listSavedGames(current.signal).then(
-        (games) => {
-          if (current.signal.aborted) return
-          setFailed(false)
-          setGames(games)
-        },
-        () => {
-          if (!current.signal.aborted) setFailed(true)
-        },
-      )
-    }
     refresh()
     window.addEventListener('pageshow', refresh)
     return () => {
       window.removeEventListener('pageshow', refresh)
-      request?.abort()
+      request.current?.abort()
     }
-  }, [])
+  }, [refresh])
+
+  function removeFromList(id: string) {
+    setGames((current) => current?.filter((game) => game.id !== id) ?? null)
+    refresh()
+  }
 
   return (
     <main className="mx-auto min-h-dvh w-full max-w-6xl px-4 py-8 sm:px-7">
@@ -124,33 +137,36 @@ export function HomePage() {
           <ul className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {games.map(({ id, outcome, players, number }) => (
               <li key={id}>
-                <article className="border-border bg-card rounded-xl border p-4">
-                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                <article className="border-border bg-card overflow-hidden rounded-xl border">
+                  <header
+                    className="game-card-header flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-3"
+                    data-outcome={outcome}
+                  >
                     <h2 className="font-semibold">
                       <a
-                        className="hover:text-primary focus-visible:outline-ring rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+                        className="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
                         href={judgePath(id)}
                       >
                         Игра {number}
                       </a>
                     </h2>
-                    <span
-                      className={
-                        outcome
-                          ? 'text-muted-foreground text-xs'
-                          : 'text-primary text-xs'
-                      }
-                    >
-                      {outcome ? 'Завершена' : 'В процессе'}
-                    </span>
-                  </div>
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={outcome ? 'text-xs' : 'text-primary text-xs'}
+                      >
+                        {outcome ? outcomeLabels[outcome] : 'В процессе'}
+                      </span>
+                      <DeleteGameButton
+                        id={id}
+                        number={number}
+                        onDeleted={removeFromList}
+                      />
+                    </div>
+                  </header>
                   {outcome && (
-                    <>
-                      <p className="text-primary my-3 text-sm">
-                        {outcomeLabels[outcome]}
-                      </p>
+                    <div className="px-4 pt-3 pb-2">
                       <GamePreview players={players} />
-                    </>
+                    </div>
                   )}
                 </article>
               </li>

@@ -48,7 +48,11 @@ export function SpeechTimer({
     timer.mode === 'countdown'
       ? 'Общий отсчёт'
       : speaker
-        ? (left === 0 ? 'Последним говорил ' : 'Говорит ') + speaker
+        ? (left === 0
+            ? 'Последним говорил '
+            : timer.farewell
+              ? 'Уходящая минута · '
+              : 'Говорит ') + speaker
         : 'Таймер речи'
 
   return (
@@ -109,7 +113,7 @@ export function SpeechTimer({
         >
           <SkipForward aria-hidden="true" />
           {nextSpeech
-            ? 'Следующий · №' +
+            ? (nextSpeech.farewell ? 'Уходящая · №' : 'Следующий · №') +
               placeOf(game, nextSpeech.id) +
               ' · ' +
               nextSpeech.duration +

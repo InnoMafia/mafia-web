@@ -30,7 +30,7 @@ export interface paths {
         get: operations["GameService_GetGame"];
         put?: never;
         post?: never;
-        delete?: never;
+        delete: operations["GameService_DeleteGame"];
         options?: never;
         head?: never;
         patch?: never;
@@ -78,6 +78,7 @@ export interface components {
         "mafia.game.v1.CreateGameResponse": {
             game?: components["schemas"]["mafia.game.v1.Game"];
         };
+        "mafia.game.v1.DeleteGameResponse": Record<string, never>;
         "mafia.game.v1.Game": {
             id?: string;
             /** Format: int32 */
@@ -134,6 +135,11 @@ export interface components {
             /** Format: int32 */
             place?: number;
             role?: string;
+            /**
+             * Format: double
+             * @description Victory and best move points plus the judge's bonus, less penalties.
+             */
+            totalPoints?: number;
         };
     };
     responses: never;
@@ -227,6 +233,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["mafia.game.v1.GetGameResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["google.rpc.Status"];
+                };
+            };
+        };
+    };
+    GameService_DeleteGame: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["mafia.game.v1.DeleteGameResponse"];
                 };
             };
             /** @description An unexpected error response. */

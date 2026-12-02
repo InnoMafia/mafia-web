@@ -22,6 +22,8 @@ const timerSchema = z
       .nullable()
       .default(null),
     shortSpeakers: speakers.default([]),
+    farewellSpeakers: speakers.default([]),
+    farewell: z.boolean().default(false),
   })
   .transform(({ lastSpeaker, mainSpeakers, ...timer }) => ({
     ...timer,
@@ -29,7 +31,9 @@ const timerSchema = z
   }))
 
 export type Timer = z.infer<typeof timerSchema>
-export type NextSpeech = Extract<TimerAction, { type: 'speech' }>
+export type NextSpeech = Extract<TimerAction, { type: 'speech' }> & {
+  farewell?: true
+}
 
 function newTimer(): Timer {
   return {
@@ -44,11 +48,34 @@ function newTimer(): Timer {
     mainSpeakers: [],
     runoff: null,
     shortSpeakers: [],
+    farewellSpeakers: [],
+    farewell: false,
   }
 }
 
 export function resetDayTimer(timer: Timer): Timer {
-  return { ...newTimer(), shortSpeakers: timer.shortSpeakers }
+  return {
+    ...newTimer(),
+    shortSpeakers: timer.shortSpeakers,
+    farewellSpeakers: timer.farewellSpeakers,
+  }
+}
+
+function farewellCandidates(game: Game) {
+  const voted = (game.days.at(-2)?.out ?? []).filter(
+    (id) => game.playerViews[id]?.status === 'voted',
+  )
+  const killed = game.nights
+    .map((night) => night.shot)
+    .filter((shot) => shot !== null)
+    .at(-1)
+  const order =
+    killed == null || game.playerViews[killed]?.status !== 'killed'
+      ? voted
+      : [...voted, killed]
+  return order.filter((id) =>
+    game.players.some((player) => player.seat === id && player.name.trim()),
+  )
 }
 
 export function rememberSpeech(
@@ -56,8 +83,17 @@ export function rememberSpeech(
   game: Game,
   { id, duration }: NextSpeech,
 ): Timer {
-  if (game.outcome || game.review || game.playerViews[id]?.status !== 'alive')
-    return timer
+  if (game.outcome || game.review) return timer
+  if (duration === 60 && farewellCandidates(game).includes(id)) {
+    return {
+      ...timer,
+      farewell: true,
+      farewellSpeakers: timer.farewellSpeakers.includes(id)
+        ? timer.farewellSpeakers
+        : [...timer.farewellSpeakers, id],
+    }
+  }
+  if (game.playerViews[id]?.status !== 'alive') return timer
 
   const day = currentDay(game)
   const speechDay = game.days.length
@@ -96,6 +132,12 @@ export function rememberSpeech(
 export function findNextSpeech(game: Game, timer: Timer): NextSpeech | null {
   const day = currentDay(game)
   if (game.outcome || game.review) return null
+
+  const leaving = farewellCandidates(game).find(
+    (id) => !timer.farewellSpeakers.includes(id),
+  )
+  if (leaving !== undefined)
+    return { type: 'speech', id: leaving, duration: 60, farewell: true }
 
   const sameDay = timer.speechDay === game.days.length
   if (day.stage === 'runoff') {
@@ -145,11 +187,12 @@ export function canStopRoundSpeech(game: Game, timer: Timer) {
     game.outcome ||
     game.review ||
     timer.speaker === null ||
-    timer.speechDay !== game.days.length ||
     timer.remainingMs === 0
   )
     return false
 
+  if (timer.farewell) return true
+  if (timer.speechDay !== game.days.length) return false
   const day = currentDay(game)
   if (day.stage === 'main') return timer.mainSpeakers.at(-1) === timer.speaker
   return (
@@ -189,6 +232,7 @@ export function updateTimer(
         remainingMs: duration * 1000,
         deadline: at + duration * 1000,
         extra: false,
+        farewell: false,
       }
     }
     case 'start':
