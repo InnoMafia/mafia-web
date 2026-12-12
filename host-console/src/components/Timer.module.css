@@ -1,0 +1,55 @@
+.card { align-items: center; gap: 18px; transition: box-shadow 300ms var(--ease), border-color 300ms var(--ease); }
+.head { align-self: stretch; display: flex; justify-content: space-between; align-items: center; }
+
+.ring { position: relative; width: 236px; height: 236px; }
+.ring svg { position: absolute; inset: 0; filter: drop-shadow(0 0 12px rgba(var(--a1-rgb), 0.3)); }
+.arc { transition: stroke-dashoffset 1s linear; }
+
+/* Пульсация активного таймера. */
+.running svg { animation: pulse 2s ease-in-out infinite; }
+@keyframes pulse {
+  0%, 100% { filter: drop-shadow(0 0 10px rgba(var(--a1-rgb), 0.25)); }
+  50% { filter: drop-shadow(0 0 22px rgba(var(--a1-rgb), 0.6)); }
+}
+.urgent .time { color: #fde68a; }
+
+.center {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+}
+.time { font-size: 54px; font-weight: 700; letter-spacing: -0.02em; transition: color var(--t); }
+.sub { font-size: 13px; color: var(--muted); }
+
+.segmented {
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(8, 10, 14, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+.seg, .segActive {
+  height: 36px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #9aa3b8;
+  font-weight: 700;
+  font-size: 14px;
+  transition: background var(--t), color var(--t), border-color var(--t);
+}
+.seg:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+.segActive { background: var(--grad-2); color: #0b0d12; box-shadow: 0 6px 18px -8px var(--a1-line); }
+
+.controls { align-self: stretch; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.controls > button { padding: 0 8px; }
+
+/* Вспышка по окончании времени. */
+.flash { animation: flash 900ms var(--ease); }
+@keyframes flash {
+  0% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0); border-color: var(--glass-border); }
+  25% { box-shadow: 0 0 0 6px rgba(250, 204, 21, 0.35), 0 0 60px rgba(250, 204, 21, 0.45); border-color: var(--yellow); }
+  100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0); border-color: var(--glass-border); }
+}

@@ -1,0 +1,44 @@
+.app {
+  max-width: 1920px;
+  margin: 0 auto;
+  padding: 20px 24px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Широкий экран: три колонки. */
+.layout {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr) 420px;
+  grid-template-areas: 'left center right';
+  gap: 20px;
+  align-items: start;
+}
+.left { grid-area: left; display: flex; flex-direction: column; gap: 20px; }
+.center { grid-area: center; min-width: 0; }
+.right { grid-area: right; display: flex; flex-direction: column; gap: 20px; }
+
+/* Ноутбук: таймер слева, таблица справа, голосование и ночь — под таблицей. */
+@media (max-width: 1720px) {
+  .layout {
+    grid-template-columns: 300px minmax(0, 1fr);
+    grid-template-areas:
+      'left center'
+      'left right';
+  }
+  .right { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
+
+/* Узкий экран: всё в одну колонку. */
+@media (max-width: 1180px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'left' 'center' 'right';
+  }
+  .left { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+}
+@media (max-width: 760px) {
+  .app { padding: 12px; }
+  .right { grid-template-columns: 1fr; }
+}

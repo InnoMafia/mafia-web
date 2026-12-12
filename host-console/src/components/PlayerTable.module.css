@@ -1,0 +1,26 @@
+.table {
+  /* Колонки общие для заголовка и строк (используются в PlayerRow). */
+  --row-cols: 44px minmax(110px, 1fr) 150px 116px 70px 76px 76px 152px;
+  --row-gap: 10px;
+  padding: 16px;
+  gap: 8px;
+}
+
+.head {
+  display: grid;
+  grid-template-columns: var(--row-cols);
+  gap: var(--row-gap);
+  padding: 0 12px 4px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 700;
+}
+.c { text-align: center; }
+
+.rows { display: flex; flex-direction: column; gap: 8px; }
+
+@media (max-width: 900px) {
+  .head { display: none; }
+}

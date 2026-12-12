@@ -1,0 +1,90 @@
+/* Тема — вариант C «сине-стальной». Меняйте акценты здесь. */
+:root {
+  --a1: #7dd3fc;
+  --a2: #60a5fa;
+  --a3: #a5b4cb;
+  --a1-rgb: 125, 211, 252;
+
+  --a1-soft: rgba(var(--a1-rgb), 0.12);
+  --a1-line: rgba(var(--a1-rgb), 0.42);
+  --grad: linear-gradient(135deg, var(--a1), var(--a2), var(--a3));
+  --grad-2: linear-gradient(135deg, var(--a1), var(--a2));
+
+  --bg: #0b0d12;
+  --bg-2: #12151c;
+  --text: #e8ebf2;
+  --text-2: #c9cfdc;
+  --muted: #8b93a7;
+  --glass: rgba(255, 255, 255, 0.035);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --field: rgba(8, 10, 14, 0.55);
+  --field-border: rgba(255, 255, 255, 0.09);
+  --yellow: #facc15;
+  --danger: #f87171;
+  --warn: #fb923c;
+
+  --radius: 16px;
+  --radius-sm: 10px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --t: 220ms var(--ease);
+
+  color-scheme: dark;
+  font-family: Manrope, Inter, system-ui, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(900px 500px at 0% -10%, rgba(var(--a1-rgb), 0.12), transparent 70%),
+    radial-gradient(800px 500px at 100% 110%, rgba(165, 180, 203, 0.08), transparent 70%),
+    radial-gradient(1400px 800px at 50% -10%, #161a23 0%, var(--bg-2) 35%, var(--bg) 75%);
+  background-attachment: fixed;
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+
+:focus-visible {
+  outline: 2px solid var(--a1);
+  outline-offset: 2px;
+}
+
+/* Убираем стрелки у числовых полей. */
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+input[type='number'] { -moz-appearance: textfield; appearance: textfield; }
+
+.mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* Градиентный текст с эффектом shimmer. */
+.shimmer {
+  background-image: linear-gradient(90deg, var(--a1), var(--a2), var(--a3), var(--a1));
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 6s linear infinite;
+}
+
+@keyframes shimmer { to { background-position: 200% 50%; } }
+
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}

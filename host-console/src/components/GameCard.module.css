@@ -1,0 +1,42 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  color: var(--text);
+  text-decoration: none;
+  box-shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.8);
+  transition: transform var(--t), border-color var(--t), box-shadow var(--t);
+  animation: fadeSlide 300ms var(--ease) both;
+}
+.card:hover { transform: translateY(-2px); border-color: var(--a1-line); box-shadow: 0 22px 44px -20px rgba(var(--a1-rgb), 0.25); }
+
+.head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 12px;
+  text-align: center;
+  font-size: 14px;
+}
+.title { font-size: 17px; }
+.date { font-size: 13px; opacity: 0.85; }
+.red { background: linear-gradient(135deg, #dc2626, #ef4444); color: #fff; }
+.black { background: linear-gradient(135deg, #020203, #15181f); color: #fff; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+.draw { background: linear-gradient(135deg, #3b4252, #4c566a); color: #fff; }
+
+.table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.table td { padding: 6px 8px; border-top: 1px solid rgba(255, 255, 255, 0.05); }
+.seat { width: 28px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.nick { max-width: 0; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.role { width: 26px; text-align: center; }
+.role svg { vertical-align: -3px; }
+.score { width: 56px; text-align: right; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px; }
+
+.pu td { background: rgba(var(--a1-rgb), 0.14); }
+.match .nick { color: var(--a1); font-weight: 800; }
