@@ -1,4 +1,6 @@
 dist/
 pnpm-lock.yaml
 contracts/openapi.json
+contracts/games.openapi.json
 src/lib/api.gen.ts
+src/lib/games-api.gen.ts
