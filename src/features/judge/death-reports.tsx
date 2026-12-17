@@ -1,9 +1,9 @@
 import { Button } from '@/components/ui/button'
 import { AlertDialog } from '@base-ui/react/alert-dialog'
 import { Trash2 } from 'lucide-react'
-import { Fragment, useState } from 'react'
-import type { SendAction } from './game'
-import { placeOf, playerLabel, type Game } from './game-state'
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
+import type { GameAction } from './game'
+import { placeOf, playerLabel, type Game, type Report } from './game-state'
 import { PlayerPicker } from './player-picker'
 
 const fields = [
@@ -11,6 +11,80 @@ const fields = [
   ['black', 'Чёрные'],
   ['sheriff', 'Шериф'],
 ] as const
+
+type SendReportAction = (
+  action: GameAction,
+  onComplete?: (accepted: boolean) => void,
+) => void
+
+function ReportNotes({
+  report,
+  player,
+  send,
+}: {
+  report: Report
+  player: string
+  send: SendReportAction
+}) {
+  const [draft, setDraft] = useState<string | null>(null)
+  const [failed, setFailed] = useState(false)
+  const pending = useRef<string | null>(null)
+
+  const save = useCallback(() => {
+    if (draft === null || draft === pending.current) return
+    if (pending.current === null && draft === report.notes) {
+      setDraft(null)
+      setFailed(false)
+      return
+    }
+    pending.current = draft
+    send(
+      { type: 'reportNotes', id: report.player, notes: draft },
+      (accepted) => {
+        if (pending.current !== draft) return
+        pending.current = null
+        setFailed(!accepted)
+        if (accepted)
+          setDraft((current) => (current === draft ? null : current))
+      },
+    )
+  }, [draft, report.notes, report.player, send])
+
+  useEffect(() => {
+    if (draft === null || failed) return
+    const timeout = window.setTimeout(save, 700)
+    return () => window.clearTimeout(timeout)
+  }, [draft, failed, save])
+
+  return (
+    <>
+      <textarea
+        className="judge-field judge-report-notes"
+        aria-label={'Заметки к протоколу ' + player}
+        placeholder="Заметки к протоколу"
+        rows={1}
+        maxLength={2000}
+        value={draft ?? report.notes}
+        onChange={(event) => {
+          setFailed(false)
+          setDraft(event.currentTarget.value)
+        }}
+        onBlur={save}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+            event.preventDefault()
+            save()
+          }
+        }}
+      />
+      {failed && (
+        <span role="alert">
+          Не удалось сохранить. Нажмите Ctrl + Enter, чтобы повторить.
+        </span>
+      )}
+    </>
+  )
+}
 
 function DeleteReport({
   player,
@@ -32,7 +106,7 @@ function DeleteReport({
         <AlertDialog.Popup className="judge-dialog">
           <AlertDialog.Title>Удалить протокол?</AlertDialog.Title>
           <AlertDialog.Description>
-            Записи игрока {player} будут удалены.
+            Протокол игрока {player} и его заметки будут удалены.
           </AlertDialog.Description>
           <div className="judge-controls">
             <AlertDialog.Close className="judge-compact judge-secondary">
@@ -51,7 +125,13 @@ function DeleteReport({
   )
 }
 
-export function DeathReports({ game, send }: { game: Game; send: SendAction }) {
+export function DeathReports({
+  game,
+  send,
+}: {
+  game: Game
+  send: SendReportAction
+}) {
   const [owner, setOwner] = useState('')
   const [edit, setEdit] = useState<{
     id: number
@@ -195,6 +275,11 @@ export function DeathReports({ game, send }: { game: Game; send: SendAction }) {
                       </td>
                     </tr>
                   )}
+                  <tr className="judge-report-note-row">
+                    <td colSpan={4}>
+                      <ReportNotes report={report} player={title} send={send} />
+                    </td>
+                  </tr>
                 </Fragment>
               )
             })}

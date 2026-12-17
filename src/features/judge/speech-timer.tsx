@@ -1,21 +1,17 @@
 import { Button } from '@/components/ui/button'
-import { Pause, Play, RotateCcw, SkipForward, Square } from 'lucide-react'
+import { Pause, Play, RotateCcw, Square } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import type { SendAction } from './game'
-import { placeOf, playerLabel, type Game } from './game-state'
-import { remainingTime, type NextSpeech, type Timer } from './local-timer'
+import { countdownDurations, type SendAction } from './game'
+import { playerLabel, type Game } from './game-state'
+import { remainingTime, type Timer } from './local-timer'
 
 export function SpeechTimer({
   game,
   timer,
-  nextSpeech,
-  onNextSpeech,
   send,
 }: {
   game: Game
   timer: Timer
-  nextSpeech: NextSpeech | null
-  onNextSpeech: () => void
   send: SendAction
 }) {
   const [now, setNow] = useState(Date.now)
@@ -53,11 +49,49 @@ export function SpeechTimer({
             : timer.farewell
               ? 'Уходящая минута · '
               : 'Говорит ') + speaker
-        : 'Таймер речи'
+        : 'Готов к запуску'
 
+  const total = (timer.duration + (timer.extra ? 30 : 0)) * 1000
   return (
     <section className="judge-panel judge-timer" aria-label="Таймер">
-      <div className="judge-clock">
+      <div
+        className="judge-clock"
+        data-running={running}
+        data-urgent={seconds <= 10 && seconds > 0}
+      >
+        <svg
+          viewBox="0 0 236 236"
+          fill="none"
+          strokeWidth="14"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient
+              id="clock-gradient"
+              x1="0%"
+              y1="0%"
+              x2="100%"
+              y2="100%"
+            >
+              <stop stopColor="var(--primary)" />
+              <stop offset="60%" stopColor="var(--accent-blue)" />
+              <stop offset="100%" stopColor="var(--steel)" />
+            </linearGradient>
+          </defs>
+          <circle cx="118" cy="118" r="107" stroke="white" opacity=".07" />
+          <circle
+            className="judge-progress"
+            cx="118"
+            cy="118"
+            r="107"
+            pathLength="1"
+            stroke="url(#clock-gradient)"
+            strokeLinecap="round"
+            strokeDasharray="1"
+            strokeDashoffset={1 - Math.min(1, left / total)}
+            transform="rotate(-90 118 118)"
+          />
+        </svg>
         <span
           className="judge-time"
           role="timer"
@@ -66,63 +100,43 @@ export function SpeechTimer({
         >
           {time}
         </span>
-        <span className="judge-muted">{status}</span>
       </div>
+      <p className="judge-timer-status">{status}</p>
       <div
         className="judge-controls"
         role="group"
         aria-label="Управление таймером"
       >
         <Button
-          className="judge-icon-button judge-primary"
+          className="judge-compact judge-primary"
           title={running ? 'Пауза' : 'Запустить'}
           aria-label={running ? 'Приостановить таймер' : 'Запустить таймер'}
           disabled={left === 0}
           onClick={() => send({ type: running ? 'pause' : 'start' })}
         >
           {running ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
+          {running ? 'Пауза' : 'Старт'}
         </Button>
         <Button
-          className="judge-icon-button"
+          className="judge-compact judge-secondary"
           title="Остановить"
           aria-label="Остановить таймер"
           disabled={left === 0}
           onClick={() => send({ type: 'stop' })}
         >
-          <Square aria-hidden="true" />
+          <Square aria-hidden="true" /> Стоп
         </Button>
         <Button
-          className="judge-icon-button"
+          className="judge-compact judge-secondary"
           title="Перезапустить"
           aria-label="Перезапустить таймер"
           onClick={() => send({ type: 'restart' })}
         >
-          <RotateCcw aria-hidden="true" />
-        </Button>
-        <Button
-          className="judge-compact judge-primary"
-          aria-label="Следующий говорящий"
-          aria-keyshortcuts="N Т"
-          title={
-            nextSpeech
-              ? playerLabel(game, nextSpeech.id) + ' · N / Т'
-              : 'Нет следующего говорящего'
-          }
-          disabled={!nextSpeech}
-          onClick={onNextSpeech}
-        >
-          <SkipForward aria-hidden="true" />
-          {nextSpeech
-            ? (nextSpeech.farewell ? 'Уходящая · №' : 'Следующий · №') +
-              placeOf(game, nextSpeech.id) +
-              ' · ' +
-              nextSpeech.duration +
-              ' с'
-            : 'Следующий'}
+          <RotateCcw aria-hidden="true" /> Рестарт
         </Button>
       </div>
       <div className="judge-controls" role="group" aria-label="Общий отсчёт">
-        {([10, 20, 40, 60] as const).map((duration) => (
+        {countdownDurations.map((duration) => (
           <Button
             className="judge-compact judge-secondary"
             key={duration}
@@ -137,36 +151,6 @@ export function SpeechTimer({
             {duration} с
           </Button>
         ))}
-      </div>
-      <div className="judge-settings">
-        <label>
-          <input
-            type="checkbox"
-            checked={game.hideRoles}
-            onChange={(event) =>
-              send({
-                type: 'setting',
-                key: 'hideRoles',
-                value: event.currentTarget.checked,
-              })
-            }
-          />
-          Скрыть роли
-        </label>
-        <label>
-          <input
-            type="checkbox"
-            checked={game.namedVoting}
-            onChange={(event) =>
-              send({
-                type: 'setting',
-                key: 'namedVoting',
-                value: event.currentTarget.checked,
-              })
-            }
-          />
-          Поимённые голоса
-        </label>
       </div>
     </section>
   )

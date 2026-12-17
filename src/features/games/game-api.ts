@@ -35,7 +35,6 @@ export type SavedGame = Pick<
   'id' | 'number' | 'revision'
 > & { game: Game }
 export type GameSummary = z.infer<typeof summarySchema>
-export type GameSettings = Pick<Game, 'hideRoles' | 'namedVoting'>
 
 export class GameApiError extends Error {
   constructor(
@@ -65,11 +64,9 @@ export async function listSavedGames(
   return z.array(summarySchema).parse(data.games ?? [])
 }
 
-export async function createSavedGame(
-  settings?: GameSettings,
-): Promise<SavedGame> {
+export async function createSavedGame(): Promise<SavedGame> {
   const { data, error, response } = await client.POST('/api/v1/games', {
-    body: settings ?? {},
+    body: {},
   })
   if (!data) throw new GameApiError(response.status, error?.code)
   return parseGame(data.game)

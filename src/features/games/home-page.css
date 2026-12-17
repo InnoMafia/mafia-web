@@ -7,6 +7,7 @@
   background: #000;
 }
 
+.game-result-row[data-role='unassigned'],
 .game-result-row[data-role='civilian'] {
   --seat-background: #c41e3a;
   --seat-text: #fff;
@@ -16,19 +17,16 @@
   --seat-background: #000;
   --seat-border: #8c8c8c;
   --seat-text: #fff;
-  --role-text: #fff;
 }
 
 .game-result-row[data-role='don'] {
   --seat-background: #8977fe;
   --seat-text: #1d1607;
-  --role-text: #a599fa;
 }
 
 .game-result-row[data-role='sheriff'] {
   --seat-background: #c9a44c;
   --seat-text: #1d1607;
-  --role-text: #c9a44c;
 }
 
 .game-result-seat {
@@ -42,6 +40,65 @@
   color: var(--seat-text, inherit);
 }
 
-.game-result-role {
-  color: var(--role-text);
+.games-page section {
+  max-width: 1540px;
+  margin: 32px auto;
+}
+.games-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: var(--gap);
+  align-items: start;
+}
+.games-search {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  height: 40px;
+  padding: 0 12px;
+  background: var(--field);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  color: var(--muted-foreground);
+}
+.games-search input {
+  font-size: 14px;
+  color: var(--foreground);
+  outline: none;
+  width: 100%;
+}
+.games-search:focus-within,
+.game-card:hover {
+  border-color: #7dd3fc77;
+}
+.game-card {
+  position: relative;
+  transition: border-color 0.2s;
+}
+.game-card h2 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.game-card button {
+  position: relative;
+}
+.game-card-header:not([data-outcome]) {
+  background: linear-gradient(115deg, #7dd3fc13, transparent);
+}
+.game-card-header:not([data-outcome]) span::before {
+  display: inline-block;
+  content: '';
+  background: var(--primary);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-right: 6px;
+  box-shadow: 0 0 10px var(--primary);
+}
+@media (max-width: 600px) {
+  .games-search {
+    order: 1;
+    width: 100%;
+  }
 }

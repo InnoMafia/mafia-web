@@ -6,10 +6,12 @@ import type { Game, Player } from './game-state'
 export function PlayerNameField({
   player,
   place,
+  exitReason,
   send,
 }: {
   player: Player
   place: number
+  exitReason?: string
   send: SendAction
 }) {
   return (
@@ -17,6 +19,7 @@ export function PlayerNameField({
       key={player.name}
       className="judge-field judge-player-nick"
       aria-label={'Ник игрока ' + place}
+      title={exitReason}
       defaultValue={player.name}
       maxLength={256}
       autoComplete="off"

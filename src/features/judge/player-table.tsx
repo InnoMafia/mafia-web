@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button'
-import { Moon, ThumbsUp, UserMinus, Vote, X } from 'lucide-react'
+import { Check, X, Plus, Minus, Moon, Vote } from 'lucide-react'
 import { Fragment, useState } from 'react'
 import type { SendAction } from './game'
 import {
@@ -7,15 +7,18 @@ import {
   placeOf,
   playerLabel,
   roleLabels,
-  roles,
+  selectableRoles,
   statusLabels,
   type Game,
   type Player,
 } from './game-state'
 
+import { RoleIcon } from './role-icon'
 import { PlayerPicker } from './player-picker'
 import type { Timer } from './local-timer'
 import { PlayerNameField, ShuffleSeating } from './seating'
+
+const exitIcons = { killed: Moon, voted: Vote, removed: X }
 
 type ScoreField = 'bonus' | 'penalty' | 'technical'
 
@@ -25,10 +28,21 @@ const scoreLabels: Record<ScoreField, string> = {
   technical: 'Тех. минус',
 }
 
-const exitIcons = {
-  killed: Moon,
-  voted: Vote,
-  removed: UserMinus,
+function ExtraTimeIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M8 2h5m-2.5 0v3M17 7l1.5-1.5M18.5 13a8 8 0 1 0-8 8M10.5 9v4l2 1" />
+      <path d="M18 15v7m-3.5-3.5h7" strokeWidth="2.5" />
+    </svg>
+  )
 }
 
 function decimal(value: number) {
@@ -126,24 +140,24 @@ function TechnicalScore({
           <div key={value} className="judge-stepper">
             <Button
               className="judge-icon-button"
-              disabled={!count}
-              aria-label={'Снять ' + label}
-              onClick={() =>
-                send({ type: 'undoTechFoul', id: player.seat, value })
-              }
+              disabled={!player.name || player.techFouls.length >= 2}
+              aria-label={'Начислить ' + label}
+              onClick={() => send({ type: 'techFoul', id: player.seat, value })}
             >
-              −
+              <Plus aria-hidden="true" />
             </Button>
             <span title={label}>
               {value === 0.3 ? 'М' : 'Б'} {count}
             </span>
             <Button
               className="judge-icon-button"
-              disabled={!player.name || player.techFouls.length >= 2}
-              aria-label={'Начислить ' + label}
-              onClick={() => send({ type: 'techFoul', id: player.seat, value })}
+              disabled={!count}
+              aria-label={'Снять ' + label}
+              onClick={() =>
+                send({ type: 'undoTechFoul', id: player.seat, value })
+              }
             >
-              +
+              <Minus aria-hidden="true" />
             </Button>
           </div>
         )
@@ -156,11 +170,13 @@ export function PlayerTable({
   game,
   timer,
   timerActive,
+  nextSpeaker,
   send,
 }: {
   game: Game
   timer: Timer
   timerActive: boolean
+  nextSpeaker?: number
   send: SendAction
 }) {
   const [mode, setMode] = useState<'game' | 'points'>('game')
@@ -176,10 +192,9 @@ export function PlayerTable({
   return (
     <section
       className="judge-panel judge-table-panel"
-      aria-labelledby="judge-table-title"
+      aria-label="Игровой стол"
     >
       <div className="judge-panel-header">
-        <h2 id="judge-table-title">Игровой стол</h2>
         <span className="judge-muted">
           Открывает {playerLabel(game, day.opener)}
         </span>
@@ -214,9 +229,6 @@ export function PlayerTable({
         <table className="judge-table" data-mode={mode}>
           <thead>
             <tr>
-              <th className="judge-game-column" scope="col">
-                Вын.
-              </th>
               <th scope="col">№</th>
               <th scope="col">Игрок</th>
               <th className="judge-game-column" scope="col">
@@ -230,15 +242,33 @@ export function PlayerTable({
                   Роль
                 </th>
               )}
-              <th className="judge-score-column" scope="col" data-score="bonus">
-                Допы
+              <th
+                className="judge-score-column"
+                scope="col"
+                data-score="bonus"
+                title={scoreLabels.bonus}
+                aria-label={scoreLabels.bonus}
+              >
+                <Plus
+                  size={18}
+                  strokeWidth={3.5}
+                  className="mx-auto"
+                  aria-hidden="true"
+                />
               </th>
               <th
                 className="judge-score-column"
                 scope="col"
                 data-score="penalty"
+                title={scoreLabels.penalty}
+                aria-label={scoreLabels.penalty}
               >
-                Минус
+                <Minus
+                  size={18}
+                  strokeWidth={3.5}
+                  className="mx-auto"
+                  aria-hidden="true"
+                />
               </th>
               <th
                 className="judge-score-column"
@@ -258,54 +288,80 @@ export function PlayerTable({
               const place = index + 1
               const { status, shotNight, technical } = game.playerViews[id]
               const ExitIcon = status === 'alive' ? null : exitIcons[status]
+              const exitReason =
+                status === 'alive'
+                  ? undefined
+                  : status === 'killed'
+                    ? statusLabels.killed + ' · ночь ' + (shotNight + 1)
+                    : statusLabels[status]
               const manuallyRemoved = player.status === 'removed'
               const speaking = timer.speaker === id && timerActive
-              const colspan = game.hideRoles ? 9 : 10
+              const nominated = nominations.includes(id)
+              const colspan = game.hideRoles ? 8 : 9
               return (
                 <Fragment key={id}>
-                  <tr data-out={status !== 'alive'} data-speaking={speaking}>
-                    <td className="judge-game-column">
-                      <Button
-                        className="judge-icon-button"
-                        aria-label={'Выставить игрока ' + place}
-                        aria-pressed={nominations.includes(id)}
-                        disabled={
-                          !player.name ||
-                          (status !== 'alive' && !nominations.includes(id)) ||
-                          day.stage !== 'main' ||
-                          Boolean(game.review)
-                        }
-                        onClick={() => send({ type: 'nominate', id })}
-                      >
-                        <ThumbsUp aria-hidden="true" />
-                      </Button>
-                    </td>
+                  <tr
+                    data-out={status !== 'alive'}
+                    data-speaking={speaking}
+                    data-current={
+                      speaking ||
+                      (status === 'alive' &&
+                        (!timerActive || timer.speaker === null) &&
+                        nextSpeaker === id)
+                    }
+                  >
                     <th
                       scope="row"
                       className="judge-seat-number"
                       data-opener={day.opener === id}
                     >
-                      {place}
+                      <span className="judge-seat-badge">
+                        <Button
+                          aria-label={'Выставить игрока ' + place}
+                          aria-description={exitReason}
+                          title={
+                            nominated
+                              ? 'Снять с голосования'
+                              : (exitReason ?? 'Выставить на голосование')
+                          }
+                          aria-pressed={nominated}
+                          disabled={
+                            !player.name ||
+                            (status !== 'alive' && !nominated) ||
+                            day.stage !== 'main' ||
+                            Boolean(game.review)
+                          }
+                          onClick={() => send({ type: 'nominate', id })}
+                        >
+                          {place}
+                          {nominated && (
+                            <Check
+                              aria-hidden="true"
+                              size={16}
+                              strokeWidth={3}
+                            />
+                          )}
+                        </Button>
+                        {ExitIcon && (
+                          <span
+                            className="judge-exit-icon"
+                            data-status={status}
+                            title={exitReason}
+                            aria-hidden="true"
+                          >
+                            <ExitIcon size={14} strokeWidth={2.5} />
+                          </span>
+                        )}
+                      </span>
                     </th>
                     <td className="judge-player-cell">
                       <div className="judge-player">
                         <PlayerNameField
+                          exitReason={exitReason}
                           player={player}
                           place={place}
                           send={send}
                         />
-                        {ExitIcon && (
-                          <small
-                            className="judge-player-status"
-                            data-status={status}
-                          >
-                            <ExitIcon aria-hidden="true" />
-                            {statusLabels[status]}
-                            {status === 'killed'
-                              ? ' · ночь ' + (shotNight + 1)
-                              : ''}
-                          </small>
-                        )}
                         <div className="judge-controls judge-speech-options">
                           {([60, 30] as const).map((duration) => (
                             <Button
@@ -326,7 +382,8 @@ export function PlayerTable({
                             </Button>
                           ))}
                           <Button
-                            className="judge-compact judge-secondary"
+                            className="judge-compact judge-secondary judge-extra-time"
+                            title="Дополнительное время (+30 секунд, +2 фола)"
                             disabled={
                               !speaking || player.fouls >= 2 || timer.extra
                             }
@@ -336,7 +393,7 @@ export function PlayerTable({
                             }
                             onClick={() => send({ type: 'extraSpeech', id })}
                           >
-                            +30
+                            <ExtraTimeIcon />
                           </Button>
                         </div>
                       </div>
@@ -345,11 +402,11 @@ export function PlayerTable({
                       <div className="judge-stepper">
                         <Button
                           className="judge-icon-button"
-                          disabled={!player.fouls}
-                          aria-label={'Снять фол, игрок ' + place}
-                          onClick={() => send({ type: 'foul', id, delta: -1 })}
+                          disabled={!player.name || player.fouls >= 4}
+                          aria-label={'Фол, игрок ' + place}
+                          onClick={() => send({ type: 'foul', id, delta: 1 })}
                         >
-                          −
+                          <Plus aria-hidden="true" />
                         </Button>
                         <span
                           data-warning={player.fouls >= 3}
@@ -359,11 +416,11 @@ export function PlayerTable({
                         </span>
                         <Button
                           className="judge-icon-button"
-                          disabled={!player.name || player.fouls >= 4}
-                          aria-label={'Фол, игрок ' + place}
-                          onClick={() => send({ type: 'foul', id, delta: 1 })}
+                          disabled={!player.fouls}
+                          aria-label={'Снять фол, игрок ' + place}
+                          onClick={() => send({ type: 'foul', id, delta: -1 })}
                         >
-                          +
+                          <Minus aria-hidden="true" />
                         </Button>
                       </div>
                     </td>
@@ -388,26 +445,34 @@ export function PlayerTable({
                     </td>
                     {!game.hideRoles && (
                       <td className="judge-game-column">
-                        <select
-                          className="judge-field judge-role"
-                          data-role={player.role}
-                          disabled={!player.name}
-                          aria-label={'Роль игрока ' + place}
-                          value={player.role}
-                          onChange={(event) =>
-                            send({
-                              type: 'role',
-                              id,
-                              role: event.currentTarget.value as Player['role'],
-                            })
-                          }
-                        >
-                          {roles.map((role) => (
-                            <option key={role} value={role}>
-                              {role === 'unassigned' ? '—' : roleLabels[role]}
-                            </option>
-                          ))}
-                        </select>
+                        <div className="judge-role-field">
+                          <select
+                            className="judge-role"
+                            title={roleLabels[player.role]}
+                            disabled={!player.name}
+                            aria-label={'Роль игрока ' + place}
+                            value={
+                              player.role === 'unassigned'
+                                ? 'civilian'
+                                : player.role
+                            }
+                            onChange={(event) =>
+                              send({
+                                type: 'role',
+                                id,
+                                role: event.currentTarget
+                                  .value as Player['role'],
+                              })
+                            }
+                          >
+                            {selectableRoles.map((role) => (
+                              <option key={role} value={role}>
+                                {roleLabels[role]}
+                              </option>
+                            ))}
+                          </select>
+                          <RoleIcon role={player.role} />
+                        </div>
                       </td>
                     )}
                     <td className="judge-score-column">

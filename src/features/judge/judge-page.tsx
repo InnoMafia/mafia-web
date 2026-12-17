@@ -1,7 +1,14 @@
-import clubLogo from '@/assets/innopolis-mafia-club.png'
+import { Button } from '@/components/ui/button'
+import { AppNav } from '@/components/app-nav'
+import {
+  SkipForward,
+  Eye,
+  EyeOff,
+  ClipboardList,
+  NotebookPen,
+} from 'lucide-react'
 import { AlertDialog } from '@base-ui/react/alert-dialog'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { CreateGameButton } from '../games/create-game-button'
 import {
   applyGameAction,
   GameApiError,
@@ -11,7 +18,7 @@ import {
 import { DeathReports } from './death-reports'
 import type { GameAction, SendAction } from './game'
 import { GameActions } from './game-actions'
-import { outcomeLabels } from './game-state'
+import { placeOf, playerLabel } from './game-state'
 import {
   canStopRoundSpeech,
   findNextSpeech,
@@ -38,9 +45,6 @@ export default function JudgePage({ saved }: { saved: SavedGame }) {
   const queue = useRef(Promise.resolve())
   const { timer, current: timerRef, replaceTimer } = useLocalTimer(saved.id)
   const pendingExtra = useRef<string | null>(null)
-  const [wide, setWide] = useState(
-    () => window.matchMedia('(min-width: 1180px)').matches,
-  )
   const [expiredDeadline, setExpiredDeadline] = useState<number | null>(null)
   const deadline = timer.deadline
   const isExpired = deadline !== null && expiredDeadline === deadline
@@ -206,10 +210,6 @@ export default function JudgePage({ saved }: { saved: SavedGame }) {
 
   useEffect(() => {
     document.title = 'Судейский пульт · InnoMafia'
-    const media = window.matchMedia('(min-width: 1180px)')
-    const resize = () => setWide(media.matches)
-    media.addEventListener('change', resize)
-    return () => media.removeEventListener('change', resize)
   }, [])
 
   useEffect(() => {
@@ -222,95 +222,110 @@ export default function JudgePage({ saved }: { saved: SavedGame }) {
   }, [deadline, isExpired])
 
   return (
-    <div className="judge">
-      <header className="judge-header">
-        <div className="judge-shell judge-header-inner">
-          <a
-            href="/"
-            className="judge-brand"
-            aria-label="Innopolis mafia club — на главную"
-            onClick={(event) => {
-              if (
-                event.altKey ||
-                event.ctrlKey ||
-                event.metaKey ||
-                event.shiftKey
-              )
-                return
-              event.preventDefault()
-              void queue.current.then(() => window.location.assign('/'))
-            }}
+    <div className="app-shell judge">
+      <AppNav
+        page="judge"
+        onHome={(event) => {
+          if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
+            return
+          event.preventDefault()
+          void queue.current.then(() => window.location.assign('/'))
+        }}
+      />
+      <header className="judge-panel judge-header" id="console">
+        <span className="judge-game-number">Игра {saved.number}</span>
+        <h1 className="app-title">Круг {game.days.length}</h1>
+        <div className="judge-settings">
+          <Button
+            className="judge-compact judge-secondary judge-next"
+            aria-label="Следующий говорящий"
+            aria-keyshortcuts="N Т"
+            title={
+              nextSpeech
+                ? playerLabel(game, nextSpeech.id) + ' · N / Т'
+                : 'Нет следующего говорящего'
+            }
+            disabled={!nextSpeech}
+            onClick={startNextSpeech}
           >
-            <img
-              className="judge-brand-image"
-              src={clubLogo}
-              alt=""
-              width={556}
-              height={216}
+            <SkipForward aria-hidden="true" />
+            {nextSpeech
+              ? (nextSpeech.farewell ? 'Уходящая · №' : 'Следующий · №') +
+                placeOf(game, nextSpeech.id) +
+                ' · ' +
+                nextSpeech.duration +
+                ' с'
+              : 'Следующий'}
+          </Button>
+          <label className="judge-compact judge-secondary">
+            <input
+              className="sr-only"
+              type="checkbox"
+              checked={game.hideRoles}
+              onChange={(event) =>
+                send({
+                  type: 'setting',
+                  key: 'hideRoles',
+                  value: event.currentTarget.checked,
+                })
+              }
             />
-          </a>
-          <h1 className="sr-only">Судейский пульт · Игра {saved.number}</h1>
-          {game.outcome && (
-            <span className="judge-result">{outcomeLabels[game.outcome]}</span>
-          )}
-          <CreateGameButton
-            label="Новая игра"
-            className="judge-compact judge-secondary"
-            beforeCreate={() => queue.current}
-            settings={{
-              hideRoles: game.hideRoles,
-              namedVoting: game.namedVoting,
-            }}
-          />
+            {game.hideRoles ? <Eye /> : <EyeOff />}{' '}
+            {game.hideRoles ? 'Показать роли' : 'Скрыть роли'}
+          </label>
         </div>
       </header>
       {saveError && (
-        <p className="judge-shell mt-3 text-sm text-red-300" role="alert">
+        <p className="mt-3 text-sm text-red-300" role="alert">
           {saveError}
         </p>
       )}
-      <main className="judge-shell judge-layout">
-        <SpeechTimer
-          game={game}
-          timer={timer}
-          nextSpeech={nextSpeech}
-          onNextSpeech={startNextSpeech}
-          send={send}
-        />
-        <details className="judge-panel judge-side judge-nights" open={wide}>
-          <summary>Ночные действия</summary>
-          <Nights game={game} send={send} />
-        </details>
-        <details className="judge-panel judge-side judge-reports" open={wide}>
-          <summary>Протоколы убитых</summary>
-          <DeathReports game={game} send={send} />
-        </details>
-        <div className="judge-main">
+      <main className="judge-content">
+        <div className="judge-layout">
+          <div className="judge-left">
+            <SpeechTimer game={game} timer={timer} send={send} />
+            <details className="judge-panel judge-reports" open>
+              <summary>
+                <ClipboardList />
+                Протоколы убитых
+              </summary>
+              <DeathReports game={game} send={sendGame} />
+            </details>
+          </div>
           <PlayerTable
             game={game}
             timer={timer}
             timerActive={timer.remainingMs > 0 && !isExpired}
+            nextSpeaker={nextSpeech?.id}
             send={send}
           />
-          <Voting game={game} send={send} />
-          <section className="judge-panel judge-notes">
-            <label htmlFor="judge-notes">Заметки судьи</label>
-            <textarea
-              id="judge-notes"
-              key={game.notes}
-              className="judge-field"
-              placeholder="Заметки к игре"
-              rows={4}
-              maxLength={2000}
-              defaultValue={game.notes}
-              onBlur={(event) => {
-                const notes = event.currentTarget.value
-                if (notes !== game.notes) send({ type: 'notes', notes })
-              }}
-            />
-          </section>
-          <GameActions game={game} send={send} />
+          <div className="judge-right">
+            <div className="judge-votes">
+              <Voting game={game} send={send} />
+            </div>
+            <Nights game={game} send={send} />
+          </div>
         </div>
+        <section className="judge-panel judge-notes">
+          <label htmlFor="judge-notes">
+            <NotebookPen />
+            Заметки судьи
+          </label>
+          <textarea
+            id="judge-notes"
+            key={game.notes}
+            className="judge-field"
+            placeholder="Заметки к игре"
+            rows={4}
+            maxLength={2000}
+            defaultValue={game.notes}
+            onBlur={(event) => {
+              const notes = event.currentTarget.value
+              if (notes !== game.notes) send({ type: 'notes', notes })
+            }}
+          />
+        </section>
+        <GameActions game={game} send={send} />
       </main>
       <AlertDialog.Root
         open={confirmation !== null}

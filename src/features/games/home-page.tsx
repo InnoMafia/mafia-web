@@ -1,6 +1,8 @@
-import clubLogo from '@/assets/innopolis-mafia-club.png'
+import { AppNav } from '@/components/app-nav'
+import { Search } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { outcomeLabels, roleLabels } from '../judge/game-state'
+import { RoleIcon } from '../judge/role-icon'
+import { outcomeLabels } from '../judge/game-state'
 import { CreateGameButton } from './create-game-button'
 import { DeleteGameButton } from './delete-game-button'
 import { judgePath, listSavedGames, type GameSummary } from './game-api'
@@ -47,11 +49,7 @@ function GamePreview({ players }: { players: GameSummary['players'] }) {
               {player.name}
             </th>
             <td className="text-muted-foreground py-1.5 pr-2">
-              {player.role !== 'unassigned' && player.role !== 'civilian' && (
-                <span className="game-result-role font-semibold">
-                  {roleLabels[player.role]}
-                </span>
-              )}
+              <RoleIcon role={player.role} />
             </td>
             <td className="py-1.5 text-right font-semibold tabular-nums">
               <span
@@ -69,6 +67,7 @@ function GamePreview({ players }: { players: GameSummary['players'] }) {
 
 export function HomePage() {
   const [games, setGames] = useState<GameSummary[] | null>(null)
+  const [query, setQuery] = useState('')
   const [failed, setFailed] = useState(false)
   const request = useRef<AbortController | null>(null)
 
@@ -102,26 +101,34 @@ export function HomePage() {
     refresh()
   }
 
+  const search = query.trim().toLowerCase()
+  const visible = games?.filter(
+    (game) =>
+      ('игра ' + game.number).includes(search) ||
+      game.players.some((player) => player.name.toLowerCase().includes(search)),
+  )
   return (
-    <main className="mx-auto min-h-dvh w-full max-w-6xl px-4 py-8 sm:px-7">
-      <header className="mb-10 flex justify-center">
-        <img
-          className="h-auto w-48 max-w-full"
-          src={clubLogo}
-          alt="Innopolis mafia club"
-          width={556}
-          height={216}
-        />
-      </header>
+    <main className="app-shell games-page">
+      <AppNav page="games" hasGames={Boolean(games?.length)} />
       <section aria-labelledby="games-title">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <h1
-            id="games-title"
-            className="text-2xl font-semibold tracking-tight"
-          >
+          <h1 id="games-title" className="app-title mr-auto">
             Игры
           </h1>
-          <CreateGameButton label="Создать игру" className="gap-2" />
+          <label className="games-search">
+            <Search size={16} />
+            <input
+              aria-label="Поиск по играм"
+              type="search"
+              placeholder="Номер игры или ник"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </label>
+          <CreateGameButton
+            label="Создать игру"
+            className="app-primary gap-2"
+          />
         </div>
         {failed ? (
           <p className="text-sm text-red-300" role="alert">
@@ -134,10 +141,15 @@ export function HomePage() {
         ) : games.length === 0 ? (
           <p className="text-muted-foreground text-sm">Пока нет игр.</p>
         ) : (
-          <ul className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {games.map(({ id, outcome, players, number }) => (
+          <ul className="games-list">
+            {visible?.length === 0 && (
+              <li className="text-muted-foreground text-sm">
+                Ничего не найдено.
+              </li>
+            )}
+            {visible?.map(({ id, outcome, players, number }) => (
               <li key={id}>
-                <article className="border-border bg-card overflow-hidden rounded-xl border">
+                <article className="app-panel game-card overflow-hidden">
                   <header
                     className="game-card-header flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-3"
                     data-outcome={outcome}

@@ -1,14 +1,9 @@
 import { z } from 'zod'
 
-export const roles = [
-  'unassigned',
-  'civilian',
-  'sheriff',
-  'mafia',
-  'don',
-] as const
+export const selectableRoles = ['civilian', 'sheriff', 'mafia', 'don'] as const
+export const roles = ['unassigned', ...selectableRoles] as const
 export const roleLabels = {
-  unassigned: 'Не назначена',
+  unassigned: 'Мирный',
   civilian: 'Мирный',
   sheriff: 'Шериф',
   mafia: 'Мафия',
@@ -64,6 +59,7 @@ const nightSchema = z.object({
   sheriff: playerId.nullable(),
 })
 const reportSchema = z.object({
+  notes: z.string().default(''),
   player: playerId,
   black: z.array(playerId),
   red: z.array(playerId),

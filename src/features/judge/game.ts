@@ -20,6 +20,7 @@ export type GameAction =
     }
   | { type: 'night'; index: number; field: keyof Night; id: number | null }
   | { type: 'addReport' | 'deleteReport'; id: number }
+  | { type: 'reportNotes'; id: number; notes: string }
   | {
       type: 'reportPicks'
       id: number
@@ -27,7 +28,7 @@ export type GameAction =
       picks: number[]
     }
   | { type: 'nominate'; id: number; confirmed?: boolean; speechId?: string }
-  | { type: 'voteCount'; id: number; value: number | null }
+  | { type: 'voteCount'; id: number; value: number }
   | { type: 'voteVoter'; id: number; voter: number | null }
   | { type: 'endVote' | 'cancelReview' }
   | { type: 'lift'; eliminate: boolean }
@@ -37,9 +38,11 @@ export type GameAction =
   | { type: 'outcome'; value: Outcome }
   | { type: 'setting'; key: 'hideRoles' | 'namedVoting'; value: boolean }
 
+export const countdownDurations = [15, 30, 40, 60] as const
+
 export type TimerAction =
   | { type: 'speech'; id: number; duration: 30 | 60 }
-  | { type: 'countdown'; duration: 10 | 20 | 40 | 60 }
+  | { type: 'countdown'; duration: (typeof countdownDurations)[number] }
   | { type: 'extraSpeech'; id: number }
   | { type: 'start' | 'pause' | 'restart' | 'stop' }
 

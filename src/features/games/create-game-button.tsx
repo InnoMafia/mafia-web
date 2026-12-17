@@ -1,18 +1,14 @@
 import { Button } from '@/components/ui/button'
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
-import { createSavedGame, judgePath, type GameSettings } from './game-api'
+import { createSavedGame, judgePath } from './game-api'
 
 export function CreateGameButton({
   label,
   className,
-  settings,
-  beforeCreate,
 }: {
   label: string
   className?: string
-  settings?: GameSettings
-  beforeCreate?: () => Promise<void>
 }) {
   const [failed, setFailed] = useState(false)
   const [creating, setCreating] = useState(false)
@@ -26,8 +22,7 @@ export function CreateGameButton({
           setFailed(false)
           setCreating(true)
           try {
-            await beforeCreate?.()
-            const saved = await createSavedGame(settings)
+            const saved = await createSavedGame()
             window.location.assign(judgePath(saved.id))
           } catch {
             setFailed(true)
