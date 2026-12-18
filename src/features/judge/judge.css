@@ -750,16 +750,25 @@
 }
 
 .judge-night-field {
-  display: flex;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
   align-items: center;
   gap: 10px;
 }
 
+.judge-night-field select,
+.judge-night-field strong {
+  grid-area: 1 / 2;
+}
+
 .judge-night-field select {
-  flex: 1;
   height: 38px;
   padding-inline: 10px;
   text-overflow: ellipsis;
+}
+
+.judge-night-field:has([data-check]) select {
+  padding-inline-end: 6rem;
 }
 
 .judge-night-icon {
@@ -788,7 +797,9 @@
 }
 
 .judge-night-field strong {
-  display: block;
+  justify-self: end;
+  margin-inline-end: 26px;
+  pointer-events: none;
   font-size: 12px;
   color: var(--judge-muted);
 }
