@@ -171,12 +171,18 @@ export function PlayerTable({
   timer,
   timerActive,
   nextSpeaker,
+  onBestMove,
   send,
 }: {
   game: Game
   timer: Timer
   timerActive: boolean
   nextSpeaker?: number
+  onBestMove: (
+    id: number,
+    picks: number[],
+    done: (accepted: boolean) => void,
+  ) => void
   send: SendAction
 }) {
   const [mode, setMode] = useState<'game' | 'points'>('game')
@@ -198,7 +204,7 @@ export function PlayerTable({
         <span className="judge-muted">
           Открывает {playerLabel(game, day.opener)}
         </span>
-        <ShuffleSeating game={game} send={send} />
+        {!game.round && <ShuffleSeating game={game} send={send} />}
         <div
           className="judge-mode judge-controls"
           role="group"
@@ -357,6 +363,13 @@ export function PlayerTable({
                     <td className="judge-player-cell">
                       <div className="judge-player">
                         <PlayerNameField
+                          key={[
+                            player.seat,
+                            player.name,
+                            player.profileId,
+                          ].join(':')}
+                          locked={!!game.round}
+                          players={game.players}
                           exitReason={exitReason}
                           player={player}
                           place={place}
@@ -527,8 +540,8 @@ export function PlayerTable({
                           chosen={player.bestMove}
                           limit={3}
                           label="Лучший ход"
-                          onChange={(picks) =>
-                            send({ type: 'bestMove', id, picks })
+                          onChange={(picks, done) =>
+                            onBestMove(id, picks, done)
                           }
                           onClose={() => setBestMoveOwner(null)}
                         />

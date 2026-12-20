@@ -262,13 +262,16 @@ export function DeathReports({
                               : report[activeField]
                           }
                           limit={activeField === 'sheriff' ? 1 : 10}
-                          onChange={(picks) =>
-                            send({
-                              type: 'reportPicks',
-                              id,
-                              field: activeField,
-                              picks,
-                            })
+                          onChange={(picks, done) =>
+                            send(
+                              {
+                                type: 'reportPicks',
+                                id,
+                                field: activeField,
+                                picks,
+                              },
+                              done,
+                            )
                           }
                           onClose={() => setEdit(null)}
                         />

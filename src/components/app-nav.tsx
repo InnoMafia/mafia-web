@@ -1,8 +1,16 @@
-import { Crosshair, Gamepad2, ListOrdered } from 'lucide-react'
+import {
+  Crosshair,
+  Gamepad2,
+  ListOrdered,
+  Users,
+  Building2,
+  Trophy,
+  ChartColumn,
+} from 'lucide-react'
 import type { MouseEventHandler } from 'react'
 
 type NavProps =
-  | { page: 'games'; hasGames: boolean }
+  | { page: 'games' | 'directory'; hasGames: boolean }
   | { page: 'judge'; onHome: MouseEventHandler<HTMLAnchorElement> }
 
 export function AppNav(props: NavProps) {
@@ -19,9 +27,31 @@ export function AppNav(props: NavProps) {
         <span>
           <Crosshair size={19} />
         </span>{' '}
-        MAFIA <small>Пульт ведущего</small>
+        INNOMAFIA
       </a>
       <nav aria-label="Навигация">
+        {(
+          [
+            ['players', 'Игроки', Users],
+            ['clubs', 'Клубы', Building2],
+            ['ratings', 'Рейтинги', ChartColumn],
+            ['tournaments', 'Турниры', Trophy],
+          ] as const
+        ).map(([path, label, Icon]) => (
+          <a
+            key={path}
+            href={'/' + path}
+            onClick={home}
+            aria-current={
+              window.location.pathname.split('/')[1] === path
+                ? 'page'
+                : undefined
+            }
+          >
+            <Icon />
+            {label}
+          </a>
+        ))}
         {judging || props.hasGames ? (
           <a
             href={judging ? '#console' : '/judge'}
@@ -34,7 +64,11 @@ export function AppNav(props: NavProps) {
             <Gamepad2 /> Пульт
           </span>
         )}
-        <a href="/" onClick={home} aria-current={judging ? undefined : 'page'}>
+        <a
+          href="/"
+          onClick={home}
+          aria-current={props.page === 'games' ? 'page' : undefined}
+        >
           <ListOrdered /> Игры
         </a>
       </nav>

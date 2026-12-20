@@ -5,9 +5,11 @@ import { createSavedGame, judgePath } from './game-api'
 
 export function CreateGameButton({
   label,
+  eventId,
   className,
 }: {
   label: string
+  eventId?: string
   className?: string
 }) {
   const [failed, setFailed] = useState(false)
@@ -22,7 +24,7 @@ export function CreateGameButton({
           setFailed(false)
           setCreating(true)
           try {
-            const saved = await createSavedGame()
+            const saved = await createSavedGame(eventId)
             window.location.assign(judgePath(saved.id))
           } catch {
             setFailed(true)

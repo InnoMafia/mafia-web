@@ -62,17 +62,21 @@ export function resetDayTimer(timer: Timer): Timer {
 }
 
 function farewellCandidates(game: Game) {
-  const voted = (game.days.at(-2)?.out ?? []).filter(
+  const previous = game.days.at(-2)
+  const voted = (previous?.out ?? []).filter(
     (id) => game.playerViews[id]?.status === 'voted',
   )
   const killed = game.nights
     .map((night) => night.shot)
     .filter((shot) => shot !== null)
     .at(-1)
-  const order =
-    killed == null || game.playerViews[killed]?.status !== 'killed'
-      ? voted
-      : [...voted, killed]
+  // Nights can be skipped. A player already out at the previous vote
+  // cannot be the victim of the night that followed it.
+  const currentShot =
+    killed != null &&
+    game.playerViews[killed]?.status === 'killed' &&
+    (!previous?.mainElectorate || previous.mainElectorate.includes(killed))
+  const order = currentShot ? [...voted, killed] : voted
   return order.filter((id) =>
     game.players.some((player) => player.seat === id && player.name.trim()),
   )

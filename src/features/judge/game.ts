@@ -1,7 +1,7 @@
 import type { Night, Outcome, Player } from './game-state'
 
 export type GameAction =
-  | { type: 'rename'; id: number; name: string }
+  | { type: 'rename'; id: number; name: string; playerId?: string }
   | { type: 'role'; id: number; role: Player['role'] }
   | { type: 'toggleRemoval'; id: number }
   | { type: 'foul'; id: number; delta: -1 | 1 }

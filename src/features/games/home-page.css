@@ -1,45 +1,94 @@
 .game-card-header[data-outcome] {
-  background: #c41e3a;
   color: #fff;
+  background: #394354;
+  border-bottom: 1px solid #ffffff20;
+  min-height: 60px;
 }
-
+.game-card-header[data-outcome='civilian'] {
+  background: #c41e3a;
+}
 .game-card-header[data-outcome='mafia'] {
   background: #000;
 }
-
-.game-result-row[data-role='unassigned'],
-.game-result-row[data-role='civilian'] {
-  --seat-background: #c41e3a;
-  --seat-text: #fff;
+.game-card-header[data-outcome] h2 {
+  font-size: 18px;
 }
-
-.game-result-row[data-role='mafia'] {
-  --seat-background: #000;
-  --seat-border: #8c8c8c;
-  --seat-text: #fff;
+.game-winner {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 650;
 }
-
-.game-result-row[data-role='don'] {
-  --seat-background: #8977fe;
-  --seat-text: #1d1607;
+.game-results {
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums;
 }
-
-.game-result-row[data-role='sheriff'] {
-  --seat-background: #c9a44c;
-  --seat-text: #1d1607;
+.game-results thead th {
+  height: 40px;
+  font-weight: 500;
 }
-
-.game-result-seat {
-  display: inline-grid;
-  min-width: 1.5rem;
-  min-height: 1.5rem;
-  place-items: center;
-  border: 1px solid var(--seat-border, transparent);
-  border-radius: 4px;
-  background: var(--seat-background, transparent);
-  color: var(--seat-text, inherit);
+.game-results tbody tr {
+  height: 42px;
 }
-
+.game-results
+  tbody
+  tr:has(.game-points:is(:hover, :focus-visible, [data-popup-open])) {
+  background: var(--tint);
+}
+.game-results img {
+  width: 23px;
+  height: 21px;
+}
+.game-points {
+  width: 100%;
+  min-height: 40px;
+  text-align: right;
+  cursor: pointer;
+  border-radius: 6px;
+  text-decoration: underline dotted #9da7bb77;
+  text-underline-offset: 5px;
+}
+.game-points:is(:hover, :focus-visible, [data-popup-open]) {
+  color: var(--primary);
+}
+.game-points:focus-visible {
+  outline: 2px solid var(--primary);
+}
+.score-details {
+  width: min(214px, var(--available-width));
+  max-height: var(--available-height);
+  overflow: auto;
+  padding: 14px 16px;
+  border: 1px solid #424b5c;
+  border-radius: 13px;
+  background: #202530;
+  box-shadow: 0 12px 32px #0008;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.score-details dl > div {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  line-height: 1.75;
+}
+.score-details dl > div:not(:last-child) dt {
+  color: #bac5d6;
+}
+@media (max-width: 380px) {
+  .game-card-header[data-outcome] {
+    padding-inline: 10px;
+    column-gap: 4px;
+  }
+  .game-card-header[data-outcome] h2 {
+    font-size: 16px;
+  }
+  .game-winner {
+    font-size: 12px;
+    gap: 4px;
+  }
+}
 .games-page section {
   max-width: 1540px;
   margin: 32px auto;

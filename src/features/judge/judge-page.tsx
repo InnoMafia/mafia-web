@@ -35,6 +35,7 @@ import { SpeechTimer } from './speech-timer'
 import './judge.css'
 
 export default function JudgePage({ saved }: { saved: SavedGame }) {
+  const [panel, setPanel] = useState('table')
   const [game, setGame] = useState(saved.game)
   const [saveError, setSaveError] = useState('')
   const [confirmation, setConfirmation] = useState<Extract<
@@ -229,11 +230,15 @@ export default function JudgePage({ saved }: { saved: SavedGame }) {
           if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
             return
           event.preventDefault()
-          void queue.current.then(() => window.location.assign('/'))
+          const target = event.currentTarget.href
+          void queue.current.then(() => window.location.assign(target))
         }}
       />
       <header className="judge-panel judge-header" id="console">
-        <span className="judge-game-number">Игра {saved.number}</span>
+        <span className="judge-game-number">
+          Игра {saved.number}
+          {game.round && ' · Тур ' + game.round + ' · Стол ' + game.table}
+        </span>
         <h1 className="app-title">Круг {game.days.length}</h1>
         <div className="judge-settings">
           <Button
@@ -281,9 +286,37 @@ export default function JudgePage({ saved }: { saved: SavedGame }) {
         </p>
       )}
       <main className="judge-content">
-        <div className="judge-layout">
+        <div className="judge-layout" data-panel={panel}>
           <div className="judge-left">
-            <SpeechTimer game={game} timer={timer} send={send} />
+            <div className="judge-tools">
+              <SpeechTimer game={game} timer={timer} send={send} />
+              <div
+                role="group"
+                aria-label="Раздел пульта"
+                className="judge-panels"
+              >
+                {Object.entries({
+                  table: 'Стол',
+                  votes: 'Голосование',
+                  nights: 'Ночи',
+                }).map(([id, title]) => (
+                  <button
+                    type="button"
+                    className="judge-compact judge-secondary"
+                    key={id}
+                    aria-pressed={panel === id}
+                    onClick={(event) => {
+                      setPanel(id)
+                      event.currentTarget
+                        .closest('.judge-layout')
+                        ?.scrollIntoView({ block: 'start' })
+                    }}
+                  >
+                    {title}
+                  </button>
+                ))}
+              </div>
+            </div>
             <details className="judge-panel judge-reports" open>
               <summary>
                 <ClipboardList />
@@ -297,6 +330,9 @@ export default function JudgePage({ saved }: { saved: SavedGame }) {
             timer={timer}
             timerActive={timer.remainingMs > 0 && !isExpired}
             nextSpeaker={nextSpeech?.id}
+            onBestMove={(id, picks, done) =>
+              sendGame({ type: 'bestMove', id, picks }, done)
+            }
             send={send}
           />
           <div className="judge-right">
