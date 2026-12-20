@@ -85,7 +85,11 @@
 }
 .judge-layout {
   display: grid;
-  grid-template-columns: 320px minmax(0, 1fr) 420px;
+  grid-template-columns: clamp(226px, 16vw, 320px) minmax(0, 1fr) clamp(
+      282px,
+      21vw,
+      420px
+    );
   grid-template-areas: 'left table right';
   gap: var(--gap);
   align-items: start;
@@ -1194,22 +1198,72 @@
     width: 100%;
   }
 }
+
+.judge-tools {
+  display: contents;
+}
+.judge-panels {
+  display: none;
+}
+
+/* Give long histories their own scroll area so the current controls stay in view. */
+@media (min-width: 680px) {
+  .judge-left,
+  .judge-right {
+    position: sticky;
+    top: 8px;
+    max-height: calc(100dvh - 16px);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .judge-timer {
+    flex-shrink: 0;
+  }
+  .judge-votes,
+  .judge-nights {
+    max-height: 60dvh;
+  }
+  .judge-votes,
+  .judge-nights,
+  .judge-reports {
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    align-content: start;
+  }
+}
 @media (max-width: 1720px) {
   .judge-layout {
-    grid-template-columns: 300px minmax(0, 1fr);
-    grid-template-areas: 'left table' 'left right';
+    --gap: 12px;
   }
-  .judge-right {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .judge-timer {
+    padding: 12px;
+    gap: 10px;
+  }
+  .judge-timer button svg {
+    display: none;
+  }
+  .judge-timer button {
+    padding-inline: 3px;
+  }
+  .judge-time {
+    font-size: clamp(36px, 3vw, 48px);
   }
 }
-@media (min-width: 1180px) and (min-height: 540px) {
-  .judge-left {
-    position: sticky;
-    top: 12px;
+@media (min-width: 1100px) and (max-width: 1600px) {
+  .judge-reports .judge-section {
+    padding: 10px;
+  }
+  .judge-reports-table :is(th, td) {
+    padding-inline: 1px;
+  }
+  .judge details.judge-reports > summary {
+    padding: 12px 10px;
+    letter-spacing: 0.03em;
   }
 }
-@media (min-width: 1180px) and (max-height: 920px) {
+@media (min-width: 1100px) and (max-height: 920px) {
   .judge-table {
     border-spacing: 0 6px;
   }
@@ -1220,37 +1274,53 @@
     min-height: 48px;
     padding-block: 7px;
   }
+  .judge-clock {
+    width: min(100%, 26dvh, 236px);
+  }
+  .judge-time {
+    font-size: min(6dvh, 3vw);
+  }
 }
-@media (max-width: 1179px) {
+@media (max-width: 1099px) {
   .judge-layout {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'timer' 'table' 'right' 'reports';
+    grid-template-columns: minmax(0, 1fr) 282px;
+    grid-template-areas: 'timer right' 'table right' 'reports right';
   }
   .judge-left {
     display: contents;
   }
-  .judge-timer {
+  .judge-tools {
+    display: grid;
     grid-area: timer;
-    grid-template-columns: auto minmax(0, 1fr) minmax(220px, 1fr) minmax(
-        215px,
-        1fr
-      );
-    padding: 10px 14px;
-    gap: 10px;
+    background: #0d0f14;
+    border-radius: 16px;
+    position: sticky;
+    z-index: 2;
+    top: 4px;
+    gap: 4px;
+  }
+  .judge-timer {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: 8px 12px;
+    gap: 6px 12px;
     align-items: center;
-    background: #1b1e26f5;
+    background: #1b1e26;
   }
   .judge-clock {
-    width: 78px;
+    grid-row: 1/4;
+    width: 92px;
   }
   .judge-time {
-    font-size: 20px;
+    font-size: 23px;
+  }
+  .judge-timer button {
+    min-height: 32px;
   }
   .judge-reports {
     grid-area: reports;
   }
-  .judge :is(input, select, button, textarea) {
-    scroll-margin-top: 145px;
+  .judge-table-panel :is(input, select, button, textarea) {
+    scroll-margin-top: 160px;
   }
   .judge-header {
     padding: 10px;
@@ -1258,13 +1328,6 @@
   .judge-header .judge-compact {
     padding: 5px 8px;
     font-size: 12px;
-  }
-}
-@media (max-width: 1179px) and (min-height: 480px) {
-  .judge-timer {
-    position: sticky;
-    z-index: 2;
-    top: 4px;
   }
 }
 @media (max-width: 800px) {
@@ -1275,26 +1338,35 @@
     grid-column: 1 / -1;
     justify-content: space-between;
   }
-  .judge-right {
+}
+@media (max-width: 679px) {
+  .judge-layout {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'timer' 'table' 'reports';
   }
-  .judge-timer {
-    grid-template-columns: auto 1fr;
-    padding: 12px;
-    gap: 8px;
+  .judge-layout:not([data-panel='table']) {
+    grid-template-areas: 'timer' 'right';
   }
-  .judge-clock {
-    grid-row: 1/4;
-    width: 114px;
-  }
-  .judge-time {
-    font-size: 29px;
-  }
-  .judge-timer button {
-    min-height: 32px;
-  }
-  .judge-timer button svg {
+  .judge-layout[data-panel='table'] .judge-right,
+  .judge-layout:not([data-panel='table'])
+    :is(.judge-table-panel, .judge-reports),
+  .judge-layout[data-panel='votes'] .judge-nights,
+  .judge-layout[data-panel='nights'] .judge-votes {
     display: none;
+  }
+  .judge-panels {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 5px;
+    background: var(--judge-inset);
+    border-radius: 10px;
+  }
+  .judge-panels [aria-pressed='true'] {
+    background: var(--judge-accent);
+    color: var(--judge-ink);
+  }
+  .judge-layout :is(input, select, button, textarea) {
+    scroll-margin-top: 180px;
   }
 }
 @media (max-width: 480px) {
@@ -1303,7 +1375,7 @@
     font-size: 11px;
   }
   .judge-clock {
-    width: 88px;
+    width: min(22vw, 88px);
   }
   .judge-time {
     font-size: 22px;
@@ -1321,5 +1393,21 @@
   }
   .judge-panel-header {
     padding: 10px;
+  }
+}
+
+@media (max-height: 440px) {
+  .judge-clock {
+    width: 64px;
+  }
+  .judge-time {
+    font-size: 16px;
+  }
+  .judge-timer {
+    gap: 4px;
+    padding: 6px;
+  }
+  .judge-timer button {
+    min-height: 28px;
   }
 }

@@ -4,7 +4,7 @@ import type { components, paths } from '@/lib/games-api.gen'
 import type { GameAction } from '../judge/game'
 import { gameSchema, outcomes, roles, type Game } from '../judge/game-state'
 
-const client = createClient<paths>()
+export const client = createClient<paths>()
 const gameRecordSchema = z.object({
   id: z.string(),
   number: z.int(),
@@ -12,6 +12,9 @@ const gameRecordSchema = z.object({
   state: gameSchema,
 })
 const summarySchema = z.object({
+  eventId: z.string().default(''),
+  round: z.number().default(0),
+  table: z.number().default(0),
   id: z.string(),
   number: z.int(),
   outcome: z
@@ -22,9 +25,20 @@ const summarySchema = z.object({
     .array(
       z.object({
         place: z.int(),
+        alias: z.string().default(''),
+        playerId: z.string().default(''),
         name: z.string(),
         role: z.enum(roles),
         totalPoints: z.number().default(0),
+        bonus: z.number().default(0),
+        details: z
+          .object({
+            victory: z.number().default(0),
+            bestMove: z.number().default(0),
+            penalty: z.number().default(0),
+            technical: z.number().default(0),
+          })
+          .optional(),
       }),
     )
     .default([]),
@@ -64,9 +78,9 @@ export async function listSavedGames(
   return z.array(summarySchema).parse(data.games ?? [])
 }
 
-export async function createSavedGame(): Promise<SavedGame> {
+export async function createSavedGame(eventId?: string): Promise<SavedGame> {
   const { data, error, response } = await client.POST('/api/v1/games', {
-    body: {},
+    body: { eventId },
   })
   if (!data) throw new GameApiError(response.status, error?.code)
   return parseGame(data.game)

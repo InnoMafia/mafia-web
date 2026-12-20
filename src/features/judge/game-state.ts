@@ -26,6 +26,8 @@ const playerId = z.int().min(1).max(10)
 const score = z.number().min(0).max(1.5)
 const playerSchema = z.object({
   seat: playerId,
+  profileId: z.string().optional(),
+  alias: z.string().optional(),
   name: z.string().max(256),
   role: z.enum(roles),
   fouls: z.int().min(0).max(4),
@@ -74,6 +76,9 @@ const electionSchema = z.object({
   electorate: z.array(playerId),
 })
 export const gameSchema = z.object({
+  eventId: z.string().optional(),
+  round: z.number().optional(),
+  table: z.number().optional(),
   players: z
     .array(playerSchema)
     .length(10)

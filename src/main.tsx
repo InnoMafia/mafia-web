@@ -9,6 +9,12 @@ import {
 } from './features/games/game-api'
 import { HomePage } from './features/games/home-page'
 import './theme.css'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import './features/directory/directory.css'
+const DirectoryPage = lazy(() => import('./features/directory/directory-page'))
+const queries = new QueryClient({
+  defaultOptions: { queries: { retry: 1, staleTime: 15000 } },
+})
 
 const JudgePage = lazy(() => import('./features/judge/judge-page'))
 const judgeRoute = /^\/judge(?:\/([a-z0-9-]+))?\/?$/.exec(
@@ -80,6 +86,16 @@ if (!root) throw new Error('Root element is missing')
 
 createRoot(root).render(
   <StrictMode>
-    {judgeRoute ? <JudgeRoute id={judgeRoute[1]} /> : <HomePage />}
+    <QueryClientProvider client={queries}>
+      {judgeRoute ? (
+        <JudgeRoute id={judgeRoute[1]} />
+      ) : window.location.pathname === '/' ? (
+        <HomePage />
+      ) : (
+        <Suspense fallback={<p role="status">Загрузка…</p>}>
+          <DirectoryPage />
+        </Suspense>
+      )}
+    </QueryClientProvider>
   </StrictMode>,
 )
