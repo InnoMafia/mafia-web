@@ -33,6 +33,7 @@ export type GameAction =
   | { type: 'endVote' | 'cancelReview' }
   | { type: 'lift'; eliminate: boolean }
   | { type: 'review'; index: number; round: 'main' | 'runoff' }
+  | { type: 'copySeating'; confirmed?: boolean }
   | { type: 'shuffleSeating'; confirmed?: boolean }
   | { type: 'notes'; notes: string }
   | { type: 'outcome'; value: Outcome }

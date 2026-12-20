@@ -1,3 +1,4 @@
+import { useAccount } from '../access/account'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import {
@@ -14,7 +15,16 @@ export function Seating({
   event: Competition
   players: Profile[]
 }) {
-  const [ids, setIds] = useState(event.roster)
+  const u = useAccount()
+  const approved = u.entries
+    .filter(
+      (a) =>
+        a.scope === 'tournament' &&
+        a.target === event.id &&
+        a.status === 'accepted',
+    )
+    .map((a) => a.playerId)
+  const [ids, setIds] = useState(event.roster.length ? event.roster : approved)
   const [filter, setFilter] = useState('')
   const [issue, setIssue] = useState('')
   const [busy, setBusy] = useState(false)
@@ -63,6 +73,15 @@ export function Seating({
         </Button>
       </div>
       {issue && <p role="alert">{issue}</p>}
+      {approved.length > 0 && (
+        <Button
+          className="dir-edit mb-3"
+          disabled={busy}
+          onClick={() => setIds([...new Set([...ids, ...approved])])}
+        >
+          Добавить одобренных · {approved.length}
+        </Button>
+      )}
       <div className="dir-seats">
         <div className="dir-form app-panel">
           <label>

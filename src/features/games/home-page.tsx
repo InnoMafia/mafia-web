@@ -1,13 +1,21 @@
-import { useDirectory, eventLink } from '../directory/api'
+import { useAccount } from '../access/account'
+import { useDirectory } from '../directory/api'
+import { useQueryClient } from '@tanstack/react-query'
 import { AppNav } from '@/components/app-nav'
 import { Popover } from '@base-ui/react/popover'
-import { Search, Trophy } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import {
+  ArrowUpRight,
+  Search,
+  Trophy,
+  Building2,
+  Users,
+  ChartColumn,
+} from 'lucide-react'
+import { useState } from 'react'
 import { RoleIcon } from '../judge/role-icon'
 import { outcomeLabels } from '../judge/game-state'
-import { CreateGameButton } from './create-game-button'
 import { DeleteGameButton } from './delete-game-button'
-import { judgePath, listSavedGames, type GameSummary } from './game-api'
+import { judgePath, type GameSummary } from './game-api'
 import './home-page.css'
 
 const pointsFormat = new Intl.NumberFormat('ru-RU', {
@@ -166,186 +174,150 @@ export function GamePreview({ players }: { players: PlayerResult[] }) {
   )
 }
 
+const sections = [
+  ['clubs', 'Клубы', 'Найти сообщество или создать свой клуб', Building2],
+  ['players', 'Игроки', 'Профили, статистика и история участия', Users],
+  ['ratings', 'Рейтинги', 'Клубные партии и зачёт игроков', ChartColumn],
+  ['tournaments', 'Турниры', 'Заявки, рассадка по турам и трансляции', Trophy],
+] as const
+
 export function HomePage() {
-  const directory = useDirectory()
-  const [selected, setSelected] = useState('')
-  const ratings =
-    directory.data?.events.filter((e) => e.kind === 'ratings') ?? []
-  const current = selected || ratings[0]?.id
-  const [games, setGames] = useState<GameSummary[] | null>(null)
+  const { data } = useDirectory()
+  return (
+    <div className="app-shell home-page">
+      <AppNav page="home" />
+      <main className="home-content">
+        <h1>Спортивная мафия</h1>
+        <nav className="home-sections" aria-label="Разделы">
+          {sections.map(([key, title, description, Icon]) => {
+            const count =
+              data &&
+              (key === 'clubs' || key === 'players'
+                ? data[key].length
+                : data.events.filter((e) => e.kind === key).length)
+            return (
+              <a key={key} href={'/' + key} className="app-panel home-section">
+                <span className="home-icon">
+                  <Icon aria-hidden="true" />
+                </span>
+                <ArrowUpRight className="home-arrow" aria-hidden="true" />
+                <h2>
+                  {title}
+                  {count !== undefined && <small>{count}</small>}
+                </h2>
+                <p>{description}</p>
+              </a>
+            )
+          })}
+        </nav>
+      </main>
+    </div>
+  )
+}
+
+export function EventGames({ games }: { games: GameSummary[] }) {
+  const user = useAccount()
+  const cache = useQueryClient()
   const [query, setQuery] = useState('')
-  const [failed, setFailed] = useState(false)
-  const request = useRef<AbortController | null>(null)
-
-  const refresh = useCallback(() => {
-    request.current?.abort()
-    const current = new AbortController()
-    request.current = current
-    void listSavedGames(current.signal).then(
-      (games) => {
-        if (current.signal.aborted) return
-        setFailed(false)
-        setGames(games)
-      },
-      () => {
-        if (!current.signal.aborted) setFailed(true)
-      },
-    )
-  }, [])
-
-  useEffect(() => {
-    refresh()
-    window.addEventListener('pageshow', refresh)
-    return () => {
-      window.removeEventListener('pageshow', refresh)
-      request.current?.abort()
-    }
-  }, [refresh])
-
-  function removeFromList(id: string) {
-    setGames((current) => current?.filter((game) => game.id !== id) ?? null)
-    refresh()
+  function removeFromList() {
+    void cache.invalidateQueries({ queryKey: ['games'] })
+    void cache.invalidateQueries({ queryKey: ['directory'] })
   }
-
   const search = query.trim().toLowerCase()
-  const visible = games?.filter(
+  const visible = games.filter(
     (game) =>
       ('игра ' + game.number).includes(search) ||
       game.players.some((player) => player.name.toLowerCase().includes(search)),
   )
   return (
-    <main className="app-shell games-page">
-      <AppNav page="games" hasGames={Boolean(games?.length)} />
-      <section aria-labelledby="games-title">
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <h1 id="games-title" className="app-title mr-auto">
-            Игры
-          </h1>
-          <label className="games-search">
-            <Search size={16} />
-            <input
-              aria-label="Поиск по играм"
-              type="search"
-              placeholder="Номер игры или ник"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-            />
-          </label>
-          {current && (
-            <>
-              <select
-                className="home-event"
-                aria-label="Рейтинг для новой игры"
-                value={current}
-                onChange={(ev) => setSelected(ev.target.value)}
-              >
-                {ratings.map((e) => (
-                  <option key={e.id} value={e.id}>
-                    {e.name} ·{' '}
-                    {directory.data?.clubs.find((c) => c.id === e.clubId)?.name}
-                  </option>
-                ))}
-              </select>
-              <CreateGameButton
-                eventId={current}
-                label="Создать игру"
-                className="app-primary gap-2"
-              />
-            </>
+    <section aria-label="Игры">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <label className="games-search">
+          <Search size={16} />
+          <input
+            aria-label="Поиск по играм"
+            type="search"
+            placeholder="Номер игры или ник"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </label>
+      </div>
+      {games.length === 0 ? (
+        <p className="text-muted-foreground text-sm">Пока нет игр.</p>
+      ) : (
+        <ul className="games-list">
+          {visible?.length === 0 && (
+            <li className="text-muted-foreground text-sm">
+              Ничего не найдено.
+            </li>
           )}
-          {directory.isError && (
-            <span role="alert">Не удалось загрузить рейтинги</span>
-          )}
-        </div>
-        {failed ? (
-          <p className="text-sm text-red-300" role="alert">
-            Не удалось загрузить игры с сервера.
-          </p>
-        ) : games === null ? (
-          <p className="text-muted-foreground text-sm" role="status">
-            Загрузка игр…
-          </p>
-        ) : games.length === 0 ? (
-          <p className="text-muted-foreground text-sm">Пока нет игр.</p>
-        ) : (
-          <ul className="games-list">
-            {visible?.length === 0 && (
-              <li className="text-muted-foreground text-sm">
-                Ничего не найдено.
-              </li>
-            )}
-            {visible?.map(
-              ({ id, outcome, players, number, eventId, round, table }) => {
-                const event = directory.data?.events.find(
-                  (e) => e.id === eventId,
-                )
-                return (
-                  <li key={id}>
-                    <article className="app-panel game-card overflow-hidden">
-                      <header
-                        className="game-card-header flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-3"
-                        data-outcome={outcome}
-                      >
-                        <h2 className="font-semibold">
-                          <a
-                            className="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
-                            href={outcome ? '/games/' + id : judgePath(id)}
-                          >
-                            Игра {number}
-                          </a>
-                          {event && (
-                            <a
-                              href={eventLink(event)}
-                              className="block text-xs font-normal hover:underline"
-                            >
-                              {event.name}
-                              {round
-                                ? ' · Тур ' + round + ' · Стол ' + table
-                                : ''}
-                            </a>
-                          )}
-                        </h2>
-                        <div className="flex items-center gap-2">
-                          <span
-                            className={
-                              outcome ? 'game-winner' : 'text-primary text-xs'
-                            }
-                          >
-                            {outcome && outcome !== 'draw' && (
-                              <Trophy aria-hidden="true" size={16} />
-                            )}
-                            {outcome ? outcomeLabels[outcome] : 'В процессе'}
+          {visible.map(
+            ({ id, outcome, players, number, eventId, round, table }) => {
+              return (
+                <li key={id}>
+                  <article className="app-panel game-card overflow-hidden">
+                    <header
+                      className="game-card-header flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-3"
+                      data-outcome={outcome}
+                    >
+                      <h2 className="font-semibold">
+                        <a
+                          className="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+                          href={
+                            outcome || !user.judge[eventId]
+                              ? '/games/' + id
+                              : judgePath(id)
+                          }
+                        >
+                          Игра {number}
+                        </a>
+                        {!!round && (
+                          <span className="block text-xs font-normal">
+                            Тур {round} · Стол {table}
                           </span>
-                          {outcome && (
-                            <a
-                              className="text-xs hover:underline"
-                              href={judgePath(id)}
-                            >
-                              Пульт
-                            </a>
+                        )}
+                      </h2>
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={
+                            outcome ? 'game-winner' : 'text-primary text-xs'
+                          }
+                        >
+                          {outcome && outcome !== 'draw' && (
+                            <Trophy aria-hidden="true" size={16} />
                           )}
-                          {!round && (
-                            <DeleteGameButton
-                              id={id}
-                              number={number}
-                              onDeleted={removeFromList}
-                            />
-                          )}
-                        </div>
-                      </header>
-                      {outcome && (
-                        <div className="px-4 pb-2">
-                          <GamePreview players={players} />
-                        </div>
-                      )}
-                    </article>
-                  </li>
-                )
-              },
-            )}
-          </ul>
-        )}
-      </section>
-    </main>
+                          {outcome ? outcomeLabels[outcome] : 'В процессе'}
+                        </span>
+                        {outcome && user.judge[eventId] && (
+                          <a
+                            className="text-xs hover:underline"
+                            href={judgePath(id)}
+                          >
+                            Пульт
+                          </a>
+                        )}
+                        {!round && user.judge[eventId] && (
+                          <DeleteGameButton
+                            id={id}
+                            number={number}
+                            onDeleted={removeFromList}
+                          />
+                        )}
+                      </div>
+                    </header>
+                    {outcome && (
+                      <div className="px-4 pb-2">
+                        <GamePreview players={players} />
+                      </div>
+                    )}
+                  </article>
+                </li>
+              )
+            },
+          )}
+        </ul>
+      )}
+    </section>
   )
 }

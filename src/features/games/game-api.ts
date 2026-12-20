@@ -54,6 +54,7 @@ export class GameApiError extends Error {
   constructor(
     readonly status: number,
     readonly code?: number,
+    readonly detail?: string,
   ) {
     super('Game API request failed')
   }
@@ -78,7 +79,7 @@ export async function listSavedGames(
   return z.array(summarySchema).parse(data.games ?? [])
 }
 
-export async function createSavedGame(eventId?: string): Promise<SavedGame> {
+export async function createSavedGame(eventId: string): Promise<SavedGame> {
   const { data, error, response } = await client.POST('/api/v1/games', {
     body: { eventId },
   })
@@ -118,7 +119,8 @@ export async function applyGameAction(
       keepalive: true,
     },
   )
-  if (!data) throw new GameApiError(response.status, error?.code)
+  if (!data)
+    throw new GameApiError(response.status, error?.code, error?.message)
   return parseGame(data.game)
 }
 

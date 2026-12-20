@@ -77,6 +77,7 @@ const electionSchema = z.object({
 })
 export const gameSchema = z.object({
   eventId: z.string().optional(),
+  activityStarted: z.boolean().default(false),
   round: z.number().optional(),
   table: z.number().optional(),
   players: z

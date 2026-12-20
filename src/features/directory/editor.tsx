@@ -1,3 +1,4 @@
+import { useAccount } from '../access/account'
 import { useRef, useState } from 'react'
 import { Plus, Pencil, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -24,6 +25,18 @@ export function Editor({
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const player = kind === 'players'
+  const u = useAccount()
+  if (!u.id) return null
+  if (kind === 'players' && !u.admin && (!record || record.id !== u.id))
+    return null
+  if (kind === 'clubs' && record && !u.clubs[record.id]) return null
+  if (kind === 'ratings' || kind === 'tournaments') {
+    clubs = clubs.filter(
+      (c) => u.clubs[c.id] || (kind === 'ratings' && u.clubJudge[c.id]),
+    )
+    if (!clubs.length || (clubId && !clubs.some((c) => c.id === clubId)))
+      return null
+  }
   const action = record ? 'Редактировать' : actions[kind]
   return (
     <>
@@ -110,6 +123,8 @@ export function Editor({
                 }
               />
             </label>
+          ) : player && !u.admin && record && 'clubId' in record ? (
+            <input type="hidden" name="clubId" value={record.clubId} />
           ) : (
             <label>
               Клуб

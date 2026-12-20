@@ -19,7 +19,10 @@ const base = z.object({
   city: z.string(),
 })
 const profile = base.extend({ clubId: z.string(), stats: standing })
-const club = base.extend({ description: z.string() })
+const club = base.extend({
+  description: z.string(),
+  ownerId: z.string().default(''),
+})
 const event = z.object({
   id: z.string(),
   clubId: z.string(),

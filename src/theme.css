@@ -76,7 +76,6 @@ body {
     0 12px 30px -14px #0007;
 }
 .app-nav,
-.app-brand,
 .app-nav nav,
 .app-nav nav > * {
   display: flex;
@@ -87,38 +86,27 @@ body {
   justify-content: space-between;
   margin-bottom: var(--gap);
 }
-.app-brand,
 .app-nav nav {
   border-radius: 100px;
   border: 1px solid var(--border);
   background: var(--surface);
 }
 .app-brand {
-  padding: 6px 16px 6px 7px;
-  background: var(--tint);
-  border-color: #7dd3fc40;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  font-size: 14px;
+  display: block;
+  flex: none;
+  width: 84px;
+  border-radius: 4px;
 }
-.app-brand span {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 9px;
-  color: var(--primary-foreground);
-  background: var(--gradient);
+.app-brand img {
+  width: 100%;
+  height: auto;
 }
-.app-brand small {
-  color: var(--steel);
-  letter-spacing: normal;
-  font-size: 13px;
-  font-weight: 600;
+.app-brand:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
 }
-.app-brand small::before {
-  content: '·';
-  margin-right: 8px;
+.home-page .app-brand {
+  width: clamp(92px, 9vw, 116px);
 }
 .app-nav nav {
   padding: 4px;
@@ -138,10 +126,11 @@ body {
 .app-nav [aria-disabled] {
   opacity: 0.5;
 }
-.app-nav a:hover {
+.app-nav nav a:hover {
   background-color: #ffffff12;
 }
 .app-primary,
+.app-nav a.app-primary,
 .app-nav [aria-current] {
   background: var(--gradient);
   color: var(--primary-foreground);
@@ -163,9 +152,6 @@ body {
   }
 }
 @media (max-width: 600px) {
-  .app-brand small {
-    display: none;
-  }
   .app-shell {
     padding: 10px;
     --gap: 10px;
@@ -174,10 +160,8 @@ body {
     padding: 7px 9px;
     gap: 4px;
   }
-  .app-brand {
-    font-size: 12px;
-    padding-right: 10px;
-    gap: 5px;
+  .app-nav .app-brand {
+    width: clamp(74px, 21vw, 88px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
