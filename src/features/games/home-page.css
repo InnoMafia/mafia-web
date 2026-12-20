@@ -89,10 +89,123 @@
     gap: 4px;
   }
 }
-.games-page section {
-  max-width: 1540px;
-  margin: 32px auto;
+.home-content {
+  width: min(100%, 940px);
+  margin: clamp(36px, 10vh, 120px) auto;
 }
+.home-content h1 {
+  font-size: clamp(30px, 4vw, 48px);
+  letter-spacing: -0.04em;
+  font-weight: 800;
+  margin-bottom: 28px;
+}
+.home-sections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.home-section {
+  --highlight: var(--primary);
+  position: relative;
+  padding: clamp(20px, 3vw, 32px);
+  background:
+    linear-gradient(
+      120deg,
+      color-mix(in srgb, var(--highlight) 7%, transparent),
+      transparent 80%
+    ),
+    var(--surface);
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+.home-section:nth-child(2) {
+  --highlight: #9edbca;
+}
+.home-section:nth-child(3) {
+  --highlight: #b8afff;
+}
+.home-section:nth-child(4) {
+  --highlight: #ffd391;
+}
+.home-section:is(:hover, :focus-visible) {
+  border-color: var(--highlight);
+  background-color: var(--card);
+}
+.home-icon,
+.home-section small {
+  display: inline-grid;
+  place-items: center;
+  color: var(--highlight);
+  background: color-mix(in srgb, var(--highlight) 10%, transparent);
+}
+.home-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 15px;
+  margin-bottom: 24px;
+}
+.home-arrow {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  color: var(--muted-foreground);
+}
+.home-section:hover .home-arrow {
+  color: var(--highlight);
+}
+.home-section h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 23px;
+  font-weight: 700;
+}
+.home-section small {
+  font-size: 13px;
+  border-radius: 20px;
+  min-width: 28px;
+  padding: 2px 8px;
+}
+.home-section p {
+  color: var(--muted-foreground);
+  font-size: 14px;
+  margin-top: 6px;
+}
+@media (max-width: 670px) {
+  .home-sections {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .home-content {
+    margin: 28px auto;
+  }
+  .home-content h1 {
+    margin-bottom: 18px;
+  }
+  .home-section {
+    padding: 18px 38px 18px 78px;
+  }
+  .home-section h2 {
+    font-size: 19px;
+  }
+  .home-icon {
+    position: absolute;
+    left: 16px;
+    top: 18px;
+    width: 44px;
+    height: 44px;
+  }
+  .home-arrow {
+    right: 12px;
+    top: 18px;
+    width: 18px;
+  }
+  .home-section p {
+    font-size: 13px;
+  }
+}
+
 .games-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
@@ -129,7 +242,8 @@
   position: absolute;
   inset: 0;
 }
-.game-card button {
+.game-card button,
+.game-card a:not(h2 a) {
   position: relative;
 }
 .game-card-header:not([data-outcome]) {

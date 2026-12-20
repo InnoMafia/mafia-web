@@ -1,3 +1,5 @@
+import { AuthPage, useAccount } from './features/access/account'
+import { Obs } from './features/access/studio'
 import { lazy, StrictMode, Suspense, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -22,6 +24,7 @@ const judgeRoute = /^\/judge(?:\/([a-z0-9-]+))?\/?$/.exec(
 )
 
 function JudgeRoute({ id }: { id?: string }) {
+  const { judge } = useAccount()
   const [saved, setSaved] = useState<SavedGame | null>()
   const [error, setError] = useState('')
 
@@ -32,7 +35,9 @@ function JudgeRoute({ id }: { id?: string }) {
       try {
         let selected = id
         if (!selected) {
-          const records = await listSavedGames(request.signal)
+          const records = (await listSavedGames(request.signal)).filter(
+            (g) => judge[g.eventId],
+          )
           selected = (records.find((game) => !game.outcome) ?? records[0])?.id
           if (!selected) {
             setSaved(null)
@@ -45,17 +50,20 @@ function JudgeRoute({ id }: { id?: string }) {
       } catch (error) {
         if (request.signal.aborted) return
         setError(
-          error instanceof GameApiError && error.status === 404
-            ? 'Игра не найдена.'
-            : 'Не удалось открыть игру на сервере.',
+          error instanceof GameApiError && error.status === 403
+            ? 'Для этой игры нужен доступ судьи.'
+            : error instanceof GameApiError && error.status === 404
+              ? 'Игра не найдена.'
+              : 'Не удалось открыть игру на сервере.',
         )
       }
     }
 
     void open()
     return () => request.abort()
-  }, [id])
+  }, [id, judge])
 
+  if (saved?.game.eventId && !judge[saved.game.eventId]) return <HomePage />
   if (saved === null) return <HomePage />
   if (error)
     return (
@@ -87,7 +95,11 @@ if (!root) throw new Error('Root element is missing')
 createRoot(root).render(
   <StrictMode>
     <QueryClientProvider client={queries}>
-      {judgeRoute ? (
+      {window.location.pathname === '/obs' ? (
+        <Obs />
+      ) : ['/login', '/register'].includes(window.location.pathname) ? (
+        <AuthPage />
+      ) : judgeRoute ? (
         <JudgeRoute id={judgeRoute[1]} />
       ) : window.location.pathname === '/' ? (
         <HomePage />

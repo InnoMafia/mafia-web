@@ -40,7 +40,7 @@ export default function JudgePage({ saved }: { saved: SavedGame }) {
   const [saveError, setSaveError] = useState('')
   const [confirmation, setConfirmation] = useState<Extract<
     GameAction,
-    { type: 'nominate' | 'shuffleSeating' }
+    { type: 'nominate' | 'shuffleSeating' | 'copySeating' }
   > | null>(null)
   const record = useRef(saved)
   const queue = useRef(Promise.resolve())
@@ -64,12 +64,21 @@ export default function JudgePage({ saved }: { saved: SavedGame }) {
           if (
             error instanceof GameApiError &&
             error.code === 9 &&
-            (action.type === 'nominate' || action.type === 'shuffleSeating')
+            (action.type === 'nominate' ||
+              action.type === 'shuffleSeating' ||
+              action.type === 'copySeating')
           ) {
             setConfirmation(action)
             return
           }
-          setSaveError('Сервер не подтвердил изменение игры.')
+          setSaveError(
+            action.type === 'copySeating' &&
+              error instanceof GameApiError &&
+              error.code === 3 &&
+              error.detail
+              ? error.detail
+              : 'Сервер не подтвердил изменение игры.',
+          )
           if (!(error instanceof GameApiError) || error.code !== 10) return
           try {
             record.current = await readSavedGame(record.current.id)
@@ -167,6 +176,7 @@ export default function JudgePage({ saved }: { saved: SavedGame }) {
     },
     [replaceTimer, sendGame, timerRef],
   )
+  const copy = confirmation?.type === 'copySeating'
   const shuffle = confirmation?.type === 'shuffleSeating'
   const nextSpeech = findNextSpeech(game, timer)
 
@@ -326,6 +336,7 @@ export default function JudgePage({ saved }: { saved: SavedGame }) {
             </details>
           </div>
           <PlayerTable
+            gameNumber={saved.number}
             game={game}
             timer={timer}
             timerActive={timer.remainingMs > 0 && !isExpired}
@@ -373,14 +384,20 @@ export default function JudgePage({ saved }: { saved: SavedGame }) {
           <AlertDialog.Backdrop className="judge-backdrop" />
           <AlertDialog.Popup className="judge-dialog">
             <AlertDialog.Title>
-              {shuffle
-                ? 'Перемешать рассадку?'
-                : 'Выставить ещё одного игрока?'}
+              {copy
+                ? 'Заменить рассадку?'
+                : shuffle
+                  ? 'Перемешать рассадку?'
+                  : 'Выставить ещё одного игрока?'}
             </AlertDialog.Title>
             <AlertDialog.Description>
-              {shuffle
-                ? 'В игре уже есть действия. Номера мест изменятся, а записи сохранятся за игроками.'
-                : 'Во время этой речи уже выставили кандидата.'}
+              {copy
+                ? game.round
+                  ? 'Игроки займут те же места, что за этим столом в прошлом туре.'
+                  : 'Текущие ники и привязки профилей будут заменены рассадкой из предыдущей игры рейтинга.'
+                : shuffle
+                  ? 'В игре уже есть действия. Номера мест изменятся, а записи сохранятся за игроками.'
+                  : 'Во время этой речи уже выставили кандидата.'}
             </AlertDialog.Description>
             <div className="judge-controls">
               <AlertDialog.Close className="judge-compact judge-secondary">
@@ -392,7 +409,7 @@ export default function JudgePage({ saved }: { saved: SavedGame }) {
                   if (confirmation) send({ ...confirmation, confirmed: true })
                 }}
               >
-                {shuffle ? 'Перемешать' : 'Выставить'}
+                {copy ? 'Перенести' : shuffle ? 'Перемешать' : 'Выставить'}
               </AlertDialog.Close>
             </div>
           </AlertDialog.Popup>

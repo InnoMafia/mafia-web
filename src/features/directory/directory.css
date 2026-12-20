@@ -340,15 +340,7 @@
     max-width: 100%;
   }
 }
-.home-event {
-  border: 1px solid var(--border);
-  border-radius: 11px;
-  background: var(--card);
-  height: 40px;
-  padding: 0 10px;
-  max-width: min(100%, 260px);
-  font-size: 14px;
-}
+
 .profile-options {
   position: fixed;
   z-index: 90;

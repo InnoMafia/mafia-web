@@ -2,7 +2,7 @@ import { useDirectory, matchPlayer } from '../directory/api'
 import { useState, useRef, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { Button } from '@/components/ui/button'
-import { Shuffle } from 'lucide-react'
+import { Shuffle, Copy } from 'lucide-react'
 import type { SendAction } from './game'
 import type { Game, Player } from './game-state'
 
@@ -246,21 +246,49 @@ export function PlayerNameField({
   )
 }
 
-export function ShuffleSeating({
+export function SeatingControls({
+  gameNumber,
   game,
   send,
 }: {
+  gameNumber: number
   game: Game
   send: SendAction
 }) {
   const occupied = game.players.filter((player) => player.name.trim()).length
+  const unavailable =
+    game.activityStarted || game.outcome
+      ? 'Игра уже началась'
+      : (game.round ?? gameNumber) <= 1
+        ? 'Предыдущей игры ещё нет'
+        : ''
   return (
-    <Button
-      className="judge-compact judge-secondary"
-      disabled={occupied < 2}
-      onClick={() => send({ type: 'shuffleSeating' })}
-    >
-      <Shuffle aria-hidden="true" /> Перемешать
-    </Button>
+    <div className="judge-controls flex-wrap">
+      <span
+        title={
+          unavailable ||
+          (game.round
+            ? 'Скопировать рассадку этого стола из предыдущего тура'
+            : 'Скопировать рассадку из предыдущей игры рейтинга')
+        }
+      >
+        <Button
+          className="judge-compact judge-secondary"
+          disabled={!!unavailable}
+          onClick={() => send({ type: 'copySeating' })}
+        >
+          <Copy aria-hidden="true" /> Из прошлой игры
+        </Button>
+      </span>
+      {!game.round && (
+        <Button
+          className="judge-compact judge-secondary"
+          disabled={occupied < 2}
+          onClick={() => send({ type: 'shuffleSeating' })}
+        >
+          <Shuffle aria-hidden="true" /> Перемешать
+        </Button>
+      )}
+    </div>
   )
 }

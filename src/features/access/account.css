@@ -1,0 +1,318 @@
+.auth-page {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  padding: clamp(12px, 4vw, 24px);
+}
+.auth-page section {
+  width: min(420px, 100%);
+  padding: clamp(18px, 6vw, 30px);
+}
+.auth-page .app-brand {
+  width: min(152px, 65%);
+  margin: 0 auto 26px;
+}
+.auth-page h1 {
+  font-size: 26px;
+  font-weight: 750;
+  margin: 16px 0;
+}
+.auth-page .dir-form {
+  padding: 0;
+}
+.auth-page a,
+.join-link,
+.membership button:not(.dir-edit) {
+  color: var(--primary);
+  font-weight: 600;
+  cursor: pointer;
+}
+.auth-page details,
+.membership {
+  color: var(--steel);
+  font-size: 14px;
+}
+.auth-page summary,
+.membership summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.auth-page [role='alert'] {
+  color: #ff9797;
+}
+.account-actions,
+.member-line,
+.studio-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.account-avatar {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+.dir-icon:has(.account-avatar) {
+  overflow: hidden;
+}
+.membership,
+.join-link {
+  display: block;
+  margin: 16px 0;
+}
+.membership details {
+  margin-top: 12px;
+  padding: 15px 20px;
+}
+.membership p,
+.membership h3,
+.member-line {
+  margin-top: 12px;
+}
+.member-line > :first-child {
+  margin-right: auto;
+  overflow-wrap: anywhere;
+}
+.member-line select,
+.studio select,
+.studio input {
+  background: #121722;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px;
+  max-width: 100%;
+}
+.studio input {
+  flex: 1;
+  min-width: 170px;
+  color: var(--steel);
+}
+.studio-controls {
+  margin-top: 16px;
+  padding: 16px;
+  font-size: 14px;
+}
+.studio-controls [aria-pressed='true'] {
+  color: var(--primary);
+  border-color: currentColor;
+}
+.studio-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+  gap: 20px;
+}
+.studio-panels i {
+  display: inline-block;
+  background: #ff4964;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.studio-screen {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at center, #273648, #090c11 75%);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  aspect-ratio: 16/9;
+  overflow: hidden;
+  color: var(--steel);
+  margin-top: 10px;
+}
+.obs-body,
+html:has(.obs-body) {
+  background: transparent !important;
+  overflow: hidden;
+}
+.obs-source {
+  height: 100dvh;
+  width: 100vw;
+}
+.air-frame {
+  container-type: size;
+  width: 100%;
+  height: 100%;
+  color: white;
+  position: relative;
+  font-size: 1.28cqw;
+}
+.air-frame header,
+.air-frame footer {
+  position: absolute;
+  left: 2%;
+  right: 2%;
+  display: flex;
+  align-items: center;
+  gap: 1cqw;
+  font-size: 1.3cqw;
+}
+.air-frame header {
+  top: 3%;
+  width: fit-content;
+  max-width: 96%;
+  padding: 0.55cqw 1cqw;
+  background: #0a101cf2;
+  border-radius: 0.7cqw;
+  border-left: 0.3cqw solid #78cffa;
+}
+.air-frame header b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 55cqw;
+}
+.air-frame header span {
+  color: #abdffc;
+  white-space: nowrap;
+}
+.air-frame img {
+  width: 2.1cqw;
+  height: 2.1cqw;
+  object-fit: cover;
+  border-radius: 0.45cqw;
+}
+.air-frame footer {
+  bottom: 3%;
+  flex-direction: column;
+  align-items: start;
+  gap: 0.45cqw;
+}
+.air-frame footer h2 {
+  color: #9edbff;
+  background: #0a101cf2;
+  font-weight: 750;
+  border-radius: 0.55cqw;
+  font-size: 1.35cqw;
+  padding: 0.4cqw 1cqw;
+}
+.air-frame footer > div {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.45cqw;
+}
+.air-frame article {
+  display: flex;
+  align-items: center;
+  gap: 0.5cqw;
+  background: #0a101cef;
+  border: 1px solid #ffffff25;
+  border-radius: 0.65cqw;
+  padding: 0.6cqw;
+}
+.air-frame article span {
+  background: #8ad6ff;
+  color: #0b1528;
+  border-radius: 0.4cqw;
+  font-weight: 900;
+  text-align: center;
+  min-width: 2cqw;
+  line-height: 2cqw;
+}
+.air-frame article b {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  font-size: 1.18cqw;
+}
+.air-frame article small,
+.air-frame article strong {
+  margin-left: auto;
+  color: #facc69;
+  white-space: nowrap;
+  font-size: 1cqw;
+}
+.air-frame article[data-out='true'] {
+  opacity: 0.64;
+}
+.air-frame.is-result footer {
+  left: 28%;
+  right: 28%;
+  bottom: 6%;
+  padding: 1cqw;
+  background: #0a101cee;
+  border-radius: 1cqw;
+}
+.air-frame.is-result footer > div {
+  grid-template-columns: 1fr;
+  gap: 0.12cqw;
+}
+.air-frame.is-result article {
+  padding: 0.44cqw;
+}
+.air-frame.is-result strong {
+  color: #9edbff;
+  font-size: 1.3cqw;
+}
+.crop-dialog canvas {
+  width: min(100%, 48dvh);
+  height: auto;
+  aspect-ratio: 1;
+  margin: auto;
+  touch-action: none;
+  cursor: grab;
+  border-radius: 8px;
+  outline: 1px solid var(--border);
+}
+.crop-dialog canvas:focus-visible {
+  outline: 2px solid var(--primary);
+}
+.crop-dialog canvas:active {
+  cursor: grabbing;
+}
+.crop-dialog .crop-scale {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.crop-dialog .crop-scale input[type='range'] {
+  padding: 0;
+  min-width: 0;
+  flex: 1;
+  accent-color: var(--primary);
+  opacity: 1;
+  cursor: pointer;
+}
+.dir-dialog .account-actions {
+  justify-content: flex-end;
+}
+.dir-dialog .account-actions button {
+  padding: 9px 14px;
+}
+.dir-edit.danger,
+.membership button.danger {
+  color: #ff969e;
+}
+.dir-dialog .confirm-delete {
+  background: #bb263e;
+  color: white;
+  border-radius: 10px;
+  font-weight: 650;
+}
+.dir-dialog .confirm-delete:hover {
+  background: #d32f49;
+}
+.dir-dialog h2 {
+  font-size: 20px;
+  font-weight: 700;
+}
+.dir-dialog p {
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.member-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.member-actions select {
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--field);
+  max-width: 100%;
+}

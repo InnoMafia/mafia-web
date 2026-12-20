@@ -16,7 +16,7 @@ import {
 import { RoleIcon } from './role-icon'
 import { PlayerPicker } from './player-picker'
 import type { Timer } from './local-timer'
-import { PlayerNameField, ShuffleSeating } from './seating'
+import { PlayerNameField, SeatingControls } from './seating'
 
 const exitIcons = { killed: Moon, voted: Vote, removed: X }
 
@@ -167,6 +167,7 @@ function TechnicalScore({
 }
 
 export function PlayerTable({
+  gameNumber,
   game,
   timer,
   timerActive,
@@ -174,6 +175,7 @@ export function PlayerTable({
   onBestMove,
   send,
 }: {
+  gameNumber: number
   game: Game
   timer: Timer
   timerActive: boolean
@@ -204,7 +206,7 @@ export function PlayerTable({
         <span className="judge-muted">
           Открывает {playerLabel(game, day.opener)}
         </span>
-        {!game.round && <ShuffleSeating game={game} send={send} />}
+        <SeatingControls game={game} gameNumber={gameNumber} send={send} />
         <div
           className="judge-mode judge-controls"
           role="group"

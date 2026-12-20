@@ -9,7 +9,7 @@ export function CreateGameButton({
   className,
 }: {
   label: string
-  eventId?: string
+  eventId: string
   className?: string
 }) {
   const [failed, setFailed] = useState(false)

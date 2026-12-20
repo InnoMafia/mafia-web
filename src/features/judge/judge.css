@@ -1206,12 +1206,15 @@
   display: none;
 }
 
-/* Give long histories their own scroll area so the current controls stay in view. */
+/* Let the ballot grow with its candidates and scroll with the page. */
 @media (min-width: 680px) {
   .judge-left,
   .judge-right {
     position: sticky;
     top: 8px;
+    align-self: start;
+  }
+  .judge-left {
     max-height: calc(100dvh - 16px);
     display: flex;
     flex-direction: column;
@@ -1220,11 +1223,9 @@
   .judge-timer {
     flex-shrink: 0;
   }
-  .judge-votes,
   .judge-nights {
     max-height: 60dvh;
   }
-  .judge-votes,
   .judge-nights,
   .judge-reports {
     min-height: 0;
