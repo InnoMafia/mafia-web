@@ -104,8 +104,11 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
 }
-.home-section {
+.home-section,
+.directory {
   --highlight: var(--primary);
+}
+.home-section {
   position: relative;
   padding: clamp(20px, 3vw, 32px);
   background:
@@ -119,13 +122,13 @@
     border-color 0.15s,
     background-color 0.15s;
 }
-.home-section:nth-child(2) {
+[data-section='players'] {
   --highlight: #9edbca;
 }
-.home-section:nth-child(3) {
+[data-section='ratings'] {
   --highlight: #b8afff;
 }
-.home-section:nth-child(4) {
+[data-section='tournaments'] {
   --highlight: #ffd391;
 }
 .home-section:is(:hover, :focus-visible) {
@@ -263,5 +266,228 @@
   .games-search {
     order: 1;
     width: 100%;
+  }
+}
+.dashboard {
+  max-width: 1024px;
+  margin: clamp(28px, 5vh, 64px) auto;
+  display: grid;
+  gap: 32px;
+  overflow-wrap: anywhere;
+}
+.dash-club {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 36px;
+  border-radius: 22px;
+  border: 1px solid #7dd3fc38;
+  background: linear-gradient(112deg, #18304a, #142237 60%, #1d3853);
+}
+.dash-club:after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  right: 4%;
+  top: 50%;
+  width: 320px;
+  aspect-ratio: 1;
+  border: 1px solid #8ccff62a;
+  border-radius: 26%;
+  transform: translateY(-42%) rotate(35deg);
+  box-shadow:
+    0 0 0 24px #79baff09,
+    0 0 0 52px #79baff08,
+    0 0 0 80px #79baff06;
+}
+.dash-club small {
+  color: var(--primary);
+  font-weight: 650;
+  font-size: 13px;
+}
+.dash-club h1 {
+  font-size: clamp(25px, 3.2vw, 38px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+  margin: 6px 0;
+}
+.dash-club p {
+  color: #b6c8df;
+  font-size: 14px;
+}
+.dash-emblem,
+.dash-badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 88px;
+  height: 88px;
+  overflow: hidden;
+  background: var(--tint);
+  border-radius: 24px;
+  color: var(--primary);
+}
+.dash-emblem svg {
+  width: 44px;
+  height: 44px;
+}
+.dashboard .account-avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.dash-open,
+.dashboard h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dash-open {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+  background: var(--gradient);
+  padding: 12px 16px;
+  border-radius: 12px;
+  color: #0b1528;
+}
+.dash-open svg {
+  width: 16px;
+  height: 16px;
+}
+.dash-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+.dashboard section {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.dashboard header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.dashboard h2 {
+  font-size: 21px;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+}
+.dashboard h2 svg,
+.dash-badge svg {
+  width: 20px;
+  color: var(--primary);
+}
+.dashboard section:first-child :is(h2, .dash-badge) svg {
+  color: #f7ce79;
+}
+.dashboard .app-panel {
+  overflow: hidden;
+  flex: 1;
+}
+.dashboard .app-panel p {
+  padding: 24px 20px;
+  font-size: 14px;
+  color: var(--steel);
+}
+.dash-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px;
+  font-size: 14px;
+}
+.dash-row + .dash-row {
+  border-top: 1px solid var(--border);
+}
+.dash-row:hover,
+.dash-club:hover {
+  background-color: var(--tint);
+  filter: brightness(1.09);
+}
+.dash-row small {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  margin-top: 3px;
+}
+.dash-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+.dash-value {
+  margin-left: auto;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--primary);
+  white-space: nowrap;
+}
+.dash-game {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1.4fr 64px;
+}
+@media (max-width: 780px) {
+  .dashboard {
+    gap: 24px;
+  }
+  .dash-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dash-club {
+    padding: 20px;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .dash-club > div {
+    flex: 1;
+    min-width: 140px;
+  }
+  .dash-emblem {
+    width: 58px;
+    height: 58px;
+    border-radius: 16px;
+  }
+  .dash-emblem svg {
+    width: 28px;
+    height: 28px;
+  }
+  .dash-open {
+    width: 100%;
+    justify-content: center;
+  }
+  .dashboard h2 {
+    font-size: 18px;
+  }
+  .dash-row {
+    padding: 14px;
+    gap: 10px;
+  }
+  .dash-game {
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+  }
+  .dash-game span:nth-child(2),
+  .dash-game span:nth-child(3) {
+    font-size: 12px;
+    color: var(--steel);
+  }
+  .dash-game span:nth-child(2) {
+    text-align: right;
+    grid-row: 2;
+    grid-column: 2;
+  }
+  .dash-game b.dash-value {
+    grid-row: 1;
+    grid-column: 2;
   }
 }

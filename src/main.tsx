@@ -24,7 +24,7 @@ const judgeRoute = /^\/judge(?:\/([a-z0-9-]+))?\/?$/.exec(
 )
 
 function JudgeRoute({ id }: { id?: string }) {
-  const { judge } = useAccount()
+  const { judge, admin, referee } = useAccount()
   const [saved, setSaved] = useState<SavedGame | null>()
   const [error, setError] = useState('')
 
@@ -36,7 +36,7 @@ function JudgeRoute({ id }: { id?: string }) {
         let selected = id
         if (!selected) {
           const records = (await listSavedGames(request.signal)).filter(
-            (g) => judge[g.eventId],
+            (g) => judge[g.eventId] || referee[g.eventId] === g.table,
           )
           selected = (records.find((game) => !game.outcome) ?? records[0])?.id
           if (!selected) {
@@ -61,9 +61,15 @@ function JudgeRoute({ id }: { id?: string }) {
 
     void open()
     return () => request.abort()
-  }, [id, judge])
+  }, [id, judge, referee])
 
-  if (saved?.game.eventId && !judge[saved.game.eventId]) return <HomePage />
+  if (
+    !admin &&
+    saved?.game.eventId &&
+    !judge[saved.game.eventId] &&
+    referee[saved.game.eventId] !== saved.game.table
+  )
+    return <HomePage />
   if (saved === null) return <HomePage />
   if (error)
     return (
@@ -72,7 +78,7 @@ function JudgeRoute({ id }: { id?: string }) {
           {error}
         </p>
         <a href="/" className="text-primary underline">
-          К списку игр
+          На главную
         </a>
       </main>
     )

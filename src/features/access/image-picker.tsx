@@ -4,7 +4,12 @@ import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { client } from '../games/game-api'
 
-type Props = { scope: 'player' | 'club' | 'rating' | 'tournament'; id: string }
+type Props = {
+  scope: 'player' | 'club' | 'rating' | 'tournament'
+  id: string
+  inline?: boolean
+  onLoading?: (busy: boolean) => void
+}
 type Position = { x: number; y: number; zoom: number }
 const center = { x: 0, y: 0, zoom: 1 }
 const size = 768
@@ -23,6 +28,7 @@ function bounds(photo: HTMLImageElement, pos: Position) {
 
 function Crop({
   photo,
+  inline,
   scope,
   id,
   close,
@@ -37,7 +43,8 @@ function Crop({
   const minZoom =
     Math.min(photo.width, photo.height) / Math.max(photo.width, photo.height)
   useEffect(() => {
-    const el = dialog.current!
+    const el = dialog.current
+    if (!el) return
     el.showModal()
     return () => el.close()
   }, [])
@@ -81,6 +88,92 @@ function Crop({
       setBusy(false)
     }
   }
+  const content = (
+    <div className="dir-form">
+      <h2>{inline ? 'Предпросмотр логотипа' : 'Обрезать фото'}</h2>
+      <canvas
+        width={size}
+        height={size}
+        ref={preview}
+        tabIndex={0}
+        aria-label="Область обрезки"
+        aria-describedby="crop-help"
+        onPointerDown={(ev) => {
+          if (busy || !ev.isPrimary) return
+          ev.currentTarget.setPointerCapture(ev.pointerId)
+          drag.current = { x: ev.clientX, y: ev.clientY, start: pos }
+        }}
+        onPointerMove={(ev) => {
+          const d = drag.current
+          if (!d || !ev.currentTarget.hasPointerCapture(ev.pointerId)) return
+          const side = ev.currentTarget.getBoundingClientRect().width
+          move({
+            ...d.start,
+            x: d.start.x + (ev.clientX - d.x) / side,
+            y: d.start.y + (ev.clientY - d.y) / side,
+          })
+        }}
+        onLostPointerCapture={() => {
+          drag.current = null
+        }}
+        onKeyDown={(ev) => {
+          const step = ev.shiftKey ? 0.1 : 0.02
+          const offset = (
+            {
+              ArrowUp: [0, -step],
+              ArrowDown: [0, step],
+              ArrowLeft: [-step, 0],
+              ArrowRight: [step, 0],
+            } as Record<string, number[]>
+          )[ev.key]
+          if (!offset || busy) return
+          ev.preventDefault()
+          move({ ...pos, x: pos.x + offset[0], y: pos.y + offset[1] })
+        }}
+      />
+      <small id="crop-help">
+        Перетащите фото или сдвиньте стрелками на клавиатуре.
+      </small>
+      <div className="crop-scale">
+        <ZoomOut size={18} />
+        <input
+          aria-label="Масштаб"
+          type="range"
+          min={minZoom}
+          max={4}
+          step="any"
+          disabled={busy}
+          value={pos.zoom}
+          onChange={(ev) => {
+            const zoom = Number(ev.target.value)
+            move({
+              zoom,
+              x: (pos.x * zoom) / pos.zoom,
+              y: (pos.y * zoom) / pos.zoom,
+            })
+          }}
+        />
+        <ZoomIn size={18} />
+      </div>
+      {error && <p role="alert">{error}</p>}
+      <div className="account-actions">
+        <button
+          type="button"
+          className="dir-edit"
+          disabled={busy}
+          onClick={close}
+        >
+          Отмена
+        </button>
+        {!inline && (
+          <Button className="app-primary" disabled={busy} onClick={save}>
+            {busy ? 'Сохранение…' : 'Сохранить фото'}
+          </Button>
+        )}
+      </div>
+    </div>
+  )
+  if (inline) return <div className="crop-dialog">{content}</div>
   return (
     <dialog
       className="dir-dialog crop-dialog"
@@ -91,87 +184,12 @@ function Crop({
         if (!busy) close()
       }}
     >
-      <div className="dir-form">
-        <h2>Обрезать фото</h2>
-        <canvas
-          width={size}
-          height={size}
-          ref={preview}
-          tabIndex={0}
-          aria-label="Область обрезки"
-          aria-describedby="crop-help"
-          onPointerDown={(ev) => {
-            if (busy || !ev.isPrimary) return
-            ev.currentTarget.setPointerCapture(ev.pointerId)
-            drag.current = { x: ev.clientX, y: ev.clientY, start: pos }
-          }}
-          onPointerMove={(ev) => {
-            const d = drag.current
-            if (!d || !ev.currentTarget.hasPointerCapture(ev.pointerId)) return
-            const side = ev.currentTarget.getBoundingClientRect().width
-            move({
-              ...d.start,
-              x: d.start.x + (ev.clientX - d.x) / side,
-              y: d.start.y + (ev.clientY - d.y) / side,
-            })
-          }}
-          onLostPointerCapture={() => {
-            drag.current = null
-          }}
-          onKeyDown={(ev) => {
-            const step = ev.shiftKey ? 0.1 : 0.02
-            const offset = (
-              {
-                ArrowUp: [0, -step],
-                ArrowDown: [0, step],
-                ArrowLeft: [-step, 0],
-                ArrowRight: [step, 0],
-              } as Record<string, number[]>
-            )[ev.key]
-            if (!offset || busy) return
-            ev.preventDefault()
-            move({ ...pos, x: pos.x + offset[0], y: pos.y + offset[1] })
-          }}
-        />
-        <small id="crop-help">
-          Перетащите фото или сдвиньте стрелками на клавиатуре.
-        </small>
-        <div className="crop-scale">
-          <ZoomOut size={18} />
-          <input
-            aria-label="Масштаб"
-            type="range"
-            min={minZoom}
-            max={4}
-            step="any"
-            disabled={busy}
-            value={pos.zoom}
-            onChange={(ev) => {
-              const zoom = Number(ev.target.value)
-              move({
-                zoom,
-                x: (pos.x * zoom) / pos.zoom,
-                y: (pos.y * zoom) / pos.zoom,
-              })
-            }}
-          />
-          <ZoomIn size={18} />
-        </div>
-        {error && <p role="alert">{error}</p>}
-        <div className="account-actions">
-          <button className="dir-edit" disabled={busy} onClick={close}>
-            Отмена
-          </button>
-          <Button className="app-primary" disabled={busy} onClick={save}>
-            {busy ? 'Сохранение…' : 'Сохранить фото'}
-          </Button>
-        </div>
-      </div>
+      {content}
     </dialog>
   )
 }
 
-export function ImagePicker({ scope, id }: Props) {
+export function ImagePicker({ scope, id, inline, onLoading }: Props) {
   const input = useRef<HTMLInputElement>(null)
   const [photo, setPhoto] = useState<HTMLImageElement>()
   const [error, setError] = useState('')
@@ -192,6 +210,7 @@ export function ImagePicker({ scope, id }: Props) {
       return
     }
     setLoading(true)
+    onLoading?.(true)
     const url = URL.createObjectURL(file)
     try {
       const img = new Image()
@@ -203,6 +222,7 @@ export function ImagePicker({ scope, id }: Props) {
     } finally {
       URL.revokeObjectURL(url)
       setLoading(false)
+      onLoading?.(false)
     }
   }
   return (
@@ -214,7 +234,7 @@ export function ImagePicker({ scope, id }: Props) {
         onClick={() => input.current?.click()}
       >
         <Upload size={15} />
-        {loading ? 'Загрузка…' : title}
+        {loading ? 'Загрузка…' : inline ? 'Выбрать логотип' : title}
       </button>
       <input
         type="file"
@@ -232,6 +252,7 @@ export function ImagePicker({ scope, id }: Props) {
       {photo && (
         <Crop
           photo={photo}
+          inline={inline}
           scope={scope}
           id={id}
           close={() => setPhoto(undefined)}

@@ -70,6 +70,11 @@ export function useDirectory() {
 export function useGames() {
   return useQuery({
     queryKey: ['games'],
+    refetchInterval: /^\/(admin\/)?tournaments\/[^/]+\/(games|results)/.test(
+      location.pathname,
+    )
+      ? 30000
+      : false,
     queryFn: ({ signal }) => listSavedGames(signal),
   })
 }
@@ -82,21 +87,16 @@ export function matchPlayer(p: Profile, query: string) {
 export function eventLink(e: Competition) {
   return '/' + e.kind + '/' + e.id
 }
-export async function publish(event: Competition, playerIds: string[]) {
-  const { error } = await client.POST('/api/v1/events/{event_id}/rounds', {
-    params: { path: { event_id: event.id } },
-    body: { round: event.rounds + 1, playerIds },
-  })
-  if (error) throw Error(error.message || 'Не удалось опубликовать тур')
-}
 export async function save(
   kind: Section,
   form: FormData,
-  record?: Club | Profile,
+  record?: Club | Profile | Competition,
+  adminOverride = false,
 ) {
   const value = (k: string) => String(form.get(k) ?? '').trim()
   const fields = {
     id: record?.id,
+    adminOverride,
     name: value('name'),
     alias: value('alias'),
     city: value('city'),
@@ -116,6 +116,7 @@ export async function save(
   }
   const result = await client.POST('/api/v1/events', {
     body: {
+      id: record?.id,
       kind,
       name: fields.name,
       clubId: value('clubId'),
@@ -126,4 +127,15 @@ export async function save(
   if (!result.data?.id)
     throw Error(result.error?.message || 'Не удалось создать событие')
   return '/' + kind + '/' + result.data.id
+}
+
+export function personalClub(
+  data: Directory | undefined,
+  user: { id: string; clubId: string },
+) {
+  if (!user.id) return undefined
+  return (
+    data?.clubs.find((c) => c.id === user.clubId) ??
+    data?.clubs.find((c) => c.ownerId === user.id)
+  )
 }

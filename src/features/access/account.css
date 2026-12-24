@@ -10,7 +10,6 @@
   padding: clamp(18px, 6vw, 30px);
 }
 .auth-page .app-brand {
-  width: min(152px, 65%);
   margin: 0 auto 26px;
 }
 .auth-page h1 {

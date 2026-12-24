@@ -1,0 +1,208 @@
+.cup {
+  margin-block: 1.35rem;
+  overflow-wrap: anywhere;
+}
+.cup .app-panel {
+  padding: clamp(14px, 2vw, 24px);
+  min-width: 0;
+}
+.cup h2 {
+  font-size: 1.13rem;
+  font-weight: 650;
+  margin-bottom: 1rem;
+}
+.cup p,
+.cup small,
+.cup-line span {
+  color: var(--muted-foreground);
+  font-size: 0.91rem;
+}
+.cup p {
+  margin-block: 10px;
+}
+.cup-summary,
+.cup-manage,
+.cup-stack,
+.cup-grid,
+.cup-fields {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+.cup-summary {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.cup-manage {
+  grid-template-columns: 205px minmax(0, 1fr);
+}
+.cup-manage aside {
+  display: grid;
+  gap: 4px;
+}
+.cup-manage aside button {
+  border-radius: 10px;
+  padding: 12px;
+  text-align: left;
+  color: var(--steel);
+}
+.cup-manage aside button:is(:hover, [aria-pressed='true']) {
+  background: var(--tint);
+  color: var(--primary);
+}
+.cup-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  margin-bottom: 20px;
+}
+.cup-fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+}
+.cup-fields label {
+  display: grid;
+  gap: 6px;
+  color: var(--steel);
+  font-size: 0.9rem;
+}
+.cup-tools,
+.cup-line,
+.cup-seat,
+.cup-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cup-line,
+.cup-seat {
+  padding-block: 9px;
+  border-bottom: 1px solid var(--border);
+}
+.cup-line,
+.cup-status {
+  justify-content: space-between;
+}
+.cup-line span:last-child {
+  text-align: right;
+}
+.cup-status {
+  position: sticky;
+  top: 68px;
+  z-index: 5;
+  margin-bottom: 1rem;
+  background: var(--surface);
+  color: var(--primary);
+}
+.cup-status[role='alert'] {
+  color: var(--destructive, #ee745f);
+}
+.cup-tools,
+.cup-line {
+  flex-wrap: wrap;
+}
+.cup-tools {
+  margin-block: 15px;
+}
+.cup input:not([type='checkbox'], [type='file']),
+.cup select {
+  min-width: 0;
+  max-width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--foreground);
+}
+.cup input[type='number'] {
+  max-width: 130px;
+}
+.cup :is(input, select):focus {
+  outline: 2px solid var(--primary);
+}
+.cup input[type='checkbox'] {
+  accent-color: var(--primary);
+  margin-right: 7px;
+  vertical-align: middle;
+  width: 17px;
+  height: 17px;
+}
+.cup button,
+.cup .dir-edit {
+  cursor: pointer;
+}
+.cup button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.cup-seat small {
+  width: 24px;
+}
+.cup-seat b {
+  margin-left: auto;
+  color: var(--primary);
+}
+.cup-seat[data-match='true'] {
+  background: var(--tint);
+}
+.cup .dir-table {
+  overflow: auto;
+  white-space: nowrap;
+  margin-block: 16px;
+}
+.cup .dir-table td:first-child {
+  color: var(--primary);
+}
+.cup-summary a {
+  display: block;
+  margin-top: 12px;
+}
+@media (max-width: 740px) {
+  .cup-summary,
+  .cup-manage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cup-manage aside {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cup-manage aside button {
+    padding: 8px;
+    font-size: 0.88rem;
+  }
+  .cup-tools {
+    gap: 8px;
+  }
+  .cup .app-primary {
+    white-space: normal;
+  }
+}
+
+.cup-seat .cup-role {
+  margin-left: auto;
+  color: var(--muted-foreground);
+  font-size: 0.85rem;
+}
+.cup-seat .cup-role + b {
+  margin-left: 0;
+  min-width: 3em;
+  text-align: right;
+}
+.cup-seat small,
+.cup-seat .cup-role {
+  flex-shrink: 0;
+}
+.cup-brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.cup-brand > label {
+  display: grid;
+  gap: 6px;
+  flex: 1 1 240px;
+  min-width: 0;
+}
+.cup-brand .crop-dialog {
+  width: min(100%, 360px);
+}
+.cup-brand .dir-form {
+  padding: 10px 0;
+}

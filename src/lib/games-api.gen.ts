@@ -4,6 +4,38 @@
  */
 
 export interface paths {
+    "/api/v1/tournaments/{event_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["GameService_Tournament"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["GameService_Admin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth": {
         parameters: {
             query?: never;
@@ -280,6 +312,9 @@ export interface components {
             /** @description A developer-facing error message. */
             message?: string;
         };
+        "mafia.game.v1.AdminResponse": {
+            data?: Record<string, never>;
+        };
         "mafia.game.v1.ApplyGameCommandResponse": {
             game?: components["schemas"]["mafia.game.v1.Game"];
         };
@@ -353,6 +388,7 @@ export interface components {
         };
         "mafia.game.v1.GameSummary": {
             eventId?: string;
+            excluded?: boolean;
             id?: string;
             /** Format: int32 */
             number?: number;
@@ -360,6 +396,8 @@ export interface components {
             outcome?: string;
             /** @description Results are included only after an outcome is set. */
             players?: components["schemas"]["mafia.game.v1.PlayerResult"][];
+            /** Format: int32 */
+            revision?: number;
             /** Format: int32 */
             round?: number;
             /** Format: int32 */
@@ -450,6 +488,9 @@ export interface components {
         "mafia.game.v1.StudioResponse": {
             data?: Record<string, never>;
         };
+        "mafia.game.v1.TournamentResponse": {
+            data?: Record<string, never>;
+        };
         "mafia.game.v1.UploadImageResponse": {
             data?: Record<string, never>;
         };
@@ -462,6 +503,87 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    GameService_Tournament: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    action?: string;
+                    data?: Record<string, never>;
+                    /** Format: int32 */
+                    version?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["mafia.game.v1.TournamentResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["google.rpc.Status"];
+                };
+            };
+        };
+    };
+    GameService_Admin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    action?: string;
+                    /** Format: int64 */
+                    before?: string;
+                    /** Format: int32 */
+                    revision?: number;
+                    target?: string;
+                    value?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["mafia.game.v1.AdminResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["google.rpc.Status"];
+                };
+            };
+        };
+    };
     GameService_Authenticate: {
         parameters: {
             query?: never;
@@ -720,6 +842,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    adminOverride?: boolean;
                     alias?: string;
                     city?: string;
                     clubId?: string;
@@ -759,6 +882,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    adminOverride?: boolean;
                     alias?: string;
                     city?: string;
                     description?: string;
@@ -861,6 +985,7 @@ export interface operations {
             content: {
                 "application/json": {
                     clubId?: string;
+                    id?: string;
                     kind?: string;
                     method?: string;
                     /** Format: int32 */

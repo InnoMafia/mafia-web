@@ -235,8 +235,7 @@ export default function JudgePage({ saved }: { saved: SavedGame }) {
   return (
     <div className="app-shell judge">
       <AppNav
-        page="judge"
-        onHome={(event) => {
+        onNavigate={(event) => {
           if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
             return
           event.preventDefault()

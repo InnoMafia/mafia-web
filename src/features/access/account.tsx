@@ -1,11 +1,13 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState, type ReactNode } from 'react'
+import { useState, type MouseEventHandler, type ReactNode } from 'react'
 import { z } from 'zod'
-import { LogOut, UserRound } from 'lucide-react'
+import { Popover } from '@base-ui/react/popover'
+import { LogOut, UserRound, Shield } from 'lucide-react'
+import { inAdmin, hasPanel } from './management'
 import { Brand } from '@/components/brand'
 import { Button } from '@/components/ui/button'
 import { client } from '../games/game-api'
-import type { Directory } from '../directory/api'
+import { useDirectory, type Directory } from '../directory/api'
 import './account.css'
 
 const flags = z.record(z.string(), z.boolean())
@@ -19,7 +21,9 @@ const accountSchema = z.object({
   organizer: flags,
   manage: flags,
   judge: flags,
+  referee: z.record(z.string(), z.number()).default({}),
   operator: flags,
+  aliasAvailable: z.record(z.string(), z.string()).default({}),
   images: z.record(z.string(), z.string()),
   registered: z.array(z.string()),
   entries: z.array(
@@ -60,42 +64,106 @@ export function useAccount(refresh = false) {
     }).data ?? empty
   )
 }
-export function AccountNav() {
+// The API grants global club and event rights to site administrators.
+// Outside the panel, show only their own roles.
+export function useManagement() {
+  const account = useAccount()
+  const { data } = useDirectory()
+  if (inAdmin || !account.admin) return account
+  const clubs: Record<string, boolean> = {}
+  const manage: Record<string, boolean> = {}
+  const judge: Record<string, boolean> = {}
+  for (const club of data?.clubs ?? []) {
+    if (club.ownerId === account.id && account.clubs[club.id])
+      clubs[club.id] = true
+  }
+  for (const event of data?.events ?? []) {
+    if (clubs[event.clubId] && account.manage[event.id]) manage[event.id] = true
+    if (
+      (manage[event.id] ||
+        (event.kind === 'ratings' && account.clubJudge[event.clubId])) &&
+      account.judge[event.id]
+    )
+      judge[event.id] = true
+  }
+  for (const entry of account.entries) {
+    if (
+      entry.scope !== 'club' &&
+      entry.playerId === account.id &&
+      (entry.role === 'judge' || entry.role === 'organizer') &&
+      entry.status === 'assigned' &&
+      account.judge[entry.target]
+    )
+      judge[entry.target] = true
+  }
+  return { ...account, clubs, manage, judge }
+}
+
+export function AccountNav({
+  onNavigate,
+}: {
+  onNavigate?: MouseEventHandler<HTMLAnchorElement>
+}) {
   const user = useAccount(true)
   const [failed, setFailed] = useState(false)
   if (!user.id)
     return (
-      <a href="/login">
+      <a href="/login" onClick={onNavigate}>
         <UserRound />
         Войти
       </a>
     )
   return (
-    <>
-      <a href={'/players/' + user.alias}>
-        <UserRound />@{user.alias}
-      </a>
-      <button
-        type="button"
-        className="cursor-pointer"
-        aria-label="Выйти"
-        title="Выйти"
-        onClick={async () => {
-          try {
-            const res = await client.POST('/api/v1/auth', {
-              body: { action: 'logout' },
-            })
-            if (!res.response.ok) throw Error()
-            window.location.assign('/')
-          } catch {
-            setFailed(true)
-          }
-        }}
+    <Popover.Root>
+      <Popover.Trigger
+        className="nav-avatar"
+        aria-label="Меню аккаунта"
+        title={'@' + user.alias}
       >
-        <LogOut />
-        {failed && 'Повторить'}
-      </button>
-    </>
+        <Avatar
+          scope="player"
+          id={user.id}
+          fallback={user.alias.slice(0, 1).toUpperCase()}
+        />
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Positioner align="end" sideOffset={10} className="z-50">
+          <Popover.Popup className="nav-popup">
+            <Popover.Title>@{user.alias}</Popover.Title>
+            <a href={'/players/' + user.alias} onClick={onNavigate}>
+              <UserRound />
+              Профиль
+            </a>
+            {hasPanel(user) && (
+              <a href="/admin" onClick={onNavigate}>
+                <Shield />
+                Админ-панель
+              </a>
+            )}
+            <button
+              type="button"
+              className="cursor-pointer"
+              aria-label="Выйти"
+              title="Выйти"
+              onClick={async () => {
+                try {
+                  const res = await client.POST('/api/v1/auth', {
+                    body: { action: 'logout' },
+                  })
+                  if (!res.response.ok) throw Error()
+                  window.location.assign('/')
+                } catch {
+                  setFailed(true)
+                }
+              }}
+            >
+              <LogOut />
+              {failed ? 'Повторить выход' : 'Выйти'}
+            </button>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
   )
 }
 
@@ -241,8 +309,10 @@ export function useAccessChange(
           cache.invalidateQueries({ queryKey: [k] }),
         ),
       )
+      return true
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Ошибка сохранения')
+      return false
     } finally {
       setBusy(false)
     }
@@ -251,34 +321,21 @@ export function useAccessChange(
   return { busy, error, change }
 }
 
-export function Membership({
-  scope,
-  target,
-  d,
-}: {
-  scope: 'club' | 'tournament'
-  target: string
-  d: Directory
-}) {
-  const u = useAccount()
+export function Membership({ target, d }: { target: string; d: Directory }) {
+  const scope = 'club'
+  const u = useManagement()
   const { busy, change, error } = useAccessChange(scope, target)
-  const club = scope === 'club'
   const [successor, setSuccessor] = useState('')
-  const owner =
-    club && !!u.id && d.clubs.find((c) => c.id === target)?.ownerId === u.id
+  const owner = !!u.id && d.clubs.find((c) => c.id === target)?.ownerId === u.id
   const successors = owner
     ? d.players.filter(
         (p) =>
           p.id !== u.id && p.clubId === target && u.registered.includes(p.id),
       )
     : []
-  const manager = club
-    ? u.clubs[target]
-    : u.manage[target] || u.organizer[target]
   const entries = u.entries.filter(
     (e) => e.scope === scope && e.target === target,
   )
-  const pending = entries.filter((e) => e.status === 'pending')
   const mine = entries.find((e) => e.playerId === u.id && !e.role)
   const label = (id: string) => {
     const p = d.players.find((x) => x.id === id)
@@ -290,117 +347,81 @@ export function Membership({
         Войдите, чтобы подать заявку
       </a>
     )
-  const joined = club
-    ? owner || target === u.clubId
-    : mine?.status === 'accepted'
+  if (owner && !successors.length) return null
+  const joined = owner || target === u.clubId
   return (
     <section className="membership">
-      {joined ? (
-        <div className="member-actions">
-          <span>
-            {owner
-              ? 'Вы руководитель клуба'
-              : club
-                ? u.clubJudge[target]
-                  ? 'Вы судья клуба'
-                  : 'Вы в клубе'
-                : 'Заявка на турнир принята'}
-          </span>
-          {club && (!owner || successors.length > 0) && (
-            <>
-              {owner && (
-                <select
-                  aria-label="Новый руководитель"
-                  value={successor}
-                  onChange={(ev) => setSuccessor(ev.target.value)}
-                >
-                  <option value="">Передать клуб участнику…</option>
-                  {successors.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {label(p.id)}
-                    </option>
-                  ))}
-                </select>
-              )}
-              <button
-                type="button"
-                className="dir-edit danger"
-                disabled={busy || (owner && !successor)}
-                onClick={() => {
-                  if (
-                    window.confirm(
-                      owner
-                        ? 'Передать управление игроку ' +
-                            label(successor) +
-                            ' и покинуть клуб?'
-                        : 'Покинуть клуб? Для возвращения потребуется новая заявка.',
+      {!inAdmin &&
+        (joined ? (
+          <div className="member-actions">
+            {!owner && (
+              <span>
+                {u.clubJudge[target] ? 'Вы админ клуба' : 'Вы в клубе'}
+              </span>
+            )}
+            {(!owner || successors.length > 0) && (
+              <>
+                {owner && (
+                  <select
+                    aria-label="Новый руководитель"
+                    value={successor}
+                    onChange={(ev) => setSuccessor(ev.target.value)}
+                  >
+                    <option value="">Передать клуб участнику…</option>
+                    {successors.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {label(p.id)}
+                      </option>
+                    ))}
+                  </select>
+                )}
+                <button
+                  type="button"
+                  className="dir-edit danger"
+                  disabled={busy || (owner && !successor)}
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        owner
+                          ? 'Передать управление игроку ' +
+                              label(successor) +
+                              ' и покинуть клуб?'
+                          : 'Покинуть клуб? Для возвращения потребуется новая заявка.',
+                      )
                     )
-                  )
-                    void change('leave', owner ? successor : '')
-                }}
-              >
-                Покинуть клуб
-              </button>
-            </>
-          )}
-          {owner && !successors.length && (
-            <small>
-              Для выхода передайте клуб другому участнику с аккаунтом. Сейчас
-              таких участников нет.
-            </small>
-          )}
-        </div>
-      ) : mine?.status === 'pending' ? (
-        <span>Заявка на рассмотрении</span>
-      ) : club && u.clubId ? (
-        <small>Вы уже состоите в другом клубе</small>
-      ) : (
-        <Button
-          disabled={busy}
-          className="dir-edit"
-          onClick={() => change('apply')}
-        >
-          {mine?.status === 'rejected'
-            ? 'Подать заявку повторно'
-            : club
-              ? 'Вступить в клуб'
-              : 'Подать заявку на турнир'}
-        </Button>
-      )}
-      {manager && (
-        <details className="app-panel">
-          <summary>Заявки · {pending.length}</summary>
-          {!pending.length && <p>Новых заявок нет</p>}
-          {pending.map((e) => (
-            <div key={e.playerId} className="member-line">
-              <b>{label(e.playerId)}</b>
-              <button
-                disabled={busy}
-                onClick={() => change('accept', e.playerId)}
-              >
-                Принять
-              </button>
-              <button
-                disabled={busy}
-                onClick={() => change('reject', e.playerId)}
-              >
-                Отклонить
-              </button>
-            </div>
-          ))}
-          {!club && (
-            <>
-              <p>
-                Допущены по заявкам ·{' '}
-                {entries
-                  .filter((e) => e.status === 'accepted')
-                  .map((e) => label(e.playerId))
-                  .join(', ') || 'пока никого'}
-              </p>
-            </>
-          )}
-        </details>
-      )}
+                      void change('leave', owner ? successor : '')
+                  }}
+                >
+                  Покинуть клуб
+                </button>
+              </>
+            )}
+          </div>
+        ) : mine?.status === 'pending' ? (
+          <div className="member-actions">
+            <span>Заявка на рассмотрении</span>
+            <button
+              type="button"
+              className="dir-edit"
+              disabled={busy}
+              onClick={() => change('withdraw')}
+            >
+              Отозвать заявку
+            </button>
+          </div>
+        ) : u.clubId ? (
+          <small>Вы уже состоите в другом клубе</small>
+        ) : (
+          <Button
+            disabled={busy}
+            className="dir-edit"
+            onClick={() => change('apply')}
+          >
+            {mine?.status === 'rejected'
+              ? 'Подать заявку повторно'
+              : 'Вступить в клуб'}
+          </Button>
+        ))}
       {error && <p role="alert">{error}</p>}
     </section>
   )
