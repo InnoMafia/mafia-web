@@ -1,0 +1,132 @@
+.staff {
+  width: min(100%, 800px);
+  margin: 24px auto;
+  display: grid;
+  gap: 24px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.staff table {
+  table-layout: fixed;
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+  background: #101115;
+}
+.staff th,
+.staff td {
+  border: 1px solid #ffffff20;
+  height: 60px;
+  padding: 6px;
+  overflow-wrap: anywhere;
+}
+.staff th {
+  background: #17181e;
+  font-size: 16px;
+}
+.staff th:first-child {
+  width: 11%;
+}
+.staff th:last-child {
+  width: clamp(110px, 29%, 240px);
+}
+.staff .staff-person {
+  color: var(--foreground);
+  font-weight: 600;
+}
+.staff-person small,
+.staff td > small {
+  display: block;
+}
+.staff table button {
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+  border: 1px solid;
+  border-radius: 8px;
+  width: 46px;
+  height: 44px;
+  background: linear-gradient(#ffffff16, #ffffff02);
+  cursor: pointer;
+}
+.staff table button svg {
+  width: 20px;
+  height: 20px;
+}
+.staff-positive {
+  color: #a7db54;
+}
+.staff-negative {
+  color: #ff6269;
+}
+.staff table button:hover {
+  background: #ffffff20;
+}
+.staff button:disabled {
+  opacity: 0.5;
+}
+.staff-decision {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.staff-options {
+  max-height: 46dvh;
+  overflow: auto;
+}
+.staff-options button {
+  display: flex;
+  justify-content: space-between;
+  text-align: left;
+  align-items: center;
+  width: 100%;
+  gap: 8px;
+  padding: 12px;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.staff-options button:hover {
+  background: var(--tint);
+}
+.staff-options svg {
+  flex: none;
+  color: #a7db54;
+}
+.staff-search {
+  position: relative;
+}
+.staff-search svg {
+  position: absolute;
+  left: 12px;
+  top: 14px;
+}
+.staff .staff-search input[type='search'] {
+  padding-left: 38px;
+}
+.dir-tabs.staff-tabs {
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  border: 0;
+  padding: 6px;
+  background: linear-gradient(#ffffff0e, transparent);
+  border-radius: 12px;
+}
+.staff-tabs a {
+  padding: 10px 15px;
+  border: 0;
+  border-radius: 8px;
+}
+.staff-tabs a[aria-current] {
+  background: #514d79;
+  color: #eeeaff;
+}
+@media (max-width: 600px) {
+  .staff-tabs a {
+    padding: 8px;
+    font-size: 13px;
+  }
+  .staff table button {
+    width: 40px;
+    height: 40px;
+  }
+}

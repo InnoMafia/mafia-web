@@ -1,8 +1,13 @@
-import { ImagePicker } from '../access/image-picker'
+import { AdminPanel } from '../admin/admin'
+import { adminPrefix, inAdmin, canManageEvent } from '../access/management'
 import { DeleteEntry } from './delete-entry'
-import { Avatar, Membership, useAccount } from '../access/account'
-import { Team, TeamLink } from '../access/team'
-import { Studio } from '../access/studio'
+import {
+  Avatar,
+  Membership,
+  useAccount,
+  useManagement,
+} from '../access/account'
+import { Team, Applications } from '../access/team'
 import { useState, type ReactNode } from 'react'
 import {
   Building2,
@@ -32,14 +37,46 @@ import {
   type Club,
 } from './api'
 import { Editor } from './editor'
-import { Seating } from './seating'
+import { TournamentPage } from './tournament'
 import './directory.css'
 
 const segments = window.location.pathname
   .replace(/\/+$/, '')
   .split('/')
   .slice(1)
-const [section, key, tab] = segments
+if (inAdmin) segments.shift()
+const [section, key, routeTab] = segments
+const formerTournamentTab =
+  section === 'tournaments' && (routeTab === 'seating' || routeTab === 'stats')
+if (formerTournamentTab)
+  window.history.replaceState(
+    null,
+    '',
+    location.pathname.replace(
+      /(seating|stats)\/?$/,
+      routeTab === 'seating' ? 'games' : 'results',
+    ) +
+      location.search +
+      location.hash,
+  )
+const tab = formerTournamentTab
+  ? routeTab === 'seating'
+    ? 'games'
+    : 'results'
+  : routeTab || (location.hash === '#team' ? 'team' : undefined)
+
+function reviewTabs(
+  entries: ReturnType<typeof useAccount>['entries'],
+  id: string,
+) {
+  const count = entries.filter(
+    (e) => e.target === id && e.status === 'pending',
+  ).length
+  return {
+    team: 'Админка',
+    applications: 'Заявки на вступление' + (count ? ' · ' + count : ''),
+  }
+}
 type Games = GameSummary[]
 type Data = { d: Directory; games: Games }
 function Missing() {
@@ -58,7 +95,10 @@ function Tabs({
   items: Record<string, string>
 }) {
   return (
-    <nav className="dir-tabs" aria-label="Разделы страницы">
+    <nav
+      className={items.team ? 'dir-tabs staff-tabs' : 'dir-tabs'}
+      aria-label="Разделы страницы"
+    >
       {Object.entries(items).map(([id, label]) => (
         <a
           aria-current={(tab || '') === id ? 'page' : undefined}
@@ -117,7 +157,7 @@ function Catalog({
   const [query, setQuery] = useState('')
   const q = query.toLowerCase().trim()
   const account = useAccount()
-  const clubJudges = new Set(
+  const clubAdmins = new Set(
     account.entries
       .filter(
         (e) =>
@@ -128,6 +168,7 @@ function Catalog({
   const events = d.events.filter(
     (e) =>
       e.kind === kind &&
+      (!inAdmin || canManageEvent(account, e.id)) &&
       (!club || e.clubId === club.id) &&
       (!player ||
         e.roster.includes(player.id) ||
@@ -149,8 +190,8 @@ function Catalog({
               p.alias +
               (club?.ownerId === p.id
                 ? ' · Руководитель'
-                : clubJudges.has(p.id)
-                  ? ' · Судья'
+                : clubAdmins.has(p.id)
+                  ? ' · Админ клуба'
                   : ''),
             icon: (
               <Avatar
@@ -167,13 +208,17 @@ function Catalog({
           }))
       : kind === 'clubs'
         ? d.clubs
-            .filter((c) =>
-              (c.name + ' ' + c.alias + ' ' + c.city).toLowerCase().includes(q),
+            .filter(
+              (c) =>
+                (!inAdmin || account.clubs[c.id]) &&
+                (c.name + ' @' + c.alias + ' ' + c.city)
+                  .toLowerCase()
+                  .includes(q),
             )
             .map((c) => ({
               href: '/clubs/' + c.alias,
               title: c.name,
-              extra: c.alias,
+              extra: '@' + c.alias,
               icon: <Avatar scope="club" id={c.id} fallback={<Building2 />} />,
               info: c.city || 'Клуб',
               count:
@@ -218,7 +263,11 @@ function Catalog({
       </div>
       <div className="dir-grid">
         {rows.map((row) => (
-          <a key={row.href} href={row.href} className="dir-card app-panel">
+          <a
+            key={row.href}
+            href={adminPrefix + row.href}
+            className="dir-card app-panel"
+          >
             <div className="dir-line">
               <span className="dir-icon">{row.icon}</span>
               <div>
@@ -266,7 +315,6 @@ function GamesList({ games, d }: { games: Games; d: Directory }) {
   )
 }
 function PlayerPage({ p, d, games }: { p: Profile } & Data) {
-  const u = useAccount()
   const history = games.filter((g) =>
     g.players.some((result) => result.playerId === p.id),
   )
@@ -274,11 +322,11 @@ function PlayerPage({ p, d, games }: { p: Profile } & Data) {
   const entries = {
     '': 'Обзор',
     stats: 'Статистика',
-    games: 'Игры',
+
     ratings: 'Рейтинги',
     tournaments: 'Турниры',
   }
-  if (tab && !Object.hasOwn(entries, tab)) return <Missing />
+  if (tab && tab !== 'games' && !Object.hasOwn(entries, tab)) return <Missing />
   return (
     <>
       <Hero
@@ -299,73 +347,69 @@ function PlayerPage({ p, d, games }: { p: Profile } & Data) {
             {p.city}
           </>
         }
-        action={
-          <div className="account-actions">
-            {(u.id === p.id || u.admin) && (
-              <ImagePicker scope="player" id={p.id} />
-            )}
-            <Editor kind="players" clubs={d.clubs} record={p} />
-          </div>
-        }
+        action={<Editor kind="players" clubs={d.clubs} record={p} />}
       />
-      <Tabs base={'/players/' + p.alias} items={entries} />
-      {tab === 'ratings' || tab === 'tournaments' ? (
-        <Catalog d={d} games={games} kind={tab} player={p} />
+      {inAdmin ? (
+        <PlayerLink player={p} />
       ) : (
         <>
-          {tab !== 'games' && (
-            <div className="dir-stats">
-              {[
-                ['Игр', p.stats.games],
-                ['Побед', p.stats.wins],
-                ['Доля побед', fmt(p.stats.rate * 100) + '%'],
-                ['Баллы', fmt(p.stats.points)],
-                ['В среднем', fmt(p.stats.average)],
-              ].map(([label, v]) => (
-                <div key={label} className="app-panel">
-                  <small>{label}</small>
-                  <strong>{v}</strong>
-                </div>
-              ))}
-            </div>
-          )}
-          <div className="dir-line">
-            <h2>
-              {tab === 'stats'
-                ? 'Результаты по играм'
-                : tab
-                  ? 'Игры'
-                  : 'Последние игры'}
-            </h2>
-            {!tab && <a href={'/players/' + p.alias + '/games'}>Все игры →</a>}
-          </div>
-          {tab === 'stats' ? (
-            <div className="dir-list">
-              {history.length === 0 && (
-                <p className="dir-empty">Пока нет завершённых игр</p>
-              )}
-              {history.map((g) => {
-                const r = g.players.find((result) => result.playerId === p.id)!
-                return (
-                  <a className="dir-line" href={'/games/' + g.id} key={g.id}>
-                    <b>Игра {g.number}</b>
-                    <span>
-                      №{r.place} · {roleLabels[r.role]}
-                    </span>
-                    <span>
-                      {r.details?.victory
-                        ? 'Победа'
-                        : g.outcome === 'draw'
-                          ? 'Ничья'
-                          : 'Поражение'}
-                    </span>
-                    <b>{fmt(r.totalPoints)}</b>
-                  </a>
-                )
-              })}
-            </div>
+          <Tabs base={'/players/' + p.alias} items={entries} />
+          {tab === 'ratings' || tab === 'tournaments' ? (
+            <Catalog d={d} games={games} kind={tab} player={p} />
           ) : (
-            <GamesList d={d} games={tab ? history : history.slice(0, 5)} />
+            <>
+              <div className="dir-stats">
+                {[
+                  ['Игр', p.stats.games],
+                  ['Побед', p.stats.wins],
+                  ['Доля побед', fmt(p.stats.rate * 100) + '%'],
+                  ['Баллы', fmt(p.stats.points)],
+                  ['В среднем', fmt(p.stats.average)],
+                ].map(([label, v]) => (
+                  <div key={label} className="app-panel">
+                    <small>{label}</small>
+                    <strong>{v}</strong>
+                  </div>
+                ))}
+              </div>
+              <h2>
+                {tab === 'stats' ? 'Результаты по играм' : 'История партий'}
+              </h2>
+              {tab === 'stats' ? (
+                <div className="dir-list">
+                  {history.length === 0 && (
+                    <p className="dir-empty">Пока нет завершённых игр</p>
+                  )}
+                  {history.map((g) => {
+                    const r = g.players.find(
+                      (result) => result.playerId === p.id,
+                    )!
+                    return (
+                      <a
+                        className="dir-line"
+                        href={'/games/' + g.id}
+                        key={g.id}
+                      >
+                        <b>Игра {g.number}</b>
+                        <span>
+                          №{r.place} · {roleLabels[r.role]}
+                        </span>
+                        <span>
+                          {r.details?.victory
+                            ? 'Победа'
+                            : g.outcome === 'draw'
+                              ? 'Ничья'
+                              : 'Поражение'}
+                        </span>
+                        <b>{fmt(r.totalPoints)}</b>
+                      </a>
+                    )
+                  })}
+                </div>
+              ) : (
+                <GamesList d={d} games={history} />
+              )}
+            </>
           )}
         </>
       )}
@@ -373,12 +417,18 @@ function PlayerPage({ p, d, games }: { p: Profile } & Data) {
   )
 }
 function ClubPage({ club, d, games }: { club: Club } & Data) {
-  const u = useAccount()
+  const u = useManagement()
   const owned = d.events.filter((e) => e.clubId === club.id)
   const base = '/clubs/' + club.alias
-  const categories = ['players', 'ratings', 'tournaments'] as const
-  if (tab && tab !== 'players' && tab !== 'ratings' && tab !== 'tournaments')
-    return <Missing />
+  const reviewer = u.clubs[club.id] || u.clubJudge[club.id]
+  const items = {
+    '': 'Общая информация',
+    players: 'Игроки',
+    tournaments: 'Турниры',
+    ratings: 'Рейтинги',
+    ...(reviewer ? reviewTabs(u.entries, club.id) : {}),
+  }
+  if (tab && !Object.hasOwn(items, tab)) return <Missing />
   return (
     <>
       <Hero
@@ -386,82 +436,81 @@ function ClubPage({ club, d, games }: { club: Club } & Data) {
         icon={<Avatar scope="club" id={club.id} fallback={<Building2 />} />}
         info={
           <>
-            <span>{club.alias}</span>
+            <span>@{club.alias}</span>
             {club.city}
           </>
         }
         action={
-          <div className="account-actions">
-            {u.clubs[club.id] && <TeamLink />}
-            {u.clubs[club.id] && <ImagePicker scope="club" id={club.id} />}
-            <Editor kind="clubs" clubs={d.clubs} record={club} />
-            {u.clubs[club.id] && <DeleteEntry entry={club} />}
-          </div>
+          u.clubs[club.id] && (
+            <div className="account-actions">
+              <Editor kind="clubs" clubs={d.clubs} record={club} />
+              <DeleteEntry entry={club} />
+            </div>
+          )
         }
       />
-      <Membership scope="club" target={club.id} d={d} />
-      <Team scope="club" target={club.id} d={d} />
-      <Tabs
-        base={base}
-        items={{
-          '': 'Обзор',
-          players: 'Игроки',
-          ratings: 'Рейтинги',
-          tournaments: 'Турниры',
-        }}
-      />
-      {tab === 'players' || tab === 'ratings' || tab === 'tournaments' ? (
-        <Catalog d={d} games={games} club={club} kind={tab} />
+      {!tab && !inAdmin && <Membership target={club.id} d={d} />}
+      <Tabs base={adminPrefix + base} items={items} />
+      {tab === 'team' ? (
+        <Team scope="club" target={club.id} d={d} />
+      ) : tab === 'applications' ? (
+        <Applications target={club.id} d={d} />
+      ) : inAdmin && !tab ? (
+        <div className="account-actions">
+          <Editor kind="ratings" clubs={d.clubs} clubId={club.id} />
+          <Editor kind="tournaments" clubs={d.clubs} clubId={club.id} />
+          <a href={base}>Открыть клуб ↗</a>
+        </div>
       ) : (
         <>
-          {club.description && (
-            <p className="mb-6 whitespace-pre-wrap">{club.description}</p>
+          {tab === 'players' || tab === 'ratings' || tab === 'tournaments' ? (
+            <Catalog d={d} games={games} club={club} kind={tab} />
+          ) : (
+            <>
+              {club.description && (
+                <p className="mb-6 whitespace-pre-wrap">{club.description}</p>
+              )}
+              <h2>Игры клуба</h2>
+              <GamesList
+                d={d}
+                games={games.filter((g) =>
+                  owned.some((e) => e.id === g.eventId),
+                )}
+              />
+            </>
           )}
-          <div className="dir-stats">
-            {categories.map((k) => (
-              <a className="app-panel" key={k} href={base + '/' + k}>
-                <small>{titles[k]} ↗</small>
-                <strong>
-                  {k === 'players'
-                    ? d.players.filter((p) => isMember(p, club)).length
-                    : owned.filter((e) => e.kind === k).length}
-                </strong>
-              </a>
-            ))}
-          </div>
-          <h2>Игры клуба</h2>
-          <GamesList
-            d={d}
-            games={games.filter((g) => owned.some((e) => e.id === g.eventId))}
-          />
         </>
       )}
     </>
   )
 }
 function CompetitionPage({ e, d, games }: { e: Competition } & Data) {
-  const u = useAccount()
+  const u = useManagement()
   const manager = u.manage[e.id] || u.organizer[e.id]
-  const op = u.operator[e.id]
-  const tournament = e.kind === 'tournaments'
   const current = games.filter((g) => g.eventId === e.id)
-  if (
-    tab &&
-    tab !== 'games' &&
-    !(tournament && (tab === 'admin' || tab === 'operator'))
-  )
-    return <Missing />
+  if (e.kind === 'tournaments')
+    return (
+      <TournamentPage
+        e={e}
+        d={d}
+        games={current}
+        tab={tab || ''}
+        Hero={Hero}
+        Tabs={Tabs}
+      />
+    )
+  const items = {
+    '': 'Итоговая таблица',
+    games: 'Игры',
+    ...(manager || u.judge[e.id] ? { team: 'Админка' } : {}),
+  }
+  if (tab && tab !== 'games' && !Object.hasOwn(items, tab)) return <Missing />
+  if (inAdmin && !canManageEvent(u, e.id)) return <Missing />
   return (
     <>
       <Hero
         title={e.name}
-        icon={
-          <Avatar
-            scope={tournament ? 'tournament' : 'rating'}
-            id={e.id}
-            fallback={tournament ? <Trophy /> : <ChartColumn />}
-          />
-        }
+        icon={<Avatar scope="rating" id={e.id} fallback={<ChartColumn />} />}
         info={
           <>
             <ClubLink club={d.clubs.find((c) => c.id === e.clubId)} />
@@ -470,48 +519,24 @@ function CompetitionPage({ e, d, games }: { e: Competition } & Data) {
           </>
         }
         action={
-          <div className="account-actions">
-            {manager && <TeamLink tournament={tournament} />}
-            {manager && (
-              <ImagePicker
-                scope={tournament ? 'tournament' : 'rating'}
-                id={e.id}
-              />
-            )}
-            {tournament
-              ? manager && (
-                  <a className="app-primary" href={eventLink(e) + '/admin'}>
-                    Рассадка
-                  </a>
-                )
-              : u.judge[e.id] && (
-                  <CreateGameButton
-                    eventId={e.id}
-                    label="Создать игру"
-                    className="app-primary"
-                  />
-                )}
-            {u.manage[e.id] && <DeleteEntry entry={e} />}
-          </div>
+          (manager || u.judge[e.id]) && (
+            <div className="account-actions">
+              {manager && <Editor kind={e.kind} clubs={d.clubs} record={e} />}
+              {u.judge[e.id] && (
+                <CreateGameButton
+                  eventId={e.id}
+                  label="Создать игру"
+                  className="app-primary"
+                />
+              )}
+              {u.manage[e.id] && <DeleteEntry entry={e} />}
+            </div>
+          )
         }
       />
-      {tournament && <Membership scope="tournament" target={e.id} d={d} />}
-      <Team scope={tournament ? 'tournament' : 'rating'} target={e.id} d={d} />
-      <Tabs
-        base={eventLink(e)}
-        items={{
-          '': 'Таблица',
-          games: 'Игры · ' + current.length,
-          ...(tournament && manager ? { admin: 'Админка' } : {}),
-          ...(op ? { operator: 'Оператор' } : {}),
-        }}
-      />
-      {(tab === 'admin' && !manager) || (tab === 'operator' && !op) ? (
-        <p>Нет доступа к разделу</p>
-      ) : tab === 'operator' ? (
-        <Studio event={e} games={current} />
-      ) : tab === 'admin' ? (
-        <Seating event={e} players={d.players} />
+      <Tabs base={adminPrefix + eventLink(e)} items={items} />
+      {tab === 'team' ? (
+        <Team scope="rating" target={e.id} d={d} />
       ) : tab === 'games' ? (
         <EventGames games={current} />
       ) : (
@@ -561,15 +586,13 @@ function CompetitionPage({ e, d, games }: { e: Competition } & Data) {
               </p>
             )}
           </div>
-          <h2>Последние игры</h2>
-          <GamesList d={d} games={current.slice(0, 5)} />
         </>
       )}
     </>
   )
 }
 function View({ d, games }: Data) {
-  const user = useAccount()
+  const user = useManagement()
   if (segments.length > 3) return <Missing />
   if (section === 'games') {
     const game = games.find((g) => g.id === key)
@@ -578,6 +601,14 @@ function View({ d, games }: Data) {
     return (
       <>
         <Hero
+          action={
+            (user.judge[game.eventId] ||
+              user.referee[game.eventId] === game.table) && (
+              <a className="app-primary" href={'/judge/' + game.id}>
+                Судить
+              </a>
+            )
+          }
           title={'Игра ' + game.number}
           icon={<Gamepad2 />}
           info={
@@ -590,13 +621,6 @@ function View({ d, games }: Data) {
               )}
               {game.outcome ? outcomeLabels[game.outcome] : 'В процессе'}
             </>
-          }
-          action={
-            user.judge[game.eventId] && (
-              <a className="app-primary" href={'/judge/' + game.id}>
-                Открыть пульт
-              </a>
-            )
           }
         />
         {game.outcome && (
@@ -622,7 +646,11 @@ function View({ d, games }: Data) {
   }
   if (section === 'clubs') {
     const c = d.clubs.find((c) => c.alias === key.toLowerCase())
-    return c ? <ClubPage club={c} d={d} games={games} /> : <Missing />
+    return c && (!inAdmin || user.clubs[c.id]) ? (
+      <ClubPage club={c} d={d} games={games} />
+    ) : (
+      <Missing />
+    )
   }
   const event = d.events.find((e) => e.id === key && e.kind === section)
   return event ? <CompetitionPage e={event} d={d} games={games} /> : <Missing />
@@ -630,9 +658,20 @@ function View({ d, games }: Data) {
 export default function DirectoryPage() {
   const directory = useDirectory()
   const games = useGames()
+  if (inAdmin && directory.data && games.data)
+    return (
+      <AdminPanel
+        d={directory.data}
+        games={games.data}
+        section={section}
+        detail={key}
+      >
+        <View d={directory.data} games={games.data} />
+      </AdminPanel>
+    )
   return (
-    <main className="app-shell directory">
-      <AppNav page="directory" hasGames={Boolean(games.data?.length)} />
+    <main className="app-shell directory" data-section={section}>
+      <AppNav />
       <div className="dir-content">
         {directory.isError || games.isError ? (
           <p role="alert">

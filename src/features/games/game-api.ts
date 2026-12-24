@@ -12,6 +12,8 @@ const gameRecordSchema = z.object({
   state: gameSchema,
 })
 const summarySchema = z.object({
+  revision: z.int().default(1),
+  excluded: z.boolean().default(false),
   eventId: z.string().default(''),
   round: z.number().default(0),
   table: z.number().default(0),

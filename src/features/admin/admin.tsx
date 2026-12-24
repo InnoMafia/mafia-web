@@ -1,0 +1,749 @@
+import { useState, type ReactNode } from 'react'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { z } from 'zod'
+import {
+  LayoutDashboard,
+  Users,
+  Building2,
+  ChartColumn,
+  Trophy,
+  Gamepad2,
+  ShieldCheck,
+  History,
+  Trash2,
+  ArrowLeft,
+  Merge,
+  ChevronRight,
+  Search,
+  ArrowRightLeft,
+} from 'lucide-react'
+import { Brand } from '@/components/brand'
+import { useAccount } from '../access/account'
+import { Editor } from '../directory/editor'
+import { type Directory, eventLink } from '../directory/api'
+import { client, type GameSummary, judgePath } from '../games/game-api'
+import './admin.css'
+
+const sections = [
+  ['', 'Обзор', LayoutDashboard],
+  ['players', 'Пользователи', Users],
+  ['roles', 'Роли и права', ShieldCheck],
+  ['merge', 'Объединение профилей', Merge],
+  ['transfer', 'Передача клуба', ArrowRightLeft],
+  ['clubs', 'Клубы', Building2],
+  ['ratings', 'Рейтинги', ChartColumn],
+  ['tournaments', 'Турниры', Trophy],
+  ['games', 'Игры', Gamepad2],
+  ['log', 'Журнал действий', History],
+  ['trash', 'Корзина', Trash2],
+] as const
+const overview = z.object({
+  users: z.array(
+    z.object({
+      id: z.string(),
+      email: z.string(),
+      admin: z.boolean(),
+      blocked: z.boolean(),
+    }),
+  ),
+  trash: z.array(
+    z.object({
+      kind: z.string(),
+      id: z.string(),
+      name: z.string(),
+      removed: z.string(),
+    }),
+  ),
+})
+const historySchema = z.object({
+  log: z.array(
+    z.object({
+      id: z.number(),
+      happened: z.string(),
+      actor: z.string(),
+      alias: z.string(),
+      entity: z.string(),
+      target: z.string(),
+      operation: z.string(),
+      previous: z.unknown(),
+      current_value: z.unknown(),
+    }),
+  ),
+})
+type Command = {
+  action: string
+  target?: string
+  value?: string
+  revision?: number
+  before?: string
+}
+async function request(body: Command) {
+  const res = await client.POST('/api/v1/admin', { body })
+  if (!res.data)
+    throw Error(res.error?.message || 'Не удалось выполнить действие')
+  return res.data.data
+}
+const entities: Record<string, string> = {
+  games: 'Игра',
+  clubs: 'Клуб',
+  players: 'Профиль',
+  accounts: 'Аккаунт',
+  events: 'Событие',
+  event_staff: 'Назначение',
+  applications: 'Заявка',
+  media: 'Изображение',
+  game: 'Игра',
+  club: 'Клуб',
+  ratings: 'Рейтинг',
+  tournaments: 'Турнир',
+}
+const operations: Record<string, string> = {
+  UPDATE: 'Изменение',
+  INSERT: 'Создание',
+  DELETE: 'Удаление',
+}
+const date = (v: string) => new Date(v).toLocaleString('ru-RU')
+const auditFields: Record<string, string> = {
+  name: 'Название или ник',
+  city: 'Город',
+  alias: 'Alias',
+  email: 'Почта',
+  blocked: 'Блокировка',
+  admin: 'Администратор',
+  owner_id: 'Руководитель',
+  club_id: 'Клуб',
+  club_judge: 'Судья клуба',
+  role: 'Роль',
+  player_id: 'Игрок',
+  event_id: 'Событие',
+  status: 'Статус',
+  method: 'Подсчёт',
+  minimum: 'Минимум игр',
+  description: 'Описание',
+  deleted_at: 'В корзине с',
+  merged_into: 'Основной профиль',
+  outcome: 'Результат',
+  excluded: 'Вне зачёта',
+  number: 'Номер',
+  revision: 'Версия',
+  players: 'Состав и баллы',
+  roster: 'Рассадка',
+  rounds: 'Туры',
+  kind: 'Тип',
+  scope: 'Раздел',
+  version: 'Версия',
+  target: 'Объект',
+  alias_available_at: 'Следующая смена alias',
+  created_at: 'Создано',
+}
+function Values({ value }: { value: unknown }) {
+  if (!value || typeof value !== 'object') return <p>—</p>
+  return (
+    <dl>
+      {Object.entries(value)
+        .filter(([key]) => !['workspace', 'id'].includes(key))
+        .map(([key, v]) => (
+          <div key={key}>
+            <dt>{auditFields[key] ?? key}</dt>
+            <dd>
+              {typeof v === 'boolean' ? (
+                v ? (
+                  'Да'
+                ) : (
+                  'Нет'
+                )
+              ) : Array.isArray(v) ? (
+                <pre>{JSON.stringify(v, null, 2)}</pre>
+              ) : (
+                String(v ?? '—')
+              )}
+            </dd>
+          </div>
+        ))}
+    </dl>
+  )
+}
+function Log({ d, games }: { d: Directory; games: GameSummary[] }) {
+  const names = new Map([
+    ...d.players.map((p) => [p.id, '@' + p.alias] as const),
+    ...d.clubs.map((c) => [c.id, c.name] as const),
+    ...d.events.map((e) => [e.id, e.name] as const),
+    ...games.map(
+      (g) =>
+        [
+          g.id,
+          '№ ' +
+            g.number +
+            ' · ' +
+            d.events.find((e) => e.id === g.eventId)?.name,
+        ] as const,
+    ),
+  ])
+
+  const [pages, setPages] = useState<string[]>([])
+  const before = pages.at(-1)
+  const { data, error } = useQuery({
+    queryKey: ['admin', 'log', before],
+    queryFn: async () =>
+      historySchema.parse(await request({ action: 'log', before })),
+  })
+  if (error) return <p role="alert">{error.message}</p>
+  if (!data) return <p>Загрузка…</p>
+  return (
+    <>
+      <div className="admin-list">
+        {!data.log.length && <p>Записей пока нет</p>}
+        {data.log.map((row) => (
+          <details key={row.id}>
+            <summary>
+              <strong>
+                {entities[row.entity]} {names.get(row.target)} ·{' '}
+                {operations[row.operation]}
+              </strong>{' '}
+              {row.alias ? '@' + row.alias : row.actor || 'Система'}{' '}
+              <small>{date(row.happened)}</small>
+            </summary>
+            <small>ID объекта · {row.target}</small>
+            {row.actor && <small>ID автора · {row.actor}</small>}
+            <div className="admin-grid">
+              {[row.previous, row.current_value].map((value, i) => (
+                <div key={i}>
+                  <b>{i ? 'Стало' : 'Было'}</b>
+                  <Values value={value} />
+                </div>
+              ))}
+            </div>
+          </details>
+        ))}
+      </div>
+      <div className="account-actions">
+        <button
+          className="dir-edit"
+          disabled={!pages.length}
+          onClick={() => setPages(pages.slice(0, -1))}
+        >
+          Новее
+        </button>
+        <button
+          className="dir-edit"
+          disabled={data.log.length < 50}
+          onClick={() => setPages([...pages, String(data.log.at(-1)?.id)])}
+        >
+          Старее
+        </button>
+      </div>
+    </>
+  )
+}
+
+export function AdminPanel({
+  section = '',
+  detail,
+  d,
+  games,
+  children,
+}: {
+  section?: string
+  detail?: string
+  d: Directory
+  games: GameSummary[]
+  children: ReactNode
+}) {
+  const me = useAccount()
+  const cache = useQueryClient()
+  const [query, setQuery] = useState('')
+  const [source, setSource] = useState('')
+  const [target, setTarget] = useState('')
+  const [group, setGroup] = useState('')
+  const { data, error } = useQuery({
+    queryKey: ['admin', 'overview', me.id],
+    queryFn: async () => overview.parse(await request({ action: 'list' })),
+    enabled: me.admin,
+  })
+  const mutation = useMutation({
+    mutationFn: request,
+    retry: false,
+    onSuccess: async () => {
+      setSource('')
+      setTarget('')
+      await Promise.all(
+        ['admin', 'account', 'directory', 'games'].map((key) =>
+          cache.invalidateQueries({ queryKey: [key] }),
+        ),
+      )
+    },
+  })
+  function run(command: Command, question: string) {
+    if (!mutation.isPending && window.confirm(question))
+      mutation.mutate(command)
+  }
+  if (!me.admin)
+    return (
+      <main className="app-shell">
+        <Brand />
+        <p>
+          Админ-панель доступна только администраторам.{' '}
+          <a href="/">На главную</a>
+        </p>
+      </main>
+    )
+  const accounts = new Map(data?.users.map((u) => [u.id, u]))
+  const people = d.players.map((p) => ({ ...p, account: accounts.get(p.id) }))
+  const label = (id: string) => {
+    const p = people.find((p) => p.id === id)
+    return p ? p.name + ' · @' + p.alias : 'Не назначен'
+  }
+  const matched = (...values: string[]) =>
+    values.join(' ').toLowerCase().includes(query.trim().toLowerCase())
+  const results = people.filter((p) =>
+    matched(p.name, '@' + p.alias, p.account?.email ?? ''),
+  )
+  const search = (
+    <label className="games-search">
+      <Search size={16} />
+      <input
+        type="search"
+        aria-label="Поиск"
+        placeholder={
+          section === 'games'
+            ? 'Игра, событие или игрок'
+            : 'Ник, @alias или email'
+        }
+        value={query}
+        onChange={(ev) => setQuery(ev.target.value)}
+      />
+    </label>
+  )
+  const current = sections.find(([key]) => key === section)
+  const transfer = section === 'transfer'
+  const selected = d.clubs.find((c) => c.id === source)
+  const eligible = people.filter((p) =>
+    transfer
+      ? p.account && !p.account.blocked && p.id !== selected?.ownerId
+      : p.id !== source &&
+        (!accounts.has(source) || (p.account && !p.account.blocked)),
+  )
+  function content() {
+    if (!current) return <p>Раздел не найден</p>
+    if (error) return <p role="alert">{error.message}</p>
+    if (!data) return <p>Загрузка…</p>
+    if (!section)
+      return (
+        <>
+          <div className="admin-stats">
+            {(
+              [
+                ['players', 'Профили', people.length],
+                ['clubs', 'Клубы', d.clubs.length],
+                ['games', 'Игры', games.length],
+                ['trash', 'В корзине', data.trash.length],
+              ] as const
+            ).map(([key, title, n]) => (
+              <a key={key} href={'/admin/' + key}>
+                <small>{title}</small>
+                <strong>{n}</strong>
+              </a>
+            ))}
+          </div>
+          <h2>Последние действия</h2>
+          <Log d={d} games={games} />
+        </>
+      )
+    if (section === 'log') return <Log d={d} games={games} />
+    if (section === 'trash')
+      return (
+        <div className="admin-list">
+          {!data.trash.length && <p>Корзина пуста</p>}
+          {data.trash.map((t) => (
+            <div key={t.id} className="admin-row">
+              <div>
+                <b>{t.name}</b>
+                <small>
+                  {entities[t.kind]} · {date(t.removed)}
+                </small>
+              </div>
+              <button
+                className="dir-edit"
+                onClick={() =>
+                  run(
+                    {
+                      action:
+                        t.kind === 'game'
+                          ? 'restoreGame'
+                          : t.kind === 'club'
+                            ? 'restoreClub'
+                            : 'restoreEvent',
+                      target: t.id,
+                    },
+                    'Восстановить «' +
+                      t.name +
+                      '» вместе со связанными данными?',
+                  )
+                }
+              >
+                Восстановить
+              </button>
+            </div>
+          ))}
+        </div>
+      )
+    if (section === 'merge' || transfer)
+      return (
+        <div className="dir-form app-panel">
+          <label>
+            {transfer ? 'Клуб' : 'Профиль-дубликат'}
+            <select
+              value={source}
+              onChange={(e) => {
+                setSource(e.target.value)
+                setTarget('')
+              }}
+            >
+              <option value="">
+                Выберите {transfer ? 'клуб' : 'дубликат'}
+              </option>
+              {transfer
+                ? d.clubs.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name} · @{c.alias}
+                    </option>
+                  ))
+                : people
+                    .filter((p) => !p.account?.admin && p.id !== me.id)
+                    .map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {label(p.id)} · {p.stats.games} игр
+                      </option>
+                    ))}
+            </select>
+          </label>
+          {transfer && selected && (
+            <p>Текущий руководитель · {label(selected.ownerId)}</p>
+          )}
+          <label>
+            {transfer ? 'Новый руководитель' : 'Основной профиль'}
+            <select
+              value={target}
+              disabled={!source}
+              onChange={(e) => setTarget(e.target.value)}
+            >
+              <option value="">Выберите игрока</option>
+              {eligible.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {label(p.id)} · {p.account?.email || 'Без аккаунта'}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p>
+            {transfer
+              ? 'Прежний руководитель сохранит членство в клубе.'
+              : 'Игры, статистика и роли перейдут в основной профиль. Дубликат исчезнет из каталога, вход через него будет закрыт. Отменить объединение нельзя.'}
+          </p>
+          <button
+            className="app-primary"
+            disabled={!source || !target}
+            onClick={() =>
+              run(
+                { action: section, target: source, value: target },
+                transfer
+                  ? 'Передать клуб «' +
+                      selected?.name +
+                      '» игроку ' +
+                      label(target) +
+                      '?'
+                  : 'Объединить ' +
+                      label(source) +
+                      ' с ' +
+                      label(target) +
+                      '? Останется ' +
+                      label(target) +
+                      '.',
+              )
+            }
+          >
+            {transfer ? 'Передать клуб' : 'Объединить профили'}
+          </button>
+        </div>
+      )
+    if ((section === 'players' && !detail) || section === 'roles') {
+      const roles = section === 'roles'
+      const rows = results.filter((p) => !roles || p.account)
+      return (
+        <>
+          {roles && (
+            <div className="dir-form app-panel">
+              <h2>Назначения в клубах и событиях</h2>
+              <label>
+                Клуб, рейтинг или турнир
+                <select
+                  value={group}
+                  onChange={(e) => setGroup(e.target.value)}
+                >
+                  <option value="">Выберите объект</option>
+                  {d.clubs.map((c) => (
+                    <option key={c.id} value={'/admin/clubs/' + c.alias}>
+                      {c.name} · Клуб
+                    </option>
+                  ))}
+                  {d.events.map((e) => (
+                    <option key={e.id} value={'/admin' + eventLink(e)}>
+                      {e.name} · {entities[e.kind]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {group && (
+                <a href={group + '/team'}>Назначить админов и команду ↗</a>
+              )}
+              <a href="/admin/transfer">Сменить руководителя клуба ↗</a>
+            </div>
+          )}
+          <div className="admin-row">
+            {search}
+            {!roles && <Editor kind="players" clubs={d.clubs} />}
+          </div>
+          <div className="admin-list">
+            {!rows.length && <p>Пользователи не найдены</p>}
+            {rows.map((p) => {
+              const a = p.account
+              return (
+                <div key={p.id} className="admin-row">
+                  <div>
+                    <a href={'/admin/players/' + p.alias}>{label(p.id)}</a>
+                    <small>{a?.email ?? 'Без аккаунта'}</small>
+                  </div>
+                  {a && (
+                    <span className={a.blocked ? 'admin-danger' : ''}>
+                      {a.blocked
+                        ? 'Заблокирован'
+                        : a.admin
+                          ? 'Администратор'
+                          : 'Игрок'}
+                    </span>
+                  )}
+                  {a &&
+                    p.id !== me.id &&
+                    (roles ? (
+                      <button
+                        className="dir-edit"
+                        disabled={a.blocked}
+                        onClick={() =>
+                          run(
+                            {
+                              action: a.admin ? 'demote' : 'promote',
+                              target: p.id,
+                            },
+                            (a.admin
+                              ? 'Снять права администратора у '
+                              : 'Дать права администратора ') +
+                              label(p.id) +
+                              '?',
+                          )
+                        }
+                      >
+                        {a.admin ? 'Снять права' : 'Назначить администратором'}
+                      </button>
+                    ) : (
+                      <button
+                        className="dir-edit"
+                        onClick={() =>
+                          run(
+                            {
+                              action: a.blocked ? 'unblock' : 'block',
+                              target: p.id,
+                            },
+                            (a.blocked
+                              ? 'Разблокировать '
+                              : 'Заблокировать и завершить сеансы ') +
+                              label(p.id) +
+                              '?',
+                          )
+                        }
+                      >
+                        {a.blocked ? 'Разблокировать' : 'Заблокировать'}
+                      </button>
+                    ))}
+                  <a
+                    href={'/admin/players/' + p.alias}
+                    aria-label={'Открыть ' + p.alias}
+                  >
+                    <ChevronRight size={19} />
+                  </a>
+                </div>
+              )
+            })}
+          </div>
+        </>
+      )
+    }
+    if (section === 'players') {
+      const person = people.find((p) => p.alias === detail?.toLowerCase())
+      const a = person?.account
+      return (
+        <>
+          {children}
+          {a && (
+            <form
+              className="dir-form app-panel"
+              onSubmit={(ev) => {
+                ev.preventDefault()
+                const email = String(
+                  new FormData(ev.currentTarget).get('email'),
+                ).trim()
+                if (email !== a.email)
+                  run(
+                    { action: 'email', target: a.id, value: email },
+                    'Сменить адрес для входа на ' + email + '?',
+                  )
+              }}
+            >
+              <label>
+                Почта для входа
+                <input
+                  type="email"
+                  name="email"
+                  required
+                  defaultValue={a.email}
+                />
+              </label>
+              <button className="dir-edit">Сохранить почту</button>
+            </form>
+          )}
+        </>
+      )
+    }
+    if (section === 'games') {
+      const rows = games.filter((g) =>
+        matched(
+          'Игра ' + g.number,
+          d.events.find((e) => e.id === g.eventId)?.name ?? '',
+          ...g.players.map((p) => p.name),
+        ),
+      )
+      return (
+        <>
+          {search}
+          <div className="admin-list">
+            {!rows.length && <p>Игры не найдены</p>}
+            {rows.map((g) => {
+              const title =
+                'Игра ' +
+                g.number +
+                ' · ' +
+                d.events.find((e) => e.id === g.eventId)?.name
+              const command = { target: g.id, revision: g.revision }
+              return (
+                <div className="admin-row" key={g.id}>
+                  <div>
+                    <b>{title}</b>
+                    <small>
+                      {g.round
+                        ? 'Тур ' + g.round + ' · Стол ' + g.table + ' · '
+                        : ''}
+                      {g.excluded ? 'Вне зачёта' : 'В зачёте'}
+                    </small>
+                  </div>
+                  <select
+                    aria-label={'Результат · ' + title}
+                    value={g.outcome || ''}
+                    onChange={(ev) =>
+                      run(
+                        {
+                          ...command,
+                          action: 'result',
+                          value: ev.target.value,
+                        },
+                        ev.target.value
+                          ? 'Изменить результат «' +
+                              title +
+                              '» на «' +
+                              ev.target.selectedOptions[0].text +
+                              '»?'
+                          : 'Возобновить «' + title + '»?',
+                      )
+                    }
+                  >
+                    <option value="">
+                      {g.outcome ? 'Отменить завершение' : 'В процессе'}
+                    </option>
+                    <option value="civilian">Победа мирных</option>
+                    <option value="mafia">Победа мафии</option>
+                    <option value="draw">Ничья</option>
+                  </select>
+                  <a href={judgePath(g.id)}>Протокол ↗</a>
+                  <button
+                    className="dir-edit"
+                    onClick={() =>
+                      run(
+                        {
+                          ...command,
+                          action: g.excluded ? 'include' : 'exclude',
+                        },
+                        (g.excluded
+                          ? 'Вернуть в зачёт '
+                          : 'Исключить из зачёта ') +
+                          title +
+                          '?',
+                      )
+                    }
+                  >
+                    {g.excluded ? 'Вернуть в зачёт' : 'Исключить'}
+                  </button>
+                  <button
+                    className="dir-edit danger"
+                    aria-label={'В корзину · ' + title}
+                    onClick={() =>
+                      run(
+                        { ...command, action: 'trashGame' },
+                        'Переместить «' + title + '» в корзину?',
+                      )
+                    }
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                </div>
+              )
+            })}
+          </div>
+        </>
+      )
+    }
+    return children
+  }
+  return (
+    <div className="admin-layout">
+      <aside>
+        <Brand />
+        <strong>
+          <ShieldCheck size={17} /> Администратор
+        </strong>
+        <nav aria-label="Админ-панель">
+          {sections.map(([key, title, Icon]) => (
+            <a
+              key={key}
+              href={key ? '/admin/' + key : '/admin'}
+              aria-current={key === section ? 'page' : undefined}
+            >
+              <Icon size={18} />
+              {title}
+            </a>
+          ))}
+        </nav>
+        <a href="/">
+          <ArrowLeft size={17} />
+          Вернуться на сайт
+        </a>
+      </aside>
+      <main className="dir-content">
+        <header>
+          <h1>{current?.[1] ?? 'Админ-панель'}</h1>
+          <a href={'/players/' + me.alias}>@{me.alias}</a>
+        </header>
+        {mutation.error && <p role="alert">{mutation.error.message}</p>}
+        {mutation.isSuccess && <p role="status">Изменения сохранены</p>}
+        <fieldset disabled={mutation.isPending}>{content()}</fieldset>
+      </main>
+    </div>
+  )
+}

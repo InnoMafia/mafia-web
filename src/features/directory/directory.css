@@ -1,17 +1,5 @@
-.app-nav {
-  flex-wrap: wrap;
-}
-.app-nav nav {
-  max-width: 100%;
-  overflow-x: auto;
-  scrollbar-width: thin;
-}
-.app-nav nav > * {
-  white-space: nowrap;
-  flex-shrink: 0;
-}
 .dir-content {
-  max-width: 1180px;
+  max-width: 940px;
   margin: 48px auto;
 }
 .dir-content h1,
@@ -64,7 +52,9 @@
 }
 .dir-toolbar h2 {
   margin-right: auto;
-  font-size: 26px;
+  font-size: clamp(30px, 4vw, 48px);
+  letter-spacing: -0.04em;
+  font-weight: 800;
 }
 .dir-toolbar > :last-child {
   margin-left: 0;
@@ -99,8 +89,8 @@
   padding: 28px;
   gap: 20px;
   flex-wrap: wrap;
-  background: linear-gradient(112deg, #183346aa, #1c2432a8 65%, #24354e85);
-  border: 1px solid #7dd3fc26;
+
+  border: 1px solid var(--border);
   border-radius: 20px;
 }
 .dir-hero > div:nth-child(2) {
@@ -113,8 +103,8 @@
   width: 48px;
   height: 48px;
   border-radius: 15px;
-  background: var(--tint);
-  color: var(--primary);
+  background: color-mix(in srgb, var(--highlight) 10%, transparent);
+  color: var(--highlight);
   font-weight: 800;
   font-size: 21px;
   flex-shrink: 0;
@@ -124,8 +114,6 @@
   height: 72px;
   font-size: 30px;
   border-radius: 22px;
-  background: var(--gradient);
-  color: var(--primary-foreground);
 }
 .dir-meta {
   margin-top: 7px;
@@ -147,7 +135,7 @@
 }
 .dir-card:hover,
 .dir-stats a:hover {
-  border-color: #7dd3fc75;
+  border-color: var(--highlight);
   background-color: #7dd3fc0c;
 }
 .dir-card > .dir-line:last-child {
@@ -320,9 +308,7 @@
     padding: 16px;
     gap: 12px;
   }
-  .app-nav nav > * {
-    padding-inline: 12px;
-  }
+
   .dir-toolbar h2 {
     width: 100%;
   }
@@ -373,4 +359,33 @@
 }
 .profile-options b {
   color: var(--primary);
+}
+
+.dir-card,
+.dir-hero {
+  background:
+    linear-gradient(
+      120deg,
+      color-mix(in srgb, var(--highlight) 7%, transparent),
+      transparent 80%
+    ),
+    var(--surface);
+}
+.dir-content .dir-toolbar h2 small {
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+  letter-spacing: normal;
+  padding: 5px 10px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--highlight) 10%, transparent);
+  color: var(--highlight);
+}
+.dir-content .panel-title {
+  font-size: clamp(28px, 4vw, 42px);
+  letter-spacing: -0.04em;
+}
+
+.dir-content section[aria-label='Игры'] {
+  margin-top: 20px;
 }

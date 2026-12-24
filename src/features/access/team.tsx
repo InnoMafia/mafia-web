@@ -1,215 +1,277 @@
-import { useEffect } from 'react'
-import { UserPlus } from 'lucide-react'
-import { useAccount, useAccessChange } from './account'
-import type { Directory } from '../directory/api'
+import { Check, Plus, Search, Trash2, X } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { matchPlayer, type Directory, type Profile } from '../directory/api'
+import { useManagement, useAccessChange } from './account'
+import './team.css'
 
-const roles = {
-  judge: ['Судьи', 'Выбрать судью', 'Судья'],
-  organizer: ['Организаторы', 'Выбрать организатора', 'Организатор'],
-  operator: ['Операторы', 'Выбрать оператора', 'Оператор'],
-} as const
+type Scope = 'club' | 'rating' | 'tournament'
+type Props = { scope: Scope; target: string; d: Directory }
 const titles = {
-  club: 'Судьи клуба',
-  rating: 'Судьи рейтинга',
-  tournament: 'Команда турнира',
+  judge: 'Админ',
+  organizer: 'Организатор',
+  operator: 'Оператор',
 }
-type Role = keyof typeof roles
-type Scope = keyof typeof titles
-
-function revealTeam() {
-  const panel = document.getElementById('team')
-  if (panel instanceof HTMLDetailsElement) {
-    panel.open = true
-    panel.scrollIntoView({ block: 'nearest' })
-    panel
-      .querySelector<HTMLSelectElement>('select:not(:disabled)')
-      ?.focus({ preventScroll: true })
-  }
+type Role = keyof typeof titles
+const addLabels = {
+  judge: 'Добавить админа',
+  organizer: 'Добавить организатора',
+  operator: 'Добавить оператора',
 }
 
-export function TeamLink({ tournament = false }: { tournament?: boolean }) {
+function Person({ player }: { player: Profile }) {
   return (
-    <a className="app-primary" href="#team" onClick={revealTeam}>
-      <UserPlus size={16} />
-      {tournament ? 'Команда турнира' : 'Назначить судью'}
+    <a className="staff-person" href={'/players/' + player.alias}>
+      {player.name}
+      <small>@{player.alias}</small>
     </a>
   )
 }
 
-export function Team({
-  scope,
-  target,
-  d,
-}: {
-  scope: Scope
-  target: string
-  d: Directory
-}) {
-  const u = useAccount()
+export function Team({ scope, target, d }: Props) {
+  const user = useManagement()
   const { busy, change, error } = useAccessChange(scope, target)
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [query, setQuery] = useState('')
+  const [role, setRole] = useState<Role>('judge')
   const club = scope === 'club'
-  const tournament = scope === 'tournament'
-  const owner = club ? u.clubs[target] : u.manage[target]
-  const staff = u.entries.filter(
+  const owner = club ? user.clubs[target] : user.manage[target]
+  const manager = owner || (scope === 'tournament' && user.organizer[target])
+  const parent = club ? target : d.events.find((e) => e.id === target)?.clubId
+  const ownerId = d.clubs.find((c) => c.id === parent)?.ownerId
+  const staff = user.entries.filter(
     (e) => e.scope === scope && e.target === target && e.status === 'assigned',
   )
-  const manager = owner || (tournament && u.organizer[target])
-  useEffect(() => {
-    if (!manager) return
-    const show = () => {
-      if (window.location.hash === '#team') revealTeam()
-    }
-    show()
-    window.addEventListener('hashchange', show)
-    return () => window.removeEventListener('hashchange', show)
-  }, [manager])
-  if (!manager) {
-    if (window.location.hash === '#team') {
-      return (
-        <p className="membership" role="status">
-          {u.id ? (
-            'У аккаунта @' +
-            u.alias +
-            ' нет прав на назначение команды. Войдите под аккаунтом руководителя клуба или администратора.'
-          ) : (
-            <a className="join-link" href="/login">
-              Войдите под аккаунтом руководителя клуба или администратора, чтобы
-              назначить команду.
-            </a>
-          )}
-        </p>
+  const inherited = new Set(
+    user.entries
+      .filter(
+        (e) =>
+          scope === 'rating' &&
+          e.scope === 'club' &&
+          e.target === parent &&
+          e.role === 'judge',
       )
-    }
-    if (scope === 'rating' && u.judge[target]) {
-      return (
-        <p className="membership">
-          {staff.some((s) => s.playerId === u.id)
-            ? 'Вы судья рейтинга'
-            : 'Вы судья клуба'}
-        </p>
-      )
-    }
-    if (!tournament || !staff.length) return null
-    return (
-      <p className="membership">
-        {staff.map((s) => roles[s.role as Role][2]).join(' · ')}
-      </p>
-    )
+      .map((e) => e.playerId),
+  )
+  const registered = new Set(user.registered)
+  const roles: Role[] =
+    scope === 'tournament' ? ['judge', 'organizer', 'operator'] : ['judge']
+  const candidates = d.players.filter(
+    (p) =>
+      registered.has(p.id) &&
+      (role !== 'judge' || (p.id !== ownerId && p.id !== user.id)) &&
+      (!club || p.clubId === target) &&
+      !staff.some((e) => e.playerId === p.id && e.role === role) &&
+      !(role === 'judge' && inherited.has(p.id)) &&
+      matchPlayer(p, query),
+  )
+  function open(next: Role) {
+    setRole(next)
+    setQuery('')
+    dialog.current?.showModal()
   }
-  const parent =
-    scope === 'rating'
-      ? d.events.find((e) => e.id === target)?.clubId
-      : undefined
-  const inherited = parent
-    ? u.entries.filter(
-        (e) => e.scope === 'club' && e.target === parent && e.role === 'judge',
-      )
-    : []
-  const registered = new Set(u.registered)
-  const members = d.players
-    .filter((p) => registered.has(p.id) && (!club || p.clubId === target))
-    .sort((a, b) => a.name.localeCompare(b.name, 'ru'))
-  const label = (id: string) => {
-    const player = d.players.find((p) => p.id === id)
-    return player ? player.name + ' · @' + player.alias : 'Игрок'
-  }
-  const types: Role[] = tournament
-    ? ['organizer', 'judge', 'operator']
-    : ['judge']
   return (
-    <section className="membership">
-      <details id="team" className="app-panel">
-        <summary>
-          {titles[scope]} · {staff.length}
-          {inherited.length > 0 && ' назначено напрямую'}
-        </summary>
-        <p>
-          {club
-            ? 'Судьи из числа участников клуба могут создавать рейтинги и вести игры во всех рейтингах клуба.'
-            : tournament
-              ? 'Организатор принимает заявки, публикует рассадку и назначает судей и операторов. Членство в клубе не требуется.'
-              : 'Назначение действует только в этом рейтинге и сохраняется при выходе из клуба.'}
-        </p>
-        {inherited.length > 0 && (
-          <p>
-            Через клуб · {inherited.map((e) => label(e.playerId)).join(', ')}
-          </p>
-        )}
-        {types.map((role) => {
-          const list = staff.filter((e) => e.role === role)
-          const options = members.filter(
-            (p) => !list.some((e) => e.playerId === p.id),
-          )
-          const editable = owner || role !== 'organizer'
-          return (
-            <section key={role} aria-label={roles[role][0]}>
-              {tournament && <h3>{roles[role][0]}</h3>}
-              {editable && (
-                <form
-                  className="member-line"
-                  onSubmit={(ev) => {
-                    ev.preventDefault()
-                    const selected = String(
-                      new FormData(ev.currentTarget).get('player'),
-                    )
-                    if (selected) void change('grant', selected, role)
-                  }}
-                >
-                  <select
-                    key={list.length}
-                    name="player"
-                    aria-label={roles[role][1]}
-                    defaultValue=""
-                    required
-                    disabled={busy || !options.length}
-                  >
-                    <option value="">
-                      {!options.length
-                        ? 'Нет доступных аккаунтов'
-                        : club
-                          ? 'Выберите участника клуба'
-                          : 'Выберите аккаунт'}
-                    </option>
-                    {options.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name} · @{p.alias}
-                        {inherited.some((e) => e.playerId === p.id) &&
-                          ' (судья клуба)'}
-                      </option>
-                    ))}
-                  </select>
-                  <button disabled={busy || !options.length}>Назначить</button>
-                </form>
-              )}
-              {list.map((e) => (
-                <div key={e.playerId} className="member-line">
-                  <span>
-                    {label(e.playerId)}
-                    {e.playerId === u.id ? ' (вы)' : ''}
-                  </span>
+    <div className="staff">
+      {roles.map((kind) => {
+        const editable = manager && (kind !== 'organizer' || owner)
+        const assigned = new Set(
+          staff.filter((e) => e.role === kind).map((e) => e.playerId),
+        )
+        const members = d.players.filter(
+          (p) =>
+            assigned.has(p.id) || (kind === 'judge' && inherited.has(p.id)),
+        )
+        if (!editable && !members.length && kind !== 'judge') return null
+        return (
+          <table key={kind} aria-label={titles[kind]}>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>{titles[kind]}</th>
+                <th>
                   {editable && (
                     <button
-                      disabled={busy}
-                      onClick={() => {
-                        if (
-                          role !== 'operator' ||
-                          window.confirm(
-                            'Снять оператора? Эфир остановится, ссылку OBS потребуется заменить.',
-                          )
-                        )
-                          void change('revoke', e.playerId, role)
-                      }}
+                      className="staff-positive"
+                      title={addLabels[kind]}
+                      aria-label={addLabels[kind]}
+                      onClick={() => open(kind)}
                     >
-                      Снять
+                      <Plus />
                     </button>
                   )}
-                </div>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {members.map((p, i) => (
+                <tr key={p.id}>
+                  <td>{i + 1}</td>
+                  <td>
+                    <Person player={p} />
+                    {kind === 'judge' && inherited.has(p.id) && (
+                      <small>Админ клуба</small>
+                    )}
+                  </td>
+                  <td>
+                    {editable && assigned.has(p.id) && (
+                      <button
+                        className="staff-negative"
+                        disabled={busy}
+                        title="Снять роль"
+                        aria-label={'Снять роль · ' + p.alias}
+                        onClick={() => {
+                          if (
+                            window.confirm(
+                              'Снять роль «' +
+                                titles[kind] +
+                                '» у @' +
+                                p.alias +
+                                '?',
+                            )
+                          )
+                            void change('revoke', p.id, kind)
+                        }}
+                      >
+                        <Trash2 />
+                      </button>
+                    )}
+                  </td>
+                </tr>
               ))}
-            </section>
-          )
-        })}
-        {error && <p role="alert">{error}</p>}
-      </details>
-    </section>
+              {!members.length && (
+                <tr>
+                  <td colSpan={3}>Пока нет назначений</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        )
+      })}
+      {error && <p role="alert">{error}</p>}
+      <dialog className="dir-dialog" ref={dialog} aria-label={addLabels[role]}>
+        <div className="dir-form">
+          <div className="dir-line">
+            <h2>{addLabels[role]}</h2>
+            <button
+              aria-label="Закрыть"
+              onClick={() => dialog.current?.close()}
+            >
+              <X />
+            </button>
+          </div>
+          <label className="staff-search">
+            <Search size={17} />
+            <input
+              autoFocus
+              type="search"
+              aria-label="Поиск игрока"
+              placeholder="Ник или @alias"
+              value={query}
+              onChange={(ev) => setQuery(ev.target.value)}
+            />
+          </label>
+          {role === 'judge' && (
+            <small>
+              {scope === 'rating'
+                ? 'Админ может проводить игры рейтинга.'
+                : scope === 'tournament'
+                  ? 'Админ управляет участниками, стадиями, судьями и рассадкой, проводит игры и подводит итоги.'
+                  : 'Админ может проводить игры и рассматривать заявки.'}
+            </small>
+          )}
+          {error && <p role="alert">{error}</p>}
+          <div className="staff-options">
+            {!candidates.length && (
+              <p>
+                {query
+                  ? 'Никого не найдено'
+                  : club
+                    ? 'Нет доступных участников клуба с аккаунтом'
+                    : 'Нет доступных игроков с аккаунтом'}
+              </p>
+            )}
+            {candidates.map((p) => (
+              <button
+                key={p.id}
+                disabled={busy}
+                onClick={async () => {
+                  if (await change('grant', p.id, role)) dialog.current?.close()
+                }}
+              >
+                <span>
+                  {p.name} <small>@{p.alias}</small>
+                </span>
+                <Plus size={18} />
+              </button>
+            ))}
+          </div>
+        </div>
+      </dialog>
+    </div>
+  )
+}
+
+export function Applications({ target, d }: Omit<Props, 'scope'>) {
+  const scope = 'club'
+  const u = useManagement()
+  const { busy, change, error } = useAccessChange(scope, target)
+  const entries = u.entries.filter(
+    (e) => e.scope === scope && e.target === target && !e.role,
+  )
+  const pending = entries.filter((e) => e.status === 'pending')
+  const players = new Map(d.players.map((p) => [p.id, p]))
+  return (
+    <div className="staff">
+      {error && <p role="alert">{error}</p>}
+      <table aria-label="Заявки на вступление">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Игрок</th>
+            <th>Решение</th>
+          </tr>
+        </thead>
+        <tbody>
+          {pending.map((entry, i) => {
+            const p = players.get(entry.playerId)
+            if (!p) return null
+            return (
+              <tr key={p.id}>
+                <td>{i + 1}</td>
+                <td>
+                  <Person player={p} />
+                </td>
+                <td>
+                  <div className="staff-decision">
+                    <button
+                      className="staff-positive"
+                      disabled={busy}
+                      aria-label={'Принять · ' + p.alias}
+                      title="Принять"
+                      onClick={() => change('accept', p.id)}
+                    >
+                      <Check />
+                    </button>
+                    <button
+                      className="staff-negative"
+                      disabled={busy}
+                      aria-label={'Отклонить · ' + p.alias}
+                      title="Отклонить"
+                      onClick={() => change('reject', p.id)}
+                    >
+                      <X />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            )
+          })}
+          {!pending.length && (
+            <tr>
+              <td colSpan={3}>Новых заявок нет</td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
   )
 }

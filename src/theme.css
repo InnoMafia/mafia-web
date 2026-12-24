@@ -75,26 +75,10 @@ body {
     inset 0 1px #ffffff05,
     0 12px 30px -14px #0007;
 }
-.app-nav,
-.app-nav nav,
-.app-nav nav > * {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.app-nav {
-  justify-content: space-between;
-  margin-bottom: var(--gap);
-}
-.app-nav nav {
-  border-radius: 100px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-}
 .app-brand {
   display: block;
   flex: none;
-  width: 84px;
+  width: clamp(92px, 9vw, 116px);
   border-radius: 4px;
 }
 .app-brand img {
@@ -104,30 +88,6 @@ body {
 .app-brand:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 4px;
-}
-.home-page .app-brand {
-  width: clamp(92px, 9vw, 116px);
-}
-.app-nav nav {
-  padding: 4px;
-  gap: 3px;
-}
-.app-nav nav > * {
-  padding: 8px 16px;
-  color: #c9cfdc;
-  font-size: 13px;
-  font-weight: 650;
-  border-radius: 100px;
-}
-.app-nav svg {
-  width: 16px;
-  height: 16px;
-}
-.app-nav [aria-disabled] {
-  opacity: 0.5;
-}
-.app-nav nav a:hover {
-  background-color: #ffffff12;
 }
 .app-primary,
 .app-nav a.app-primary,
@@ -156,11 +116,8 @@ body {
     padding: 10px;
     --gap: 10px;
   }
-  .app-nav nav > * {
-    padding: 7px 9px;
-    gap: 4px;
-  }
-  .app-nav .app-brand {
+
+  .app-brand {
     width: clamp(74px, 21vw, 88px);
   }
 }
@@ -168,5 +125,131 @@ body {
   .app-shell * {
     transition: none !important;
     animation: none !important;
+  }
+}
+
+.app-nav,
+.app-nav nav,
+.app-nav nav a,
+.nav-account,
+.nav-account a,
+.nav-avatar,
+.nav-popup :is(a, button) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.app-nav {
+  margin: 0 auto var(--gap);
+  max-width: 1440px;
+  gap: clamp(16px, 3.8vw, 64px);
+}
+.app-nav nav {
+  flex: 1;
+  gap: 4px;
+}
+.app-nav :is(a:not(.app-brand), button),
+.nav-popup :is(a, button) {
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px clamp(9px, 1vw, 17px);
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.app-nav
+  :is(a, button):not([aria-current], .app-primary, .nav-avatar, .app-brand) {
+  color: #c9cfdc;
+}
+.app-nav svg,
+.nav-popup svg {
+  width: 17px;
+  height: 17px;
+}
+.app-nav :is(a, button):not([aria-current], .app-primary, .app-brand):hover,
+.nav-popup :is(a, button):hover,
+.nav-avatar[data-popup-open] {
+  background-color: var(--tint);
+}
+.nav-account {
+  gap: 4px;
+}
+.app-nav .nav-account .nav-avatar {
+  height: 40px;
+  width: 40px;
+  padding: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #24354a;
+  color: var(--primary);
+  font-size: 17px;
+  border: 1px solid #7dd3fc50;
+}
+.nav-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.nav-popup {
+  width: 208px;
+  background: #1a202b;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 6px;
+  box-shadow: 0 12px 40px #0007;
+}
+.nav-popup h2 {
+  color: var(--steel);
+  font-size: 13px;
+  border-bottom: 1px solid var(--border);
+  padding: 10px 12px;
+  overflow-wrap: anywhere;
+}
+.nav-popup :is(button, a) {
+  justify-content: start;
+  width: 100%;
+  gap: 10px;
+}
+.nav-popup button {
+  color: #fca5a5;
+}
+@media (max-width: 980px) {
+  .app-nav {
+    justify-content: space-between;
+  }
+  .app-shell:has(.app-nav) {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+  .app-nav nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 35;
+    gap: 2px;
+    background: #10151ff7;
+    border-top: 1px solid var(--border);
+    padding: 7px 4px calc(7px + env(safe-area-inset-bottom));
+    box-shadow: 0 -4px 18px #0003;
+  }
+  .app-nav nav a:not(.app-brand) {
+    flex: 1 1 0;
+    min-width: 0;
+    gap: 5px;
+    padding: 7px 0;
+    flex-direction: column;
+    font-size: clamp(9px, 2.7vw, 12px);
+    line-height: 1.2;
+  }
+  .app-nav nav svg {
+    width: 20px;
+    height: 20px;
+  }
+  .app-nav .nav-account a:not(.app-brand) {
+    font-size: 13px;
+    padding-inline: 9px;
+  }
+  html:has(.app-nav) {
+    scroll-padding-bottom: 90px;
   }
 }

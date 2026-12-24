@@ -1,0 +1,246 @@
+.admin-layout {
+  --primary: #ff9698;
+  --gradient: linear-gradient(120deg, #ff9e99, #ff777e);
+  --tint: #ff79791a;
+  --highlight: var(--primary);
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  background: #101115;
+  min-height: 100dvh;
+}
+.admin-layout aside {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 26px 16px;
+  background: #16171d;
+  border-right: 1px solid var(--border);
+}
+.admin-layout aside .app-brand {
+  margin-left: 14px;
+}
+.admin-layout aside strong,
+.admin-layout aside nav a,
+.admin-layout aside > a:last-child {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  border-radius: 10px;
+  padding: 11px 13px;
+  font-size: 14px;
+  font-weight: 550;
+  color: #c5c6cf;
+}
+.admin-layout aside strong {
+  color: var(--primary);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding-block: 0;
+}
+.admin-layout aside nav {
+  display: grid;
+  gap: 4px;
+}
+.admin-layout aside nav a:hover,
+.admin-stats a:hover {
+  background: #ffffff0b;
+}
+.admin-layout aside nav [aria-current] {
+  background: var(--tint);
+  color: var(--primary);
+  box-shadow: inset 3px 0 #f55c64;
+}
+.admin-layout aside > a:last-child {
+  margin-top: auto;
+  border-top: 1px solid var(--border);
+}
+.admin-layout .dir-content {
+  width: 100%;
+  max-width: 1300px;
+  padding: clamp(20px, 4vw, 64px);
+  margin: 0 auto;
+  min-width: 0;
+}
+.admin-layout .dir-content > header,
+.admin-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.admin-layout .dir-content > header {
+  margin-bottom: 30px;
+}
+.admin-layout fieldset {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.admin-layout fieldset:disabled {
+  opacity: 0.6;
+}
+.admin-layout button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.admin-layout .dir-form {
+  max-width: 680px;
+}
+.admin-layout [role='status'] {
+  color: #8adabc;
+}
+.admin-layout [role='status'],
+.admin-layout [role='alert'] {
+  margin-bottom: 16px;
+}
+.admin-stats,
+.admin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 14px;
+}
+.admin-stats a,
+.admin-list {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: #191a20;
+  overflow: hidden;
+}
+.admin-stats a {
+  padding: 20px;
+}
+.admin-stats strong {
+  display: block;
+  font-size: 32px;
+  margin-top: 8px;
+  color: var(--foreground);
+}
+.admin-list > * {
+  padding: 17px 20px;
+}
+.admin-list > * + * {
+  border-top: 1px solid var(--border);
+}
+.admin-list summary {
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.admin-list summary strong {
+  margin-right: 12px;
+}
+.admin-list small {
+  display: block;
+  margin-top: 4px;
+}
+.admin-grid {
+  margin-top: 16px;
+}
+.admin-grid pre {
+  background: #101115;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  padding: 12px;
+  border-radius: 10px;
+  max-height: 320px;
+  overflow: auto;
+}
+.admin-row > div:first-child {
+  margin-right: auto;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.admin-row {
+  font-size: 14px;
+}
+.admin-row select {
+  background: #24252c;
+  border: 1px solid var(--border);
+  padding: 9px;
+  border-radius: 10px;
+  max-width: 100%;
+}
+.admin-danger {
+  color: #ff9797;
+}
+.admin-layout .dir-form label,
+.admin-layout .dir-form select {
+  min-width: 0;
+}
+@media (max-width: 800px) {
+  .admin-layout {
+    display: block;
+  }
+  .admin-layout aside {
+    position: static;
+    height: auto;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    padding: 14px;
+    border: 0;
+  }
+  .admin-layout aside .app-brand {
+    width: 76px;
+    margin: 0;
+  }
+  .admin-layout aside nav {
+    grid-column: 1/-1;
+    display: flex;
+    overflow: auto;
+    white-space: nowrap;
+  }
+  .admin-layout aside > a:last-child {
+    grid-row: 1;
+    grid-column: 2;
+    border: none;
+    margin: auto;
+  }
+  .admin-layout aside strong {
+    grid-column: 1/-1;
+    padding: 0;
+  }
+  .admin-layout .dir-content {
+    padding: 18px 14px;
+  }
+  .admin-list > * {
+    padding: 14px;
+  }
+  .admin-layout .dir-form {
+    padding: 16px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.admin-grid dl > div {
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+.admin-grid dt {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.admin-grid dd {
+  font-size: 14px;
+}
+.admin-list summary::marker {
+  color: var(--primary);
+}
+.admin-layout .games-search {
+  max-width: 100%;
+  min-width: 0;
+}
+.admin-layout .games-search input {
+  min-width: 0;
+}
+.admin-layout .admin-row > * {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}

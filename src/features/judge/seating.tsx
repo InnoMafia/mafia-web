@@ -53,8 +53,11 @@ export function PlayerNameField({
         Number('@' + a.alias === value.toLowerCase()),
     )
     .slice(0, 6)
+  const alias =
+    directory.data?.players.find((p) => p.id === player.profileId)?.alias ??
+    player.alias
   const duplicate =
-    player.alias &&
+    alias &&
     players.some((p) => p.seat !== player.seat && p.name === player.name)
   const listId = 'profiles-' + place
   const above = box && box.bottom + 270 > window.innerHeight && box.top > 280
@@ -66,7 +69,7 @@ export function PlayerNameField({
     if (p.id !== player.profileId || p.name !== player.name)
       send({ type: 'rename', id: player.seat, name: p.name, playerId: p.id })
   }
-  const label = player.alias ? '@' + player.alias : ''
+  const label = alias ? '@' + alias : ''
   return (
     <>
       <input
@@ -84,7 +87,7 @@ export function PlayerNameField({
         }
         value={
           duplicate && !box && value === player.name
-            ? player.name + ' @' + player.alias
+            ? player.name + ' @' + alias
             : value
         }
         maxLength={256}

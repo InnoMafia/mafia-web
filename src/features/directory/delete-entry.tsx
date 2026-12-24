@@ -1,3 +1,4 @@
+import { adminPrefix } from '../access/management'
 import { useState, useRef } from 'react'
 import { Trash2 } from 'lucide-react'
 import { client } from '../games/game-api'
@@ -18,7 +19,7 @@ export function DeleteEntry({ entry }: { entry: Club | Competition }) {
       'Все рейтинги, турниры, игры и заявки клуба будут удалены. Профили участников сохранятся.',
     ratings: 'Все игры рейтинга и их результаты будут удалены.',
     tournaments:
-      'Будут удалены рассадка, игры, результаты, заявки и назначения команды. Трансляция остановится.',
+      'Будут удалены рассадка, игры, результаты и назначения команды. Трансляция остановится.',
   }[kind]
   async function remove() {
     if (busy) return
@@ -31,7 +32,7 @@ export function DeleteEntry({ entry }: { entry: Club | Competition }) {
           ? await client.DELETE('/api/v1/clubs/{id}', { params })
           : await client.DELETE('/api/v1/events/{id}', { params })
       if (!result.response.ok) throw Error()
-      window.location.assign('/' + kind)
+      window.location.assign(adminPrefix + '/' + kind)
     } catch {
       setError('Не удалось удалить. Проверьте права и обновите страницу.')
       setBusy(false)
@@ -64,7 +65,7 @@ export function DeleteEntry({ entry }: { entry: Club | Competition }) {
           <p>
             <strong>«{entry.name}»</strong>
           </p>
-          <p>{warning} Отменить это действие нельзя.</p>
+          <p>{warning} Администратор сможет восстановить запись из корзины.</p>
           {error && <p role="alert">{error}</p>}
           <div className="account-actions">
             <button

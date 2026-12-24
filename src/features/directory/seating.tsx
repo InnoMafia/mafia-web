@@ -1,164 +1,254 @@
-import { useAccount } from '../access/account'
+import { adminPrefix } from '../access/management'
 import { useState } from 'react'
-import { Button } from '@/components/ui/button'
-import {
-  eventLink,
-  matchPlayer,
-  publish,
-  type Competition,
-  type Profile,
-} from './api'
-export function Seating({
-  event,
-  players,
-}: {
-  event: Competition
-  players: Profile[]
-}) {
-  const u = useAccount()
-  const approved = u.entries
-    .filter(
-      (a) =>
-        a.scope === 'tournament' &&
-        a.target === event.id &&
-        a.status === 'accepted',
-    )
-    .map((a) => a.playerId)
-  const [ids, setIds] = useState(event.roster.length ? event.roster : approved)
-  const [filter, setFilter] = useState('')
-  const [issue, setIssue] = useState('')
-  const [busy, setBusy] = useState(false)
-  const ready = ids.length >= 10 && ids.length % 10 === 0
-  function swap(i: number, j: number) {
-    const next = [...ids]
-    ;[next[i], next[j]] = [next[j], next[i]]
-    setIds(next)
+import { identify, meetings, type Props } from './tournament-api'
+export function Placement({
+  c,
+  d,
+  e,
+  save,
+  fail,
+  create,
+}: Props & { create?: boolean }) {
+  const [stage, set] = useState(0)
+  const [replace, toggle] = useState(false)
+  const x = c.Stages[stage]
+  if (!x) return <p>Сначала добавьте стадию турнира.</p>
+  const start = 1 + c.Stages.slice(0, stage).reduce((a, s) => a + s.Rounds, 0)
+  const games = c.Fixtures.filter(
+    (f) => f.Round >= start && f.Round < start + x.Rounds,
+  )
+  const n = games.filter((f) => f.Players.length).length
+  async function upload(file: File) {
+    try {
+      const seats: Record<number, string[]> = {}
+      for (const line of (await file.text()).split(/\r?\n/)) {
+        if (!line.trim()) continue
+        const [r, t, p, nick, ...extra] = line.split(/[;,\t]/)
+        if (
+          !nick ||
+          extra.length ||
+          ![r, t, p].every((v) => Number.isInteger(+v) && +v >= 1) ||
+          +r < start ||
+          +r >= start + x.Rounds ||
+          +t > x.Count / 10 ||
+          +p > 10
+        )
+          throw Error('Проверьте строку «' + line + '»')
+        const row = (seats[+r] ??= Array(x.Count).fill(''))
+        const i = (+t - 1) * 10 + (+p - 1)
+        if (row[i]) throw Error('Место повторяется: ' + line)
+        row[i] = identify(d, nick)
+      }
+      await save('import', { Stage: stage, Seats: seats, Replace: replace })
+    } catch (err) {
+      fail(String(err))
+    }
   }
   return (
-    <section>
-      <div className="dir-line dir-toolbar">
-        <h2>
-          Тур {event.rounds + 1} · {ids.length} мест
-        </h2>
-        <Button
-          className="dir-edit"
-          disabled={ids.length < 2 || busy}
-          onClick={() => {
-            const next = ids.slice()
-            for (let i = next.length - 1; i > 0; i--) {
-              const j = Math.floor(Math.random() * (i + 1))
-              ;[next[i], next[j]] = [next[j], next[i]]
-            }
-            setIds(next)
-          }}
-        >
-          Перемешать
-        </Button>
-        <Button
-          className="app-primary"
-          disabled={!ready || busy}
-          onClick={async () => {
-            setIssue('')
-            setBusy(true)
-            try {
-              await publish(event, ids)
-              window.location.assign(eventLink(event) + '/games')
-            } catch (err) {
-              setIssue(err instanceof Error ? err.message : 'Ошибка публикации')
-              setBusy(false)
-            }
-          }}
-        >
-          Опубликовать тур
-        </Button>
+    <div className="cup-stack">
+      <select
+        aria-label="Стадия"
+        value={stage}
+        onChange={(ev) => set(+ev.target.value)}
+      >
+        {c.Stages.map((s, i) => (
+          <option value={i} key={i}>
+            {s.Name}
+          </option>
+        ))}
+      </select>
+      <div className="cup-line">
+        <b>
+          Туры {start}–{start + x.Rounds - 1}
+        </b>
+        <span>
+          {x.Count / 10} стол. · {x.Count} игроков
+        </span>
       </div>
-      {issue && <p role="alert">{issue}</p>}
-      {approved.length > 0 && (
-        <Button
-          className="dir-edit mb-3"
-          disabled={busy}
-          onClick={() => setIds([...new Set([...ids, ...approved])])}
-        >
-          Добавить одобренных · {approved.length}
-        </Button>
-      )}
-      <div className="dir-seats">
-        <div className="dir-form app-panel">
-          <label>
-            Участники
-            <input
-              value={filter}
-              placeholder="Ник или @alias"
-              onChange={(ev) => setFilter(ev.target.value)}
-            />
-          </label>
-          <div className="dir-pick">
-            {players
-              .filter((p) => matchPlayer(p, filter))
-              .map((p) => (
-                <label key={p.id}>
-                  <input
-                    type="checkbox"
-                    checked={ids.includes(p.id)}
-                    disabled={busy}
-                    onChange={(ev) =>
-                      setIds(
-                        ev.target.checked
-                          ? [...ids, p.id]
-                          : ids.filter((id) => id !== p.id),
-                      )
-                    }
-                  />
-                  {p.name} <small>@{p.alias}</small>
-                </label>
-              ))}
-          </div>
-          <a href="/players" target="_blank" rel="noreferrer">
-            Каталог игроков ↗
-          </a>
-        </div>
+      <p>
+        Создано игр · {games.length} из {(x.Rounds * x.Count) / 10} · С
+        рассадкой · {n}
+      </p>
+      {create ? (
         <div>
-          {!ready && (
-            <p className="text-muted-foreground mb-4">
-              Добавьте ещё {10 - (ids.length % 10)} игроков для полного стола.
-              После публикации места закрепятся за игроками.
-            </p>
-          )}
-          <div className="dir-grid">
-            {Array.from({ length: Math.ceil(ids.length / 10) }, (_, t) => (
-              <div className="dir-form app-panel" key={t}>
-                <h3>Стол {t + 1}</h3>
-                {ids.slice(t * 10, t * 10 + 10).map((id, k) => {
-                  const p = players.find((p) => p.id === id)
-                  const i = t * 10 + k
-                  return (
-                    <div key={id} className="dir-line">
-                      <span>{k + 1}</span>
-                      <b>
-                        {p?.name} <small>@{p?.alias}</small>
-                      </b>
-                      <button
-                        aria-label={'Выше ' + p?.name}
-                        disabled={!i || busy}
-                        onClick={() => swap(i, i - 1)}
-                      >
-                        ↑
-                      </button>
-                      <button
-                        aria-label={'Ниже ' + p?.name}
-                        disabled={i === ids.length - 1 || busy}
-                        onClick={() => swap(i, i + 1)}
-                      >
-                        ↓
-                      </button>
-                    </div>
-                  )
-                })}
-              </div>
-            ))}
-          </div>
+          <button
+            className="app-primary"
+            disabled={games.length === (x.Rounds * x.Count) / 10}
+            onClick={() => save('create', { Stage: stage })}
+          >
+            Создать игры
+          </button>
         </div>
+      ) : (
+        <>
+          <p>
+            {x.Swiss
+              ? 'Следующий тур формируется по текущим местам после завершения предыдущего.'
+              : 'Игроки распределяются с учётом прошлых встреч и занятых ранее номеров.'}
+          </p>
+          <label>
+            <input
+              type="checkbox"
+              checked={replace}
+              onChange={(ev) => toggle(ev.target.checked)}
+            />
+            Перезаписать рассадку неначатых игр
+          </label>
+          <div className="cup-tools">
+            <button
+              className="app-primary"
+              disabled={!games.length}
+              onClick={() => save('seat', { Stage: stage, Replace: replace })}
+            >
+              Создать рассадку
+            </button>
+            <label className="dir-edit">
+              Загрузить CSV
+              <input
+                type="file"
+                hidden
+                accept=".csv"
+                onChange={(ev) => {
+                  const file = ev.target.files?.[0]
+                  ev.target.value = ''
+                  if (file) void upload(file)
+                }}
+              />
+            </label>
+            <a href={adminPrefix + '/tournaments/' + e.id + '/games'}>
+              Открыть игры
+            </a>
+          </div>
+          <p>
+            CSV без заголовка, полный тур. Порядок полей — тур, стол, место, ник
+            или @alias. Пример строки — {start},1,1,@player
+          </p>
+          {!!games.length && (
+            <Manual
+              key={stage + '-' + c.Version}
+              c={c}
+              d={d}
+              stage={stage}
+              start={start}
+              save={save}
+            />
+          )}
+          {meetings(c).map(([v, count]) => (
+            <div key={v} className="cup-line">
+              <span>Встреч · {v}</span>
+              <b>Пар · {count}</b>
+            </div>
+          ))}
+        </>
+      )}
+    </div>
+  )
+}
+
+function Manual({
+  c,
+  d,
+  start,
+  stage,
+  save,
+}: Pick<Props, 'c' | 'd' | 'save'> & { stage: number; start: number }) {
+  const x = c.Stages[stage]
+  const [round, setRound] = useState(start)
+  const [draft, setDraft] = useState<string[]>()
+  const fixtures = c.Fixtures.filter((f) => f.Round === round)
+  const eligible = c.Members.filter((m) => m.Confirmed && !m.DQ).map(
+    (m) => m.ID,
+  )
+  const ids =
+    draft ??
+    fixtures.flatMap((f) =>
+      f.Players.length ? f.Players : Array<string>(10).fill(''),
+    )
+  const names = new Map(d.players.map((p) => [p.id, p.name + ' · @' + p.alias]))
+  const choices = [...new Set([...eligible, ...ids.filter(Boolean)])]
+  return (
+    <details>
+      <summary className="cursor-pointer">Ручная рассадка</summary>
+      <div className="cup-tools">
+        <select
+          value={round}
+          aria-label="Тур для ручной рассадки"
+          onChange={(ev) => {
+            setRound(+ev.target.value)
+            setDraft(undefined)
+          }}
+        >
+          {Array.from({ length: x.Rounds }, (_, i) => (
+            <option key={i} value={start + i}>
+              Тур {start + i}
+            </option>
+          ))}
+        </select>
+        <button
+          className="dir-edit"
+          disabled={eligible.length < x.Count || fixtures.some((f) => f.Locked)}
+          onClick={() => setDraft(eligible.slice(0, x.Count))}
+        >
+          По списку участников
+        </button>
       </div>
-    </section>
+      <p>
+        Если игрок уже сидит за столом, он поменяется местами с выбранным
+        игроком. Начатые игры защищены.
+      </p>
+      <div className="cup-grid">
+        {fixtures.map((f, j) => (
+          <section key={f.ID}>
+            <h2>Стол {f.Table}</h2>
+            {ids.slice(j * 10, j * 10 + 10).map((id, i) => {
+              const pos = j * 10 + i
+              return (
+                <label className="cup-seat" key={pos}>
+                  <small>{i + 1}</small>
+                  <select
+                    disabled={f.Locked}
+                    value={id}
+                    onChange={(ev) => {
+                      const next = ids.slice()
+                      const other = ids.indexOf(ev.target.value)
+                      if (other >= 0 && ev.target.value) next[other] = id
+                      next[pos] = ev.target.value
+                      setDraft(next)
+                    }}
+                  >
+                    <option value="">Выберите игрока</option>
+                    {choices.map((pid) => (
+                      <option
+                        key={pid}
+                        value={pid}
+                        disabled={
+                          !eligible.includes(pid) ||
+                          fixtures[Math.floor(ids.indexOf(pid) / 10)]?.Locked
+                        }
+                      >
+                        {names.get(pid)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )
+            })}
+          </section>
+        ))}
+      </div>
+      <button
+        className="app-primary"
+        disabled={ids.length !== x.Count || ids.includes('') || !draft}
+        onClick={() =>
+          save('import', {
+            Stage: stage,
+            Replace: true,
+            Seats: { [round]: ids },
+          })
+        }
+      >
+        Сохранить рассадку тура
+      </button>
+    </details>
   )
 }
