@@ -100,6 +100,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/games/{id}/clock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["GameService_SyncSpeechClock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/studio": {
         parameters: {
             query?: never;
@@ -228,6 +244,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ratings/{event_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["GameService_SetRatingStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/events/{event_id}/rounds": {
         parameters: {
             query?: never;
@@ -322,12 +354,15 @@ export interface components {
             data?: Record<string, never>;
         };
         "mafia.game.v1.ClubProfile": {
+            address?: string;
             alias?: string;
             city?: string;
             description?: string;
             id?: string;
             name?: string;
             ownerId?: string;
+            telegram?: string;
+            vk?: string;
         };
         "mafia.game.v1.CreateEventResponse": {
             id?: string;
@@ -339,17 +374,28 @@ export interface components {
         "mafia.game.v1.DeleteEventResponse": Record<string, never>;
         "mafia.game.v1.DeleteGameResponse": Record<string, never>;
         "mafia.game.v1.Event": {
+            ciEnabled?: boolean;
+            city?: string;
+            closed?: boolean;
             clubId?: string;
+            /** Format: int32 */
+            days?: number;
             id?: string;
             kind?: string;
             method?: string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @deprecated
+             */
             minimum?: number;
             name?: string;
+            /** Format: int32 */
+            plannedRounds?: number;
             roster?: string[];
             /** Format: int32 */
             rounds?: number;
             standings?: components["schemas"]["mafia.game.v1.Standing"][];
+            startDate?: string;
         };
         "mafia.game.v1.Game": {
             id?: string;
@@ -387,7 +433,16 @@ export interface components {
             voter?: number;
         };
         "mafia.game.v1.GameSummary": {
+            annulReason?: string;
+            archived?: boolean;
+            canAnnul?: boolean;
+            canEdit?: boolean;
+            ciEnabled?: boolean;
+            clubName?: string;
+            /** @description Date of creation in RFC 3339 format. */
+            createdAt?: string;
             eventId?: string;
+            eventName?: string;
             excluded?: boolean;
             id?: string;
             /** Format: int32 */
@@ -440,7 +495,7 @@ export interface components {
             role?: string;
             /**
              * Format: double
-             * @description Victory and best move points plus the judge's bonus, less penalties.
+             * @description Victory, best move and Ci points plus the judge's bonus, less penalties.
              */
             totalPoints?: number;
         };
@@ -462,12 +517,15 @@ export interface components {
             /** Format: double */
             bestMove?: number;
             /** Format: double */
+            ci?: number;
+            /** Format: double */
             penalty?: number;
             /** Format: double */
             technical?: number;
             /** Format: double */
             victory?: number;
         };
+        "mafia.game.v1.SetRatingStatusResponse": Record<string, never>;
         "mafia.game.v1.Standing": {
             /** Format: double */
             average?: number;
@@ -488,6 +546,7 @@ export interface components {
         "mafia.game.v1.StudioResponse": {
             data?: Record<string, never>;
         };
+        "mafia.game.v1.SyncSpeechClockResponse": Record<string, never>;
         "mafia.game.v1.TournamentResponse": {
             data?: Record<string, never>;
         };
@@ -556,6 +615,7 @@ export interface operations {
                     action?: string;
                     /** Format: int64 */
                     before?: string;
+                    reason?: string;
                     /** Format: int32 */
                     revision?: number;
                     target?: string;
@@ -664,10 +724,13 @@ export interface operations {
             content: {
                 "application/json": {
                     action?: string;
+                    expiresAt?: string;
+                    permissions?: string[];
                     playerId?: string;
                     role?: string;
                     scope?: string;
                     target?: string;
+                    untilFinish?: boolean;
                 };
             };
         };
@@ -730,6 +793,47 @@ export interface operations {
             };
         };
     };
+    GameService_SyncSpeechClock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: int32 */
+                    remainingMs?: number;
+                    running?: boolean;
+                    /** Format: int32 */
+                    speaker?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["mafia.game.v1.SyncSpeechClockResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["google.rpc.Status"];
+                };
+            };
+        };
+    };
     GameService_Studio: {
         parameters: {
             query?: never;
@@ -741,9 +845,12 @@ export interface operations {
             content: {
                 "application/json": {
                     action?: string;
+                    /** Format: int32 */
+                    channel?: number;
                     eventId?: string;
                     gameId?: string;
                     scene?: string;
+                    settings?: Record<string, never>;
                 };
             };
         };
@@ -882,12 +989,15 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    address?: string;
                     adminOverride?: boolean;
                     alias?: string;
                     city?: string;
                     description?: string;
                     id?: string;
                     name?: string;
+                    telegram?: string;
+                    vk?: string;
                 };
             };
         };
@@ -984,11 +1094,15 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    ciEnabled?: boolean;
                     clubId?: string;
                     id?: string;
                     kind?: string;
                     method?: string;
-                    /** Format: int32 */
+                    /**
+                     * Format: int32
+                     * @deprecated
+                     */
                     minimum?: number;
                     name?: string;
                 };
@@ -1002,6 +1116,43 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["mafia.game.v1.CreateEventResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["google.rpc.Status"];
+                };
+            };
+        };
+    };
+    GameService_SetRatingStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    action?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["mafia.game.v1.SetRatingStatusResponse"];
                 };
             };
             /** @description An unexpected error response. */

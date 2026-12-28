@@ -1,0 +1,726 @@
+.catalog {
+  container-type: inline-size;
+  --catalog-edge: #7dd3fc47;
+  --catalog-muted: var(--steel);
+}
+.catalog-heading,
+.catalog-heading h2,
+.catalog-actions,
+.catalog-tabs,
+.catalog-tabs button,
+.catalog-toggle,
+.catalog-filters,
+.catalog-dropdown,
+.catalog-search,
+.catalog-tags,
+.catalog-tags button,
+.event-main,
+.event-details,
+.event-stats,
+.event-details span,
+.event-stats span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.catalog-heading,
+.catalog-actions,
+.catalog-tags,
+.event-stats,
+.event-details {
+  flex-wrap: wrap;
+}
+.catalog-heading {
+  gap: 16px 20px;
+  margin-bottom: 21px;
+}
+.catalog-heading h2 {
+  font-size: clamp(24px, 3vw, 30px);
+  letter-spacing: -0.04em;
+  font-weight: 780;
+  gap: 12px;
+}
+.catalog-heading h2 span {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 4px 9px;
+  color: #b8c5d8;
+  font-weight: 650;
+  font-size: 13px;
+  background: var(--surface);
+  letter-spacing: 0;
+}
+.catalog-actions:empty {
+  display: none;
+}
+.catalog-actions {
+  margin-left: auto;
+  justify-content: flex-end;
+}
+.catalog-tabs {
+  border-radius: 12px;
+  padding: 4px;
+  gap: 2px;
+  border: 1px solid var(--border);
+  background: var(--field);
+}
+.catalog-tabs button,
+.catalog-toggle,
+.catalog-tags button,
+.catalog-reset,
+.catalog-search button,
+.catalog-sheet button {
+  cursor: pointer;
+}
+.catalog-tabs button,
+.catalog-toggle {
+  border-radius: 9px;
+  justify-content: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  line-height: 20px;
+}
+.catalog-tabs button {
+  padding: 7px 15px;
+  color: var(--catalog-muted);
+}
+.catalog-tabs svg,
+.catalog-toggle svg,
+.catalog-filters svg,
+.catalog-sheet svg,
+.event-stats svg,
+.event-details svg,
+.event-arrow {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  stroke-width: 1.75;
+}
+.catalog-toggle {
+  height: 44px;
+  padding: 0 15px;
+  border-radius: 11px;
+  color: #c6d0df;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.catalog-tabs button:hover,
+.catalog-toggle:hover,
+.catalog-dropdown:hover {
+  background-color: #ffffff0b;
+}
+.catalog-tabs button[aria-pressed='true'],
+.catalog-toggle[aria-pressed='true'],
+.catalog-toggle[data-active='true'],
+.catalog-dropdown[data-active='true'] {
+  color: var(--primary);
+  background: var(--tint);
+  box-shadow: inset 0 0 0 1px var(--catalog-edge);
+}
+.catalog-filters {
+  margin-bottom: 22px;
+}
+.catalog-dropdown {
+  height: 46px;
+  padding: 0 15px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.catalog-search {
+  flex: 1;
+}
+.catalog-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.catalog-dropdown:focus-within {
+  outline: 1px solid var(--primary);
+}
+.catalog-dropdown {
+  position: relative;
+  background: #191e27;
+  color: #d4dbea;
+  font-size: 13px;
+  font-weight: 550;
+}
+.catalog-dropdown span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.catalog-dropdown svg:first-child {
+  color: var(--catalog-muted);
+}
+.catalog-dropdown svg:last-of-type {
+  margin-left: auto;
+  width: 15px;
+}
+.catalog-dropdown select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.catalog-dropdown option {
+  background: var(--card);
+  color: var(--foreground);
+}
+.catalog-tags {
+  margin: -5px 0 18px;
+  gap: 8px;
+}
+.catalog-tags button:not(.catalog-reset) {
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 12px;
+  gap: 7px;
+  color: var(--primary);
+  background: var(--tint);
+  border: 1px solid var(--catalog-edge);
+  overflow-wrap: anywhere;
+}
+.catalog-tags svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.catalog-reset {
+  font-size: 13px;
+  color: var(--primary);
+  font-weight: 600;
+  padding: 5px;
+}
+.catalog-reset:hover {
+  text-decoration: underline;
+}
+.catalog-group + .catalog-group {
+  margin-top: 30px;
+}
+.catalog-group > h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0 0 14px;
+}
+.catalog-group > h3 span {
+  color: var(--catalog-muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+.catalog-filters .filter-trigger {
+  height: 46px;
+}
+.catalog-dropdown {
+  min-width: 175px;
+}
+html:has(.catalog-sheet[open]) {
+  overflow: hidden;
+}
+.catalog-sheet {
+  margin: 0 0 0 auto;
+  padding: 0;
+  width: min(440px, 100%);
+  height: 100dvh;
+  max-height: 100dvh;
+  max-width: 100%;
+  border: 1px solid var(--border);
+  background: #151921;
+  color: inherit;
+}
+.catalog-sheet::backdrop {
+  background: #070910b8;
+  backdrop-filter: blur(4px);
+}
+.facet-body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.facet-body > header,
+.facet-body > footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 22px;
+}
+.facet-body > header {
+  border-bottom: 1px solid var(--border);
+}
+.facet-body h2 {
+  font-size: 21px;
+  font-weight: 720;
+  letter-spacing: -0.03em;
+}
+.facet-body > header button {
+  padding: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.facet-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 22px;
+}
+.facet-body > footer {
+  border-top: 1px solid var(--border);
+  padding-bottom: max(18px, env(safe-area-inset-bottom));
+}
+.facet-body .app-primary {
+  padding: 11px 22px;
+  min-width: 155px;
+}
+.facet {
+  padding: 16px 0;
+  min-width: 0;
+}
+.facet + .facet {
+  border-top: 1px solid var(--border);
+}
+.facet legend {
+  float: left;
+  font-size: 15px;
+  font-weight: 650;
+  margin-bottom: 10px;
+}
+.facet legend + * {
+  clear: both;
+}
+.facet .catalog-search {
+  margin-bottom: 8px;
+  height: 40px;
+}
+.facet-list label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 8px;
+  cursor: pointer;
+  font-size: 14px;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.facet-list label:hover,
+.facet-list label:has(:checked) {
+  background: var(--tint);
+}
+.facet-list label:has(:checked) {
+  color: var(--primary);
+}
+.facet-list label:has(:disabled) {
+  opacity: 0.5;
+  cursor: default;
+}
+.facet-list small {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--catalog-muted);
+}
+.facet-list input {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  accent-color: var(--primary);
+}
+@container (max-width:600px) {
+  .catalog-filters {
+    flex-wrap: wrap;
+  }
+  .catalog-filters .catalog-search {
+    flex-basis: 100%;
+  }
+  .catalog-filters .catalog-dropdown {
+    min-width: 0;
+    flex: 1;
+    padding-inline: 10px;
+    gap: 6px;
+  }
+}
+@media (max-width: 640px) {
+  .catalog-sheet {
+    margin: auto auto 0;
+    height: 88dvh;
+    border-radius: 18px 18px 0 0;
+  }
+  .facet-body > header,
+  .facet-body > footer {
+    padding-inline: 16px;
+  }
+  .facet-scroll {
+    padding: 0 16px;
+  }
+}
+.catalog[data-kind='tournaments'] .dir-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.event-tile {
+  padding: 21px 22px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.event-main {
+  flex: 1;
+  gap: 16px;
+}
+.event-title {
+  min-width: 0;
+  flex: 1;
+}
+.event-title h3 {
+  font-size: 19px;
+  letter-spacing: -0.028em;
+}
+.event-title .club-alias {
+  display: block;
+  margin-top: 5px;
+}
+.event-arrow {
+  margin-left: auto;
+  color: #b7c3d4;
+}
+.event-mark {
+  width: 62px;
+  height: 62px;
+  border-radius: 16px;
+  flex: none;
+  overflow: hidden;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.event-emblem {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: var(--primary);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, currentColor 21%, #151923),
+    color-mix(in srgb, currentColor 5%, #0e1119)
+  );
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 24%, transparent);
+  border-radius: inherit;
+}
+.event-emblem > svg {
+  width: 55%;
+  height: 55%;
+}
+.event-mark img {
+  object-fit: contain;
+  min-height: 0;
+}
+.event-details,
+.event-stats {
+  color: var(--catalog-muted);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  gap: 6px 15px;
+}
+.event-stats {
+  border-top: 1px solid var(--border);
+  padding-top: 15px;
+}
+.event-details span,
+.event-stats span {
+  gap: 7px;
+}
+.event-stats span {
+  white-space: nowrap;
+}
+.event-stats svg,
+.event-details svg {
+  height: 16px;
+  width: 16px;
+}
+.event-stats b {
+  font-weight: 660;
+  color: #dfe6f1;
+}
+.event-stats span:nth-child(2) {
+  border-left: 1px solid var(--border);
+  padding-left: 15px;
+}
+.event-closed {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 600;
+}
+.catalog[data-kind='tournaments'] .event-tile {
+  padding: 23px 24px 18px;
+}
+.catalog[data-kind='tournaments'] .event-mark {
+  width: 82px;
+  height: 82px;
+  border-radius: 19px;
+}
+.catalog[data-kind='tournaments'] .event-main {
+  gap: 19px;
+}
+.catalog[data-kind='tournaments'] .event-title h3 {
+  font-size: 21px;
+}
+.event-details {
+  margin-top: 11px;
+}
+.event-details svg {
+  height: 15px;
+  width: 15px;
+}
+
+@container (max-width:1040px) {
+  .catalog-dropdown {
+    padding-inline: 11px;
+    gap: 7px;
+  }
+  .catalog-filters {
+    gap: 8px;
+  }
+  .catalog[data-kind='tournaments'] .event-mark {
+    width: 68px;
+    height: 68px;
+  }
+  .catalog[data-kind='tournaments'] .event-main {
+    gap: 14px;
+  }
+  .catalog[data-kind='tournaments'] .event-tile {
+    padding: 18px;
+  }
+  .catalog[data-kind='tournaments'] .event-title h3 {
+    font-size: 19px;
+  }
+  .event-stats {
+    column-gap: 9px;
+    font-size: 12px;
+  }
+  .event-stats span:nth-child(2) {
+    padding-left: 9px;
+  }
+}
+@container (max-width:760px) {
+  .catalog-heading {
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .catalog-actions {
+    gap: 8px;
+  }
+  .catalog-tabs button {
+    font-size: 13px;
+    padding: 6px 11px;
+  }
+  .catalog-toggle {
+    padding: 0 11px;
+    font-size: 12px;
+    gap: 6px;
+  }
+  .catalog-filters {
+    margin-bottom: 14px;
+  }
+  .catalog-search {
+    padding-inline: 11px;
+    gap: 8px;
+  }
+  .catalog-tags {
+    margin: 0 0 14px;
+  }
+  .catalog[data-kind='tournaments'] .dir-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container (max-width:565px) {
+  .catalog-heading h2 {
+    font-size: 24px;
+    gap: 9px;
+  }
+
+  .catalog-actions > .app-primary {
+    min-height: 40px;
+    width: 40px;
+    padding: 0;
+  }
+  .catalog-actions > .app-primary span {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .catalog-toggle {
+    height: 42px;
+  }
+  .catalog[data-kind='tournaments'] .event-tile,
+  .catalog .event-tile {
+    padding: 17px 16px;
+    gap: 14px;
+  }
+  .catalog[data-kind='tournaments'] .event-main,
+  .event-main {
+    gap: 13px;
+  }
+  .event-title h3,
+  .catalog[data-kind='tournaments'] .event-title h3 {
+    font-size: 18px;
+  }
+  .event-stats {
+    padding-top: 12px;
+  }
+  .event-details {
+    margin-top: 9px;
+    font-size: 12px;
+    gap: 4px 11px;
+  }
+  .event-details span,
+  .event-stats span {
+    gap: 5px;
+  }
+  .event-details svg,
+  .event-stats svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+@container (max-width:335px) {
+  .catalog-tabs button {
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+  .catalog-toggle {
+    padding: 0 8px;
+  }
+  .catalog[data-kind='tournaments'] .event-mark,
+  .event-mark {
+    width: 51px;
+    height: 51px;
+  }
+}
+
+.catalog[data-kind='tournaments'] {
+  --art-height: 21cqw;
+}
+.catalog-heading.section-banner {
+  display: grid;
+  grid-template-columns: max-content auto;
+  align-content: center;
+  justify-items: start;
+  min-height: clamp(144px, 14cqw, 184px);
+  padding: 20px 3cqw;
+}
+.catalog-heading.section-banner h2 {
+  font-size: clamp(29px, 3.3cqw, 44px);
+}
+.catalog-heading.section-banner h2 span {
+  background: #1b334d;
+  border-color: #354f69;
+  color: #a6ddff;
+}
+.catalog-heading.section-banner .catalog-tabs {
+  grid-area: 2 / 1 / 3 / -1;
+}
+.catalog-heading.section-banner .catalog-actions {
+  grid-area: 1 / 2;
+  margin: 0;
+}
+@container (565px < width <= 860px) {
+  .catalog-heading.section-banner .catalog-actions > .app-primary {
+    min-height: 40px;
+    width: 40px;
+    padding: 0;
+  }
+  .catalog-heading.section-banner .catalog-actions > .app-primary span {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+}
+@container (max-width: 660px) {
+  .catalog-heading.section-banner {
+    min-height: 126px;
+    padding: 16px;
+    border-radius: 16px;
+    gap: 10px;
+  }
+  .catalog-heading.section-banner h2 {
+    font-size: clamp(21px, 7cqw, 26px);
+    gap: 8px;
+  }
+  .catalog-heading.section-banner h2 span {
+    padding: 3px 6px;
+    font-size: 12px;
+  }
+  .catalog-heading.section-banner .catalog-tabs button {
+    font-size: 12px;
+    padding: 6px 9px;
+  }
+}
+
+@container (max-width: 380px) {
+  .catalog[data-kind='clubs'] .catalog-heading.section-banner {
+    align-content: start;
+  }
+  .catalog[data-kind='tournaments'] .catalog-heading.section-banner {
+    --art-height: 18cqw;
+  }
+}
+
+.member-card {
+  position: relative;
+  min-width: 0;
+}
+.member-card .dir-player-card {
+  height: 100%;
+  padding-right: 64px;
+  grid-template-columns: auto minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+.member-trigger {
+  position: absolute;
+  right: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  color: var(--steel);
+  cursor: pointer;
+  background: var(--field);
+  border: 1px solid var(--border);
+}
+.member-trigger:is(:hover, [data-popup-open]) {
+  color: var(--primary);
+  background: var(--tint);
+}
+.nav-popup.member-popup {
+  width: max-content;
+  max-width: calc(100vw - 24px);
+}
+.member-popup button.member-assign {
+  color: var(--foreground);
+  white-space: normal;
+  text-align: left;
+}
+.member-popup svg {
+  flex-shrink: 0;
+}
+.member-popup button.member-remove:hover {
+  background: #ff797914;
+}
+.member-card dialog {
+  overflow-wrap: anywhere;
+}

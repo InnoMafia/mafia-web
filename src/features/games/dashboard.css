@@ -1,0 +1,175 @@
+.home-page .app-nav {
+  margin-bottom: 26px;
+}
+.home-page main {
+  container-type: inline-size;
+}
+.home-club,
+.home-club-body,
+.home-club-info,
+.home-club-meta,
+.home-club-meta span,
+.home-club-cta {
+  display: flex;
+  align-items: center;
+}
+.home-club {
+  min-height: clamp(225px, 23cqw, 300px);
+  padding: clamp(24px, 3.1cqw, 48px);
+  transition: border-color 0.15s;
+}
+.home-club:hover {
+  border-color: #7dd3fc80;
+}
+.home-club-body {
+  gap: clamp(16px, 2.1cqw, 30px);
+  width: 54%;
+  min-width: 0;
+}
+.home-club .club-mark {
+  width: var(--mark-size, clamp(76px, 9cqw, 130px));
+  height: var(--mark-size, clamp(76px, 9cqw, 130px));
+  border-radius: 22%;
+  font-size: clamp(28px, 3.5cqw, 48px);
+  color: var(--primary);
+}
+.home-club-info {
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.home-club-info > * {
+  max-width: 100%;
+}
+.home-club h1 {
+  font-size: clamp(25px, 3.35cqw, 44px);
+  line-height: 1.13;
+  letter-spacing: -0.043em;
+  font-weight: 790;
+  margin: 11px 0 8px;
+}
+.home-club-body h1 {
+  margin-top: 0;
+}
+.home-club .club-alias {
+  font-size: 17px;
+}
+.home-club-meta {
+  margin-top: 20px;
+  flex-wrap: wrap;
+  gap: 10px 19px;
+  font-size: 15px;
+  color: #c0ccdb;
+  font-weight: 530;
+  overflow: hidden;
+}
+.home-club-meta span {
+  gap: 8px;
+  min-width: 0;
+  position: relative;
+}
+.home-club-meta svg {
+  flex: none;
+}
+.home-club-meta span + span::before {
+  content: '';
+  position: absolute;
+  left: -10px;
+  width: 1px;
+  height: 14px;
+  background: #ffffff30;
+}
+.home-club-search {
+  max-width: 54%;
+}
+.home-club-search h1 {
+  margin: 0 0 24px;
+}
+.home-club-cta {
+  gap: 9px;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 730;
+  padding: 12px 22px;
+  background: var(--gradient);
+  border-radius: 12px;
+  color: var(--primary-foreground);
+}
+.dir-content .catalog > a.home-club {
+  --mark-size: clamp(70px, 7.6cqw, 102px);
+  min-height: clamp(180px, 17cqw, 212px);
+  margin-bottom: 26px;
+  padding: clamp(20px, 2.2cqw, 32px) 2.8cqw;
+  color: var(--foreground);
+  text-decoration: none;
+}
+.catalog .home-club h1 {
+  font-size: clamp(23px, 2.7cqw, 35px);
+  margin: 5px 0;
+}
+.catalog .home-club .club-alias {
+  font-size: 15px;
+}
+.catalog .home-club-meta {
+  margin-top: 12px;
+  font-size: 14px;
+}
+@container (max-width: 660px) {
+  .home-club,
+  .dir-content .catalog > a.home-club {
+    --mark-size: 54px;
+    --art-height: min(31cqw, 145px);
+    min-height: 234px;
+    align-items: flex-start;
+    padding: 22px 17px;
+    border-radius: 16px;
+  }
+  .dir-content .catalog > a.home-club {
+    margin-bottom: 20px;
+  }
+  .home-club-body {
+    width: 100%;
+    display: grid;
+    grid-template-columns: var(--mark-size) minmax(0, 1fr);
+    gap: 0 13px;
+  }
+  .home-club-body .home-club-info {
+    display: contents;
+  }
+  .home-club-body .club-mark {
+    grid-row: 1 / 3;
+    font-size: 21px;
+  }
+  .home-club-body h1,
+  .catalog .home-club h1 {
+    font-size: clamp(19px, 5.6cqw, 25px);
+    margin: 4px 0;
+  }
+  .home-club .club-alias {
+    font-size: 14px;
+  }
+  .home-club-body .home-club-meta {
+    grid-column: 1 / -1;
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: 38%;
+    margin: 24px 0 32px;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .home-club-meta span + span::before {
+    content: none;
+  }
+  .home-club-search {
+    max-width: 100%;
+  }
+  .home-club-search h1 {
+    font-size: 25px;
+    margin-bottom: 18px;
+  }
+  .home-club-cta {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+}

@@ -1,3 +1,8 @@
+import { AliasInput } from '@/components/alias-input'
+import { site, hasPanel } from '../access/management'
+import { RightsPanel } from '../access/rights'
+import { Annul } from '../games/annul'
+import { matchesSearch, searchPlaceholder } from '@/lib/search'
 import { useState, type ReactNode } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
@@ -52,6 +57,7 @@ const overview = z.object({
       id: z.string(),
       name: z.string(),
       removed: z.string(),
+      takenAlias: z.string().optional(),
     }),
   ),
 })
@@ -90,6 +96,8 @@ const entities: Record<string, string> = {
   accounts: 'Аккаунт',
   events: 'Событие',
   event_staff: 'Назначение',
+  delegations: 'Права',
+  role_templates: 'Шаблон роли',
   applications: 'Заявка',
   media: 'Изображение',
   game: 'Игра',
@@ -105,6 +113,11 @@ const operations: Record<string, string> = {
 const date = (v: string) => new Date(v).toLocaleString('ru-RU')
 const auditFields: Record<string, string> = {
   name: 'Название или ник',
+  permissions: 'Разрешения',
+  label: 'Роль',
+  until_finish: 'До завершения',
+  expires_at: 'Срок',
+  annul_reason: 'Причина',
   city: 'Город',
   alias: 'Alias',
   email: 'Почта',
@@ -118,7 +131,7 @@ const auditFields: Record<string, string> = {
   event_id: 'Событие',
   status: 'Статус',
   method: 'Подсчёт',
-  minimum: 'Минимум игр',
+  ci_enabled: 'Компенсация Ci',
   description: 'Описание',
   deleted_at: 'В корзине с',
   merged_into: 'Основной профиль',
@@ -141,7 +154,7 @@ function Values({ value }: { value: unknown }) {
   return (
     <dl>
       {Object.entries(value)
-        .filter(([key]) => !['workspace', 'id'].includes(key))
+        .filter(([key]) => !['workspace', 'id', 'minimum'].includes(key))
         .map(([key, v]) => (
           <div key={key}>
             <dt>{auditFields[key] ?? key}</dt>
@@ -258,7 +271,7 @@ export function AdminPanel({
   const { data, error } = useQuery({
     queryKey: ['admin', 'overview', me.id],
     queryFn: async () => overview.parse(await request({ action: 'list' })),
-    enabled: me.admin,
+    enabled: hasPanel(me),
   })
   const mutation = useMutation({
     mutationFn: request,
@@ -277,7 +290,7 @@ export function AdminPanel({
     if (!mutation.isPending && window.confirm(question))
       mutation.mutate(command)
   }
-  if (!me.admin)
+  if (!hasPanel(me))
     return (
       <main className="app-shell">
         <Brand />
@@ -293,8 +306,7 @@ export function AdminPanel({
     const p = people.find((p) => p.id === id)
     return p ? p.name + ' · @' + p.alias : 'Не назначен'
   }
-  const matched = (...values: string[]) =>
-    values.join(' ').toLowerCase().includes(query.trim().toLowerCase())
+  const matched = (...values: string[]) => matchesSearch(query, ...values)
   const results = people.filter((p) =>
     matched(p.name, '@' + p.alias, p.account?.email ?? ''),
   )
@@ -303,23 +315,29 @@ export function AdminPanel({
       <Search size={16} />
       <input
         type="search"
-        aria-label="Поиск"
-        placeholder={
-          section === 'games'
-            ? 'Игра, событие или игрок'
-            : 'Ник, @alias или email'
-        }
+        aria-label={section === 'games' ? 'Поиск игр' : 'Поиск пользователей'}
+        placeholder={searchPlaceholder}
         value={query}
         onChange={(ev) => setQuery(ev.target.value)}
       />
     </label>
   )
-  const current = sections.find(([key]) => key === section)
+  const permitted = (key: string) => {
+    if (!key || me.admin) return true
+    if (key === 'players') return site(me, 'profiles') || site(me, 'users')
+    if (key === 'games') return site(me, 'games') || site(me, 'annul')
+    return site(me, key === 'trash' ? 'restore' : key)
+  }
+  const visibleSections = sections.filter(([k]) => permitted(k))
+  const current = visibleSections.find(([key]) => key === section)
   const transfer = section === 'transfer'
   const selected = d.clubs.find((c) => c.id === source)
   const eligible = people.filter((p) =>
     transfer
-      ? p.account && !p.account.blocked && p.id !== selected?.ownerId
+      ? p.account &&
+        !p.account.blocked &&
+        p.id !== selected?.ownerId &&
+        (!p.clubId || p.clubId === selected?.id)
       : p.id !== source &&
         (!accounts.has(source) || (p.account && !p.account.blocked)),
   )
@@ -338,15 +356,32 @@ export function AdminPanel({
                 ['games', 'Игры', games.length],
                 ['trash', 'В корзине', data.trash.length],
               ] as const
-            ).map(([key, title, n]) => (
-              <a key={key} href={'/admin/' + key}>
-                <small>{title}</small>
-                <strong>{n}</strong>
-              </a>
-            ))}
+            )
+              .filter(([key]) => permitted(key))
+              .map(([key, title, n]) => (
+                <a key={key} href={'/admin/' + key}>
+                  <small>{title}</small>
+                  <strong>{n}</strong>
+                </a>
+              ))}
           </div>
-          <h2>Последние действия</h2>
-          <Log d={d} games={games} />
+          {!me.admin && (
+            <div className="account-actions">
+              {visibleSections
+                .filter(([k]) => k)
+                .map(([k, label]) => (
+                  <a key={k} className="dir-edit" href={'/admin/' + k}>
+                    {label}
+                  </a>
+                ))}
+            </div>
+          )}
+          {site(me, 'log') && (
+            <>
+              <h2>Последние действия</h2>
+              <Log d={d} games={games} />
+            </>
+          )}
         </>
       )
     if (section === 'log') return <Log d={d} games={games} />
@@ -355,35 +390,56 @@ export function AdminPanel({
         <div className="admin-list">
           {!data.trash.length && <p>Корзина пуста</p>}
           {data.trash.map((t) => (
-            <div key={t.id} className="admin-row">
+            <form
+              key={t.id}
+              className="admin-row"
+              onSubmit={(ev) => {
+                ev.preventDefault()
+                const alias = String(
+                  new FormData(ev.currentTarget).get('alias') ?? '',
+                )
+                  .trim()
+                  .replace(/^@/, '')
+                  .toLowerCase()
+                run(
+                  {
+                    action:
+                      t.kind === 'game'
+                        ? 'restoreGame'
+                        : t.kind === 'club'
+                          ? 'restoreClub'
+                          : 'restoreEvent',
+                    target: t.id,
+                    value: alias || undefined,
+                  },
+                  'Восстановить «' +
+                    t.name +
+                    '»' +
+                    (alias ? ' с адресом @' + alias : '') +
+                    ' вместе со связанными данными?',
+                )
+              }}
+            >
               <div>
                 <b>{t.name}</b>
                 <small>
                   {entities[t.kind]} · {date(t.removed)}
                 </small>
               </div>
+              {t.takenAlias && (
+                <label className="restore-alias">
+                  Адрес @{t.takenAlias} уже занят
+                  <AliasInput club aria-label="Новый алиас клуба" />
+                </label>
+              )}
               <button
+                type="submit"
                 className="dir-edit"
-                onClick={() =>
-                  run(
-                    {
-                      action:
-                        t.kind === 'game'
-                          ? 'restoreGame'
-                          : t.kind === 'club'
-                            ? 'restoreClub'
-                            : 'restoreEvent',
-                      target: t.id,
-                    },
-                    'Восстановить «' +
-                      t.name +
-                      '» вместе со связанными данными?',
-                  )
-                }
+                disabled={mutation.isPending}
               >
                 Восстановить
               </button>
-            </div>
+            </form>
           ))}
         </div>
       )
@@ -437,7 +493,7 @@ export function AdminPanel({
           </label>
           <p>
             {transfer
-              ? 'Прежний руководитель сохранит членство в клубе.'
+              ? 'Передать клуб можно его участнику или игроку без клуба. Новый руководитель войдёт в состав автоматически.'
               : 'Игры, статистика и роли перейдут в основной профиль. Дубликат исчезнет из каталога, вход через него будет закрыт. Отменить объединение нельзя.'}
           </p>
           <button
@@ -472,6 +528,16 @@ export function AdminPanel({
       return (
         <>
           {roles && (
+            <RightsPanel
+              scope="site"
+              target="site"
+              d={d}
+              exclude={data.users
+                .filter((x) => x.admin || x.blocked)
+                .map((x) => x.id)}
+            />
+          )}
+          {roles && (
             <div className="dir-form app-panel">
               <h2>Назначения в клубах и событиях</h2>
               <label>
@@ -499,14 +565,20 @@ export function AdminPanel({
               <a href="/admin/transfer">Сменить руководителя клуба ↗</a>
             </div>
           )}
+          {roles && <h2>Полный доступ к сайту</h2>}
           <div className="admin-row">
             {search}
-            {!roles && <Editor kind="players" clubs={d.clubs} />}
+            {!roles && site(me, 'profiles') && (
+              <Editor kind="players" clubs={d.clubs} />
+            )}
           </div>
           <div className="admin-list">
             {!rows.length && <p>Пользователи не найдены</p>}
             {rows.map((p) => {
               const a = p.account
+              const role = me.grants.find(
+                (g) => g.scope === 'site' && g.playerId === p.id,
+              )?.label
               return (
                 <div key={p.id} className="admin-row">
                   <div>
@@ -518,12 +590,13 @@ export function AdminPanel({
                       {a.blocked
                         ? 'Заблокирован'
                         : a.admin
-                          ? 'Администратор'
-                          : 'Игрок'}
+                          ? 'Полный доступ'
+                          : role || 'Игрок'}
                     </span>
                   )}
                   {a &&
                     p.id !== me.id &&
+                    (roles || (site(me, 'users') && (!a.admin || me.admin))) &&
                     (roles ? (
                       <button
                         className="dir-edit"
@@ -535,14 +608,17 @@ export function AdminPanel({
                               target: p.id,
                             },
                             (a.admin
-                              ? 'Снять права администратора у '
-                              : 'Дать права администратора ') +
+                              ? 'Снять полные права у '
+                              : 'Дать полный доступ к сайту пользователю ') +
                               label(p.id) +
-                              '?',
+                              '?' +
+                              (role && !a.admin
+                                ? ' Роль «' + role + '» будет заменена.'
+                                : ''),
                           )
                         }
                       >
-                        {a.admin ? 'Снять права' : 'Назначить администратором'}
+                        {a.admin ? 'Снять права' : 'Дать полные права'}
                       </button>
                     ) : (
                       <button
@@ -583,7 +659,7 @@ export function AdminPanel({
       return (
         <>
           {children}
-          {a && (
+          {a && me.admin && !location.pathname.endsWith('/settings') && (
             <form
               className="dir-form app-panel"
               onSubmit={(ev) => {
@@ -617,8 +693,8 @@ export function AdminPanel({
       const rows = games.filter((g) =>
         matched(
           'Игра ' + g.number,
-          d.events.find((e) => e.id === g.eventId)?.name ?? '',
-          ...g.players.map((p) => p.name),
+          g.eventName || d.events.find((e) => e.id === g.eventId)?.name || '',
+          ...g.players.map((p) => p.name + ' @' + p.alias),
         ),
       )
       return (
@@ -631,8 +707,15 @@ export function AdminPanel({
                 'Игра ' +
                 g.number +
                 ' · ' +
-                d.events.find((e) => e.id === g.eventId)?.name
+                (g.eventName ||
+                  d.events.find((e) => e.id === g.eventId)?.name ||
+                  'Архив')
               const command = { target: g.id, revision: g.revision }
+              const editable =
+                site(me, 'games') &&
+                !g.archived &&
+                !g.excluded &&
+                !d.events.find((e) => e.id === g.eventId)?.closed
               return (
                 <div className="admin-row" key={g.id}>
                   <div>
@@ -642,66 +725,57 @@ export function AdminPanel({
                         ? 'Тур ' + g.round + ' · Стол ' + g.table + ' · '
                         : ''}
                       {g.excluded ? 'Вне зачёта' : 'В зачёте'}
+                      {g.archived ? ' · В архиве' : ''}
                     </small>
                   </div>
-                  <select
-                    aria-label={'Результат · ' + title}
-                    value={g.outcome || ''}
-                    onChange={(ev) =>
-                      run(
-                        {
-                          ...command,
-                          action: 'result',
-                          value: ev.target.value,
-                        },
-                        ev.target.value
-                          ? 'Изменить результат «' +
-                              title +
-                              '» на «' +
-                              ev.target.selectedOptions[0].text +
-                              '»?'
-                          : 'Возобновить «' + title + '»?',
-                      )
-                    }
-                  >
-                    <option value="">
-                      {g.outcome ? 'Отменить завершение' : 'В процессе'}
-                    </option>
-                    <option value="civilian">Победа мирных</option>
-                    <option value="mafia">Победа мафии</option>
-                    <option value="draw">Ничья</option>
-                  </select>
-                  <a href={judgePath(g.id)}>Протокол ↗</a>
-                  <button
-                    className="dir-edit"
-                    onClick={() =>
-                      run(
-                        {
-                          ...command,
-                          action: g.excluded ? 'include' : 'exclude',
-                        },
-                        (g.excluded
-                          ? 'Вернуть в зачёт '
-                          : 'Исключить из зачёта ') +
-                          title +
-                          '?',
-                      )
-                    }
-                  >
-                    {g.excluded ? 'Вернуть в зачёт' : 'Исключить'}
-                  </button>
-                  <button
-                    className="dir-edit danger"
-                    aria-label={'В корзину · ' + title}
-                    onClick={() =>
-                      run(
-                        { ...command, action: 'trashGame' },
-                        'Переместить «' + title + '» в корзину?',
-                      )
-                    }
-                  >
-                    <Trash2 size={16} />
-                  </button>
+                  {editable && (
+                    <select
+                      aria-label={'Результат · ' + title}
+                      value={g.outcome || ''}
+                      onChange={(ev) =>
+                        run(
+                          {
+                            ...command,
+                            action: 'result',
+                            value: ev.target.value,
+                          },
+                          ev.target.value
+                            ? 'Изменить результат «' +
+                                title +
+                                '» на «' +
+                                ev.target.selectedOptions[0].text +
+                                '»?'
+                            : 'Возобновить «' + title + '»?',
+                        )
+                      }
+                    >
+                      <option value="" disabled={!!g.outcome}>
+                        {g.outcome ? 'Отменить завершение' : 'В процессе'}
+                      </option>
+                      <option value="civilian">Победа мирных</option>
+                      <option value="mafia">Победа мафии</option>
+                      <option value="draw">Ничья</option>
+                    </select>
+                  )}
+                  {g.outcome && <a href={'/games/' + g.id}>Протокол ↗</a>}
+                  {me.admin && editable && g.canEdit && (
+                    <a href={judgePath(g.id)}>Пульт ↗</a>
+                  )}
+                  {site(me, 'annul') && g.canAnnul && <Annul game={g} />}
+                  {editable && !g.outcome && !g.round && (
+                    <button
+                      className="dir-edit danger"
+                      aria-label={'В корзину · ' + title}
+                      onClick={() =>
+                        run(
+                          { ...command, action: 'trashGame' },
+                          'Переместить «' + title + '» в корзину?',
+                        )
+                      }
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  )}
                 </div>
               )
             })}
@@ -719,7 +793,7 @@ export function AdminPanel({
           <ShieldCheck size={17} /> Администратор
         </strong>
         <nav aria-label="Админ-панель">
-          {sections.map(([key, title, Icon]) => (
+          {visibleSections.map(([key, title, Icon]) => (
             <a
               key={key}
               href={key ? '/admin/' + key : '/admin'}

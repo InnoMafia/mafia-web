@@ -1,0 +1,67 @@
+.section-banner,
+.game-card-header,
+.cup-line {
+  --banner-bg: linear-gradient(112deg, #0c1829 20%, #102237 55%, #183553 95%);
+}
+.section-banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid #2a435d;
+  border-radius: 20px;
+  color: #eff7ff;
+  background: var(--banner-bg);
+}
+.section-banner::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: min(100%, var(--art-height, 24cqw));
+  background: var(--art, url('./assets/banners/clubs.svg')) right bottom / auto
+    100% no-repeat;
+  mask-image: linear-gradient(transparent, black 10%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+[data-art='don'] {
+  --art: url('./assets/banners/don.svg');
+}
+[data-art='players'] {
+  --art: url('./assets/banners/players.svg');
+}
+[data-art='ratings'] {
+  --art: url('./assets/banners/ratings.svg');
+}
+[data-art='tournaments'] {
+  --art: url('./assets/banners/tournaments.svg');
+}
+[data-art='games'] {
+  --art: url('./assets/banners/games.svg');
+}
+[data-outcome='mafia'] {
+  --art: url('./assets/banners/clubs.svg');
+}
+[data-outcome='civilian'] {
+  --art: url('./assets/banners/civilian.svg');
+  --banner-bg: linear-gradient(112deg, #1d101b 18%, #361321 55%, #641e2e 97%);
+}
+.section-banner[data-outcome='civilian'] {
+  border-color: #783445;
+  color: #fff4f3;
+}
+:is(.game-card-header, .cup-line):is(
+  [data-outcome='civilian'],
+  [data-outcome='mafia']
+) {
+  background:
+    var(--art) no-repeat right bottom / auto min(100%, 20cqw),
+    var(--banner-bg);
+  padding-right: min(45%, 180px);
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+  min-height: 84px;
+  color: #fff;
+}

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="230" viewBox="0 0 960 230">
+<defs>
+<linearGradient id="band" x1="0%" y1="0%" x2="100%" y2="0%">
+<stop offset="0" stop-color="#558db1"/>
+<stop offset="0.5" stop-color="#acf0ff"/>
+<stop offset="1" stop-color="#5bb9f9"/>
+</linearGradient>
+<linearGradient id="lapel" x1="0%" y1="0%" x2="90%" y2="90%">
+<stop offset="0" stop-color="#315c84"/>
+<stop offset="0.5" stop-color="#1b3655"/>
+<stop offset="1" stop-color="#0b172b"/>
+</linearGradient>
+</defs>
+<path fill="url(#lapel)" d="M470 230L733 0H830L566 230Z" opacity=".37"/>
+<path fill="#213f60" d="M864 0H960V63L768 230H598Z" opacity=".38"/>
+<path d="M562 234Q625 207 627 165C634 100 635 49 730 55C813 20 831 111 857 146Q873 166 916 162Q887 177 866 170Q892 194 930 178Q908 201 867 198L954 239Z" fill="#070f1c"/>
+<path d="M636 159C666 142 631 87 707 70C645 109 695 157 636 159" fill="url(#lapel)"/>
+<path d="M762 94Q844 111 811 167C785 207 832 222 851 196Q798 217 831 162C866 116 806 82 762 94" fill="url(#lapel)"/>
+<path d="M676 121L686 140L696 147L702 161Q703 164 710 163L728 158Q732 171 723 182L696 193L740 239L797 189Q766 166 776 126L779 94Z" fill="url(#band)"/>
+<path d="M697 104L722 124L709 129L713 134L709 140L718 147L728 158L762 141L784 102Z" fill="#070f1c"/>
+<path d="M699 144L707 142L708 143L714 138L721 137L711 147Z" fill="#102037"/>
+<path d="M722 184L729 155L772 129L751 169Z" fill="url(#lapel)"/>
+<path d="M760 163L730 181L766 169Z" fill="#070f1c"/>
+<path d="M676 185L711 179L733 216L673 193L613 231H733Z" fill="url(#lapel)"/>
+<path d="M715 187L767 154L761 177L733 216Z" fill="#070f1c"/>
+<path d="M695 180Q684 188 658 196L580 229L714 234Z" fill="#070f1c"/>
+<path d="M725 240L758 188Q793 184 839 218L883 237L784 223Z" fill="#2f5275"/>
+<path d="M734 234L758 192L853 230Z" fill="#070f1c"/>
+<path d="M789 106L789 141" stroke="#77c4f6" stroke-width="1.5"/>
+<path d="M789 123L794 138L789 148L784 138Z" fill="url(#band)"/>
+<g transform="rotate(-13 743 89)">
+<path d="M576 94Q589 71 666 69Q673 10 729 10Q791 3 811 69Q909 66 927 83Q933 90 915 98Q813 132 610 113Q569 109 576 94Z" fill="#070f1c"/>
+<path d="M664 69Q719 82 815 68L808 51Q711 68 670 52Z" fill="url(#band)"/>
+<path d="M670 52Q677 13 723 10Q695 15 680 53Z" fill="#477dac"/>
+<path d="M576 94Q585 75 665 69Q578 83 581 96Q597 121 849 109Q575 133 576 94Z" fill="url(#band)"/>
+</g>
+</svg>

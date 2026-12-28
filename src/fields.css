@@ -1,0 +1,132 @@
+:root {
+  --field-bg: #10141d;
+  --field-edge: #303948;
+  --field-hint: #91a0b7;
+  --field-ring: 0 0 0 3px #7dd3fc1a;
+}
+
+:where(
+    .auth-field,
+    .dir-form,
+    .cup,
+    .grant-dialog,
+    .restore-alias,
+    .studio-controls,
+    .admin-row
+  )
+  :where(
+    input:not(
+      [type='checkbox'],
+      [type='radio'],
+      [type='range'],
+      [type='file'],
+      [type='hidden']
+    ),
+    textarea,
+    select
+  ),
+.catalog-search,
+.games-search {
+  min-width: 0;
+  max-width: 100%;
+  padding: 10px 13px;
+  color: var(--foreground);
+  font-size: 14px;
+  font-weight: 450;
+  line-height: 1.5;
+  background: var(--field-bg);
+  border: 1px solid var(--field-edge);
+  border-radius: 12px;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    background-color 0.15s;
+  &:hover:not(:disabled, :focus-within) {
+    border-color: #46566b;
+  }
+  &:focus-within {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: var(--field-ring);
+    background-color: #101924;
+  }
+  &:user-invalid:not(:placeholder-shown) {
+    border-color: #f08c96;
+  }
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+input,
+textarea {
+  caret-color: var(--primary);
+  &::placeholder {
+    color: var(--field-hint);
+    opacity: 1;
+    font-weight: 400;
+  }
+}
+.alias-field {
+  position: relative;
+  display: block;
+  min-width: 0;
+  color: var(--field-hint);
+}
+.alias-field > svg {
+  position: absolute;
+  top: 50%;
+  left: 13px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.alias-field input[name='alias'] {
+  width: 100%;
+  padding-left: 37px;
+}
+.catalog-search,
+.games-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding-block: 0;
+  color: var(--field-hint);
+}
+:is(.catalog-search, .games-search, .alias-field):focus-within > svg {
+  color: var(--primary);
+}
+:is(.catalog-search, .games-search) > svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+:is(.catalog-search, .games-search) input {
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  padding: 0;
+  border: none;
+  outline: none;
+  color: var(--foreground);
+}
+@media (max-width: 640px) {
+  :is(
+      .auth-field,
+      .dir-form,
+      .cup,
+      .grant-dialog,
+      .restore-alias,
+      .catalog-search,
+      .games-search
+    )
+    :is(input, textarea) {
+    font-size: 16px;
+  }
+}
+@media (forced-colors: active) {
+  :is(input, textarea, select):focus-visible {
+    outline: 2px solid Highlight;
+  }
+}

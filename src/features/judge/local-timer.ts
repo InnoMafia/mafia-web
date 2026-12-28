@@ -1,4 +1,5 @@
-import { useCallback, useRef, useState } from 'react'
+import { client } from '../games/game-api'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { z } from 'zod'
 import type { TimerAction } from './game'
 import { currentDay, type Game } from './game-state'
@@ -31,7 +32,7 @@ const timerSchema = z
   }))
 
 export type Timer = z.infer<typeof timerSchema>
-export type NextSpeech = Extract<TimerAction, { type: 'speech' }> & {
+type NextSpeech = Extract<TimerAction, { type: 'speech' }> & {
   farewell?: true
 }
 
@@ -271,6 +272,37 @@ export function useLocalTimer(gameId: string) {
   const key = 'innomafia.timer.v1:' + gameId
   const [timer, setTimer] = useState(() => readTimer(key))
   const current = useRef(timer)
+  // Synchronise transitions only. The judge clock runs even during an outage.
+  const deliveries = useRef(Promise.resolve())
+  useEffect(() => {
+    let obsolete = false
+    let retry: number | undefined
+    const sync = () => {
+      deliveries.current = deliveries.current.then(async () => {
+        if (obsolete) return
+        try {
+          const result = await client.POST('/api/v1/games/{id}/clock', {
+            params: { path: { id: gameId } },
+            body: {
+              speaker: timer.speaker ?? 0,
+              remainingMs: Math.round(remainingTime(timer, Date.now())),
+              running: timer.deadline !== null,
+            },
+            signal: AbortSignal.timeout(3000),
+          })
+          if (result.response.status < 500) return
+        } catch {
+          /* retry latest transition only */
+        }
+        if (!obsolete) retry = window.setTimeout(sync, 1500)
+      })
+    }
+    sync()
+    return () => {
+      obsolete = true
+      window.clearTimeout(retry)
+    }
+  }, [gameId, timer])
   const replaceTimer = useCallback(
     (next: Timer) => {
       current.current = next

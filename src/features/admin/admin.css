@@ -1,7 +1,4 @@
 .admin-layout {
-  --primary: #ff9698;
-  --gradient: linear-gradient(120deg, #ff9e99, #ff777e);
-  --tint: #ff79791a;
   --highlight: var(--primary);
   display: grid;
   grid-template-columns: 264px minmax(0, 1fr);
@@ -160,13 +157,6 @@
 .admin-row {
   font-size: 14px;
 }
-.admin-row select {
-  background: #24252c;
-  border: 1px solid var(--border);
-  padding: 9px;
-  border-radius: 10px;
-  max-width: 100%;
-}
 .admin-danger {
   color: #ff9797;
 }
@@ -242,5 +232,12 @@
 }
 .admin-layout .admin-row > * {
   max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.restore-alias {
+  display: grid;
+  gap: 6px;
+  color: var(--steel);
+  font-size: 13px;
   overflow-wrap: anywhere;
 }

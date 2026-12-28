@@ -1,157 +1,197 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState, useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { Radio, SlidersHorizontal, EyeOff } from 'lucide-react'
 import { z } from 'zod'
 import { Button } from '@/components/ui/button'
 import { client, type GameSummary } from '../games/game-api'
 import type { Competition } from '../directory/api'
-import { outcomeLabels } from '../judge/game-state'
+import type { Fixture } from '../directory/tournament-api'
+import { HudSettings, hudSchema, type HUD } from './hud-settings'
 
-const frame = z.object({
-  token: z.string().optional(),
-  scene: z.enum(['off', 'table', 'result']),
+const scenes = {
+  table: 'Игра',
+  victory: 'Победа',
+  result: 'Итоги',
+  standings: 'Турнирная таблица',
+}
+type Scene = keyof typeof scenes
+const schema = z.looseObject({
+  token: z.string(),
+  scene: z.enum(['off', 'table', 'victory', 'result', 'standings']),
   gameId: z.string(),
-  logo: z.string(),
-  title: z.string(),
-  number: z.number(),
-  day: z.number(),
-  round: z.number(),
+  hidden: z.boolean(),
+  settings: hudSchema,
+  standings: z.array(z.unknown()).optional(),
   table: z.number(),
-  outcome: z.enum(['', 'mafia', 'civilian', 'draw']),
-  players: z.array(
-    z.object({
-      name: z.string(),
-      avatar: z.string(),
-      place: z.number(),
-      fouls: z.number(),
-      points: z.number().optional(),
-      status: z.string(),
-    }),
-  ),
+  round: z.number(),
+  number: z.number(),
 })
-const media = (v: string) => '/api/v1/images/' + v
+type Frame = z.infer<typeof schema>
+type Match = {
+  id: string
+  round: number
+  table: number
+  number?: number
+  finished: boolean
+}
 
-function Overlay({ data }: { data?: z.infer<typeof frame> }) {
-  if (!data || data.scene === 'off') return null
-  const result = data.scene === 'result'
+function Monitor({ data, title }: { data: Frame; title: string }) {
+  const ref = useRef<HTMLIFrameElement>(null)
+  function refresh(frame: Frame) {
+    const safe = { ...frame, token: undefined }
+    ref.current?.contentWindow?.postMessage(
+      { type: 'frame', frame: safe },
+      location.origin,
+    )
+  }
+  useEffect(() => refresh(data), [data])
   return (
-    <section className={'air-frame ' + (result ? 'is-result' : '')}>
-      <header>
-        {data.logo && <img src={media(data.logo)} alt="" />}
-        <b>{data.title}</b>
-        <span>
-          Тур {data.round} · Стол {data.table} · Игра {data.number}
-        </span>
-      </header>
-      <footer>
-        <h2>
-          {result && data.outcome
-            ? outcomeLabels[data.outcome]
-            : 'Круг ' + data.day}
-        </h2>
-        <div>
-          {data.players.map((p) => (
-            <article key={p.place} data-out={!result && p.status !== 'alive'}>
-              <span>{p.place}</span>
-              {p.avatar && <img src={media(p.avatar)} alt="" />}
-              <b>{p.name}</b>
-              {result ? (
-                <strong>
-                  {p.points?.toLocaleString('ru-RU', {
-                    maximumFractionDigits: 3,
-                  })}
-                </strong>
-              ) : (
-                <small>
-                  {p.status === 'alive'
-                    ? '●'.repeat(p.fouls)
-                    : p.status === 'killed'
-                      ? 'Убит'
-                      : p.status === 'voted'
-                        ? 'Выбыл'
-                        : 'Удалён'}
-                </small>
-              )}
-            </article>
-          ))}
-        </div>
-      </footer>
-    </section>
+    <iframe
+      ref={ref}
+      title={title}
+      src="/hud/index.html"
+      onLoad={() => refresh(data)}
+    />
   )
 }
-export function Obs() {
-  const token = location.hash.slice(1)
-  const q = useQuery({
-    queryKey: ['broadcast', token],
-    queryFn: async ({ signal }) => {
-      const r = await client.POST('/api/v1/broadcast', {
-        body: { token },
-        signal,
-      })
-      return frame.parse(r.data?.data)
-    },
-    enabled: !!token,
-    refetchInterval: 1000,
-    refetchIntervalInBackground: true,
-    retry: false,
-  })
-  useEffect(() => {
-    document.body.classList.add('obs-body')
-    return () => document.body.classList.remove('obs-body')
-  }, [])
-  return (
-    <div className="obs-source">{!q.isError && <Overlay data={q.data} />}</div>
-  )
-}
-async function request(
-  eventId: string,
-  action: string,
-  gameId = '',
-  scene = 'off',
-  signal?: AbortSignal,
-) {
-  const r = await client.POST('/api/v1/studio', {
-    body: { eventId, action, gameId, scene },
-    signal,
-  })
-  if (!r.response.ok)
-    throw Error('Не удалось получить сцену. Проверьте стол и права оператора.')
-  return frame.parse(r.data?.data)
-}
-const scenes = { table: 'Игровой стол', result: 'Итог игры', off: 'Скрыть HUD' }
+
 export function Studio({
   event,
   games,
+  fixtures,
 }: {
   event: Competition
   games: GameSummary[]
+  fixtures?: Fixture[]
 }) {
-  const [id, setId] = useState(games[0]?.id ?? '')
-  const [scene, setScene] = useState('table')
+  const [slot, setSlot] = useState(0)
+  const index = new Map(games.map((g) => [g.id, g]))
+  const matches: Match[] = fixtures
+    ? fixtures
+        .filter((f) => !index.get(f.ID)?.excluded)
+        .map((f) => ({
+          id: f.ID,
+          round: f.Round,
+          table: f.Table,
+          number: index.get(f.ID)?.number,
+          finished: f.Finished,
+        }))
+        .sort((a, b) => a.round - b.round || a.table - b.table)
+    : games
+        .filter((g) => !g.excluded)
+        .map((g) => ({ ...g, finished: !!g.outcome }))
+  const tables = [...new Set(matches.map((g) => g.table).filter(Boolean))].sort(
+    (a, b) => a - b,
+  )
+  const channel = tables.includes(slot) ? slot : 0
+  return (
+    <section className="studio">
+      {fixtures && (
+        <div className="studio-controls app-panel">
+          <b className="hud-title">
+            <Radio size={18} />
+            Источник OBS
+          </b>
+          <select
+            aria-label="Источник OBS"
+            value={channel}
+            onChange={(ev) => setSlot(Number(ev.target.value))}
+          >
+            <option value={0}>Общий эфир</option>
+            {tables.map((t) => (
+              <option key={t} value={t}>
+                Стол {t}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+      <Channel
+        key={event.id + ':' + channel}
+        event={event}
+        slot={channel}
+        games={matches.filter((g) => !channel || g.table === channel)}
+      />
+    </section>
+  )
+}
+
+function Channel({
+  event,
+  slot,
+  games,
+}: {
+  event: Competition
+  slot: number
+  games: Match[]
+}) {
+  const [selectedId, setId] = useState('')
+  const [scene, setScene] = useState<Scene>('table')
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
+  const [draft, setDraft] = useState<HUD>()
   const cache = useQueryClient()
-  const selected = games.find((g) => g.id === id)
-  const ready =
-    scene === 'off' ||
-    Boolean(selected && (scene !== 'result' || selected.outcome))
-  const key = ['live', event.id]
+  const key = ['live', event.id, slot]
+  async function request(
+    action: string,
+    signal?: AbortSignal,
+    settings?: HUD,
+    gameId = '',
+    stage: Scene | 'off' = 'off',
+  ) {
+    const res = await client.POST('/api/v1/studio', {
+      body: {
+        eventId: event.id,
+        action,
+        channel: slot,
+        gameId,
+        scene: stage,
+        settings: settings as Record<string, never> | undefined,
+      },
+      signal,
+    })
+    if (!res.response.ok) throw Error('Сцена недоступна')
+    return schema.parse(res.data?.data)
+  }
   const live = useQuery({
     queryKey: key,
-    queryFn: ({ signal }) => request(event.id, 'read', '', 'off', signal),
+    queryFn: ({ signal }) => request('read', signal),
     retry: false,
-    refetchInterval: 2500,
+    refetchInterval: 2000,
+    staleTime: 0,
   })
-  const preview = useQuery({
-    queryKey: ['preview', event.id, id, scene],
-    queryFn: ({ signal }) => request(event.id, 'preview', id, scene, signal),
+  const state = live.data
+  const selected =
+    games.find((g) => g.id === (selectedId || state?.gameId)) ??
+    games.find((g) => !g.finished) ??
+    games[0]
+  const id = scene === 'standings' ? '' : (selected?.id ?? '')
+  const blocked = !!state?.hidden && scene !== 'table'
+  const ready =
+    !!state &&
+    !blocked &&
+    (scene === 'standings' ||
+      (!!selected && (scene === 'table' || selected.finished)))
+  const preview = useQuery<Frame>({
+    queryKey: ['preview', event.id, slot, id, scene, state?.settings, draft],
+    placeholderData: (previous, query) =>
+      query?.queryKey[3] === id && query.queryKey[4] === scene
+        ? previous
+        : undefined,
+    queryFn: ({ signal }) => request('preview', signal, draft, id, scene),
     enabled: ready,
     retry: false,
     refetchInterval: 1500,
+    gcTime: 1000,
   })
-  const url = live.data?.token
-    ? location.origin + '/obs#' + live.data.token
-    : ''
-  async function action(kind: string) {
+  if (live.isError)
+    return <p role="alert">Нет доступа к эфиру или сервер недоступен.</p>
+  if (!state) return <p role="status">Загрузка…</p>
+  const url = location.origin + '/obs#' + state.token
+  async function action(
+    kind: 'take' | 'rotate' | 'settings' | 'hide',
+    settings?: HUD,
+  ) {
     if (
       kind === 'rotate' &&
       !confirm('Заменить ссылку? Старый источник OBS перестанет работать.')
@@ -161,14 +201,23 @@ export function Studio({
     setMessage('')
     try {
       await cache.cancelQueries({ queryKey: key })
-      const state = await request(event.id, kind, id, scene)
-      cache.setQueryData(key, state)
+      const next = await request(
+        kind === 'hide' ? 'take' : kind,
+        undefined,
+        settings,
+        id,
+        kind === 'take' ? scene : 'off',
+      )
+      cache.setQueryData(key, next)
+      if (kind === 'settings') setDraft(undefined)
       setMessage(
-        kind === 'rotate'
-          ? 'Ссылка заменена'
-          : scene === 'off'
-            ? 'HUD скрыт'
-            : 'Сцена в эфире',
+        next.token !== state?.token
+          ? 'Ссылка изменена. Обновите источник в OBS.'
+          : kind === 'settings'
+            ? 'Настройки сохранены'
+            : kind === 'hide'
+              ? 'Эфир скрыт'
+              : 'Сцена в эфире',
       )
     } catch {
       setMessage('Не удалось изменить эфир')
@@ -176,20 +225,20 @@ export function Studio({
       setBusy(false)
     }
   }
-  if (live.isError)
-    return <p role="alert">Нет доступа к эфиру или сервер недоступен.</p>
+  const pages = Math.ceil((preview.data?.standings?.length ?? 0) / 12)
+  const page = Math.min(state.settings.page, pages)
   return (
-    <section className="studio">
+    <>
       <div className="studio-panels">
         <div>
           <h3>Предпросмотр</h3>
           <div className="studio-screen">
-            {ready && preview.data && scene !== 'off' ? (
-              <Overlay data={preview.data} />
+            {ready && preview.data && !preview.isError ? (
+              <Monitor title="Предпросмотр HUD" data={preview.data} />
             ) : (
               <span>
-                {scene === 'off'
-                  ? 'Прозрачный экран'
+                {blocked
+                  ? 'Результаты скрыты'
                   : !games.length
                     ? 'Опубликуйте рассадку'
                     : !ready
@@ -203,60 +252,118 @@ export function Studio({
         </div>
         <div>
           <h3>
-            <i /> Эфир
+            {state.scene !== 'off' && <i />}Эфир{' '}
+            <small>
+              {state.settings.mode === 'hall' ? 'Зал' : 'Зрительский'}
+              {state.scene !== 'off' && ' · ' + scenes[state.scene]}
+              {state.table > 0 && ' · Стол ' + state.table}
+            </small>
           </h3>
           <div className="studio-screen">
-            {live.data && live.data.scene !== 'off' ? (
-              <Overlay data={live.data} />
-            ) : (
+            {state.scene === 'off' ? (
               <span>HUD скрыт</span>
+            ) : (
+              <Monitor title="Эфир HUD" data={state} />
             )}
           </div>
         </div>
       </div>
       <div className="studio-controls app-panel">
-        <select
-          aria-label="Игра для эфира"
-          value={id}
-          onChange={(ev) => {
-            setId(ev.target.value)
-            setScene('table')
-            setMessage('')
-          }}
-        >
-          {games.map((g) => (
-            <option key={g.id} value={g.id}>
-              Тур {g.round} · Стол {g.table} · Игра {g.number}
-            </option>
-          ))}
-        </select>
-        {Object.entries(scenes).map(([v, label]) => (
-          <button
-            type="button"
-            className="dir-edit"
-            aria-pressed={v === scene}
-            key={v}
-            onClick={() => {
-              setScene(v)
+        {scene !== 'standings' && (
+          <select
+            aria-label="Игра для эфира"
+            disabled={!games.length}
+            value={id}
+            onChange={(ev) => {
+              setId(ev.target.value)
               setMessage('')
             }}
           >
-            {label}
-          </button>
-        ))}
+            {games.map((g) => (
+              <option key={g.id} value={g.id}>
+                {[
+                  g.round && 'Тур ' + g.round,
+                  g.table && 'Стол ' + g.table,
+                  g.number && 'Игра ' + g.number,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </option>
+            ))}
+          </select>
+        )}
+        {(Object.keys(scenes) as Scene[])
+          .filter((s) => s !== 'standings' || event.kind === 'tournaments')
+          .map((s) => (
+            <button
+              type="button"
+              className="dir-edit"
+              aria-pressed={scene === s}
+              key={s}
+              onClick={() => {
+                setScene(s)
+                setMessage('')
+              }}
+            >
+              {scenes[s]}
+            </button>
+          ))}
         <Button
           className="app-primary"
-          disabled={busy || !ready || !preview.data || preview.isError}
+          disabled={
+            busy || !!draft || !ready || !preview.data || preview.isError
+          }
           onClick={() => action('take')}
         >
           В эфир
         </Button>
-      </div>
-      <div className="studio-controls">
-        <b>OBS · Браузер · 1920 × 1080</b>
         <button
           className="dir-edit"
-          disabled={!url}
+          disabled={busy || state.scene === 'off'}
+          onClick={() => action('hide')}
+        >
+          <EyeOff size={16} />
+          Скрыть HUD
+        </button>
+        {scene === 'standings' && pages > 1 && (
+          <select
+            aria-label="Страница таблицы"
+            disabled={busy || !!draft}
+            value={page}
+            onChange={(ev) =>
+              action('settings', {
+                ...state.settings,
+                page: Number(ev.target.value),
+              })
+            }
+          >
+            {Array.from({ length: pages }, (_, i) => (
+              <option key={i} value={i + 1}>
+                Страница {i + 1} из {pages}
+              </option>
+            ))}
+          </select>
+        )}
+      </div>
+      <div className="studio-controls">
+        <button
+          className="dir-edit"
+          aria-expanded={!!draft}
+          disabled={busy}
+          onClick={() => setDraft(draft ? undefined : state.settings)}
+        >
+          <SlidersHorizontal size={16} />
+          Настройки HUD
+        </button>
+        <b>OBS · 1920 × 1080</b>
+        <input
+          aria-label="Адрес OBS"
+          readOnly
+          value={url}
+          onFocus={(ev) => ev.currentTarget.select()}
+        />
+        <button
+          className="dir-edit"
           onClick={async () => {
             try {
               await navigator.clipboard.writeText(url)
@@ -275,14 +382,20 @@ export function Studio({
         >
           Заменить ссылку
         </button>
-        <input
-          aria-label="Адрес OBS"
-          readOnly
-          value={url}
-          onFocus={(ev) => ev.currentTarget.select()}
-        />
       </div>
       <p role="status">{message}</p>
-    </section>
+      {draft && (
+        <HudSettings
+          id={event.id}
+          slot={slot}
+          draft={draft}
+          update={setDraft}
+          busy={busy}
+          cancel={() => setDraft(undefined)}
+          changedMode={state.settings.mode !== draft.mode}
+          save={() => action('settings', draft)}
+        />
+      )}
+    </>
   )
 }

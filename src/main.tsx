@@ -1,6 +1,13 @@
-import { AuthPage, useAccount } from './features/access/account'
-import { Obs } from './features/access/studio'
-import { lazy, StrictMode, Suspense, useEffect, useState } from 'react'
+import { useAccount } from './features/access/account'
+import {
+  Component,
+  lazy,
+  StrictMode,
+  Suspense,
+  useEffect,
+  useState,
+  type ReactNode,
+} from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   GameApiError,
@@ -11,8 +18,12 @@ import {
 } from './features/games/game-api'
 import { HomePage } from './features/games/home-page'
 import './theme.css'
+import './section-banner.css'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import './features/directory/directory.css'
+const AuthPage = lazy(async () => ({
+  default: (await import('./features/access/auth-page')).AuthPage,
+}))
 const DirectoryPage = lazy(() => import('./features/directory/directory-page'))
 const queries = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 15000 } },
@@ -24,7 +35,7 @@ const judgeRoute = /^\/judge(?:\/([a-z0-9-]+))?\/?$/.exec(
 )
 
 function JudgeRoute({ id }: { id?: string }) {
-  const { judge, admin, referee } = useAccount()
+  const { judge, admin, referee, permissions } = useAccount()
   const [saved, setSaved] = useState<SavedGame | null>()
   const [error, setError] = useState('')
 
@@ -36,7 +47,7 @@ function JudgeRoute({ id }: { id?: string }) {
         let selected = id
         if (!selected) {
           const records = (await listSavedGames(request.signal)).filter(
-            (g) => judge[g.eventId] || referee[g.eventId] === g.table,
+            (g) => g.canEdit,
           )
           selected = (records.find((game) => !game.outcome) ?? records[0])?.id
           if (!selected) {
@@ -61,12 +72,15 @@ function JudgeRoute({ id }: { id?: string }) {
 
     void open()
     return () => request.abort()
-  }, [id, judge, referee])
+  }, [id])
 
   if (
     !admin &&
     saved?.game.eventId &&
     !judge[saved.game.eventId] &&
+    !permissions[saved.game.eventId]?.some((key) =>
+      ['play', 'own', 'edit'].includes(key),
+    ) &&
     referee[saved.game.eventId] !== saved.game.table
   )
     return <HomePage />
@@ -88,11 +102,33 @@ function JudgeRoute({ id }: { id?: string }) {
         Загрузка игры…
       </p>
     )
-  return (
-    <Suspense fallback={null}>
-      <JudgePage saved={saved} />
-    </Suspense>
-  )
+  return <JudgePage saved={saved} />
+}
+
+// A tab left open across a deployment may ask for a chunk from an older build.
+// Wait for an explicit reload instead of interrupting the judge with a retry loop.
+class PageBoundary extends Component<{ children: ReactNode }> {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  render() {
+    if (!this.state.failed) return this.props.children
+    return (
+      <main className="app-shell">
+        <section className="dir-empty" role="alert">
+          <p>Не удалось открыть страницу.</p>
+          <button
+            type="button"
+            className="app-primary mt-4"
+            onClick={() => location.reload()}
+          >
+            Обновить страницу
+          </button>
+        </section>
+      </main>
+    )
+  }
 }
 
 const root = document.getElementById('root')
@@ -101,19 +137,19 @@ if (!root) throw new Error('Root element is missing')
 createRoot(root).render(
   <StrictMode>
     <QueryClientProvider client={queries}>
-      {window.location.pathname === '/obs' ? (
-        <Obs />
-      ) : ['/login', '/register'].includes(window.location.pathname) ? (
-        <AuthPage />
-      ) : judgeRoute ? (
-        <JudgeRoute id={judgeRoute[1]} />
-      ) : window.location.pathname === '/' ? (
-        <HomePage />
-      ) : (
+      <PageBoundary>
         <Suspense fallback={<p role="status">Загрузка…</p>}>
-          <DirectoryPage />
+          {['/login', '/register'].includes(window.location.pathname) ? (
+            <AuthPage />
+          ) : judgeRoute ? (
+            <JudgeRoute id={judgeRoute[1]} />
+          ) : window.location.pathname === '/' ? (
+            <HomePage />
+          ) : (
+            <DirectoryPage />
+          )}
         </Suspense>
-      )}
+      </PageBoundary>
     </QueryClientProvider>
   </StrictMode>,
 )

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="230" viewBox="0 0 960 230">
+<defs>
+<linearGradient id="band" x1="0%" y1="0%" x2="100%" y2="0%">
+<stop offset="0" stop-color="#558db1"/>
+<stop offset="0.5" stop-color="#acf0ff"/>
+<stop offset="1" stop-color="#5bb9f9"/>
+</linearGradient>
+<linearGradient id="rim" x1="0%" y1="10%" x2="96%" y2="55%">
+<stop offset="0" stop-color="#97e3ff"/>
+<stop offset="0.5" stop-color="#366591"/>
+<stop offset="1" stop-color="#102137"/>
+</linearGradient>
+<linearGradient id="lapel" x1="0%" y1="0%" x2="90%" y2="90%">
+<stop offset="0" stop-color="#315c84"/>
+<stop offset="0.5" stop-color="#1b3655"/>
+<stop offset="1" stop-color="#0b172b"/>
+</linearGradient>
+</defs>
+<path fill="url(#lapel)" d="M470 230L733 0H830L566 230Z" opacity=".37"/>
+<path fill="#213f60" d="M864 0H960V63L768 230H598Z" opacity=".38"/>
+<g transform="translate(22 0)">
+<path d="M488 244L594 189L650 172L662 140L762 118L786 159L914 194L949 240" fill="#070f1c"/>
+<path d="M626 181L648 130L697 180L712 248H689Z" fill="url(#lapel)"/>
+<path d="M595 191L651 174L685 230L630 207L653 202Z" fill="#30557b"/>
+<path d="M708 167L798 119L790 173L771 180L789 189L713 242Z" fill="url(#lapel)"/>
+<path d="M747 128L696 166L705 222L736 170Z" fill="url(#band)"/>
+<path d="M675 160L701 175L695 196L689 219Z" fill="#609ec6"/>
+<path d="M644 91L663 138L701 170L721 161L762 123L772 82Z" fill="#070f1c"/>
+<path d="M649 106L687 121L686 133L669 132L678 141L685 158L660 137Z" fill="url(#band)"/>
+<path d="M691 175L714 172L707 184L721 237H696L702 185Z" fill="#070f1c"/>
+<g transform="rotate(-12 697 99)">
+<path d="M589 100L631 91L651 39Q655 25 668 27L696 34Q702 36 713 34L745 27Q755 25 759 34L775 91L830 101Q701 134 584 103Z" fill="#070f1c"/>
+<path d="M640 71Q696 84 768 70L774 91Q699 101 632 91Z" fill="url(#band)"/>
+<path d="M653 36Q657 22 671 27L698 33L670 31Q659 30 653 42L634 87Z" fill="#80d3f8"/>
+<path d="M562 100Q577 90 635 89Q695 101 771 89L842 99Q850 102 833 105Q695 137 565 106Q552 104 562 100Z" fill="#070f1c"/>
+<path d="M562 100Q588 87 635 89L624 92Q595 93 562 100M562 105Q684 129 842 102Q711 136 562 105" fill="url(#rim)"/>
+</g>
+</g>
+</svg>

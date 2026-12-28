@@ -1,0 +1,243 @@
+.auth-page {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 32px 26px;
+  background:
+    radial-gradient(ellipse at 50% 10%, #192434, transparent 58%),
+    linear-gradient(155deg, #10151e, #0b0d12 73%);
+}
+.auth-panel {
+  display: grid;
+  grid-template-columns: 45% minmax(0, 1fr);
+  width: min(100%, 914px);
+  min-height: 540px;
+  color: #edf2fa;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  overflow: hidden;
+  background: linear-gradient(140deg, #1b212c, #141821);
+  box-shadow: 0 22px 65px #0307134a;
+}
+.auth-poster {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  border-right: 1px solid #ffffff13;
+  background: #0b182b url('../../assets/banners/login.svg') center bottom /
+    cover no-repeat;
+}
+.auth-poster[data-art='players'] {
+  background-image: url('../../assets/banners/register.svg');
+}
+.auth-poster .app-brand {
+  width: 99px;
+  margin-top: 32px;
+}
+.auth-form {
+  margin: auto;
+  width: min(79%, 360px);
+  padding: 36px 0;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.auth-form h1 {
+  font-size: 34px;
+  line-height: 1.15;
+  letter-spacing: -0.043em;
+  font-weight: 720;
+  margin-bottom: 32px;
+}
+.auth-form h1:has(+ .auth-steps) {
+  font-size: 31px;
+  margin-bottom: 18px;
+}
+.auth-form button:not(:disabled),
+.auth-form summary {
+  cursor: pointer;
+}
+.auth-form button:focus-visible,
+.auth-form summary:focus-visible,
+.auth-switch a:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+.auth-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.auth-steps button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted-foreground);
+  padding-bottom: 10px;
+  border-bottom: 2px solid #303949;
+  font-weight: 600;
+}
+.auth-steps span {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 12px;
+  background: #262f40;
+}
+.auth-steps button[aria-current] {
+  color: var(--primary);
+  border-color: currentColor;
+}
+.auth-steps [aria-current] span {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.auth-form fieldset:not([hidden]) {
+  display: grid;
+  min-width: 0;
+  gap: 18px;
+}
+.auth-field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  color: #dce4ef;
+  font-weight: 600;
+}
+.auth-field input {
+  height: 48px;
+  width: 100%;
+  padding: 0 14px;
+  font-size: 15px;
+}
+.auth-password {
+  position: relative;
+}
+.auth-password input {
+  padding-right: 48px;
+}
+.auth-password input::-ms-reveal {
+  display: none;
+}
+.auth-password button {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  right: 3px;
+  top: 3px;
+  width: 42px;
+  height: 42px;
+  border-radius: 8px;
+  color: #92a2ba;
+}
+.auth-form small,
+.auth-form summary {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.auth-form small {
+  margin-top: -10px;
+}
+.auth-form summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+}
+.auth-form details[open] svg {
+  transform: rotate(90deg);
+}
+.auth-form details label {
+  margin-top: 12px;
+}
+.auth-form [role='alert'] {
+  margin-top: 16px;
+  color: #ff9797;
+  overflow-wrap: anywhere;
+}
+.auth-form .app-primary {
+  margin-top: 27px;
+  width: 100%;
+  min-height: 48px;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.auth-switch {
+  margin-top: 25px;
+  text-align: center;
+  color: #a8b4c6;
+}
+.auth-switch a {
+  color: var(--primary);
+  font-weight: 600;
+}
+.auth-switch a:hover {
+  text-decoration: underline;
+}
+.auth-steps button:not([aria-current]):hover,
+.auth-password button:hover,
+.auth-form summary:hover {
+  color: white;
+}
+@media (max-width: 760px) {
+  .auth-page {
+    padding: 22px 16px;
+  }
+  .auth-panel {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    width: min(440px, 100%);
+  }
+  .auth-panel .auth-poster {
+    justify-content: flex-start;
+    align-items: center;
+    height: clamp(112px, 35vw, 134px);
+    border-right: none;
+    border-bottom: 1px solid #ffffff20;
+    background:
+      var(--art, url('../../assets/banners/clubs.svg')) right bottom / auto
+        min(92%, 44vw) no-repeat,
+      linear-gradient(119deg, #12273e, #285278);
+  }
+  .auth-poster .app-brand {
+    width: clamp(68px, 22vw, 86px);
+    margin: 0 0 0 6%;
+  }
+  .auth-form {
+    padding: clamp(18px, 6.4vw, 25px);
+    width: 100%;
+  }
+  .auth-form h1,
+  .auth-form h1:has(+ .auth-steps) {
+    font-size: 27px;
+    margin-bottom: 21px;
+  }
+  .auth-field input {
+    font-size: 16px;
+  }
+}
+@media (max-width: 375px) {
+  .auth-page {
+    padding: 14px 10px;
+  }
+  .auth-form {
+    padding: 19px 16px;
+  }
+  .auth-steps button,
+  .auth-switch {
+    font-size: 13px;
+  }
+  .auth-steps button {
+    gap: 5px;
+  }
+  .auth-panel .auth-poster {
+    background-size:
+      auto 30vw,
+      cover;
+  }
+}

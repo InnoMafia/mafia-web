@@ -1,132 +1,116 @@
-.staff {
-  width: min(100%, 800px);
-  margin: 24px auto;
-  display: grid;
-  gap: 24px;
-  grid-template-columns: minmax(0, 1fr);
+.applications {
+  padding: 0 clamp(16px, 2.4vw, 28px);
+  --catalog-muted: var(--steel);
 }
-.staff table {
-  table-layout: fixed;
-  width: 100%;
-  border-collapse: collapse;
-  text-align: center;
-  background: #101115;
+.applications :is(header, h2, li, a, button),
+.application-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
-.staff th,
-.staff td {
-  border: 1px solid #ffffff20;
-  height: 60px;
-  padding: 6px;
+.applications header,
+.applications li {
+  justify-content: space-between;
+  padding: 18px 0;
+}
+.applications header {
+  flex-wrap: wrap;
+}
+.applications h2 {
+  font-size: clamp(18px, 2vw, 22px);
+  font-weight: 750;
+  letter-spacing: -0.03em;
+}
+.applications h2 span {
+  font-size: 14px;
+  color: var(--primary);
+  background: var(--tint);
+  border-radius: 9px;
+  padding: 3px 9px;
+}
+.applications .catalog-search {
+  flex: 0 1 320px;
+  height: 40px;
+}
+.applications li,
+.applications-empty {
+  border-top: 1px solid var(--border);
+}
+.applications a {
+  min-width: 0;
   overflow-wrap: anywhere;
+  gap: 15px;
 }
-.staff th {
-  background: #17181e;
-  font-size: 16px;
-}
-.staff th:first-child {
-  width: 11%;
-}
-.staff th:last-child {
-  width: clamp(110px, 29%, 240px);
-}
-.staff .staff-person {
+.applications strong {
   color: var(--foreground);
-  font-weight: 600;
 }
-.staff-person small,
-.staff td > small {
+.applications a:hover strong {
+  color: var(--primary);
+}
+.applications small {
   display: block;
+  color: var(--primary);
+  font-size: 14px;
+  margin-top: 3px;
 }
-.staff table button {
-  display: inline-grid;
-  place-items: center;
-  vertical-align: middle;
-  border: 1px solid;
-  border-radius: 8px;
-  width: 46px;
-  height: 44px;
-  background: linear-gradient(#ffffff16, #ffffff02);
+.application-actions {
+  gap: 8px;
+}
+.application-actions button {
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 8px 15px;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 650;
   cursor: pointer;
 }
-.staff table button svg {
-  width: 20px;
-  height: 20px;
+.application-actions svg {
+  width: 17px;
+  height: 17px;
 }
-.staff-positive {
-  color: #a7db54;
+.application-actions button:disabled {
+  opacity: 0.55;
+  cursor: wait;
 }
-.staff-negative {
-  color: #ff6269;
+.application-decline {
+  color: var(--steel);
+  border: 1px solid var(--border);
 }
-.staff table button:hover {
-  background: #ffffff20;
+.application-decline:enabled:hover {
+  color: #ffa3a7;
+  background: #ff797914;
 }
-.staff button:disabled {
-  opacity: 0.5;
+.applications-empty {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  color: var(--steel);
+  padding: 46px 0;
 }
-.staff-decision {
-  display: flex;
-  justify-content: center;
-  gap: 6px;
+.applications-empty svg {
+  width: 30px;
+  height: 30px;
+  color: var(--primary);
 }
-.staff-options {
-  max-height: 46dvh;
-  overflow: auto;
-}
-.staff-options button {
-  display: flex;
-  justify-content: space-between;
-  text-align: left;
-  align-items: center;
-  width: 100%;
-  gap: 8px;
-  padding: 12px;
-  border-bottom: 1px solid var(--border);
-  overflow-wrap: anywhere;
-}
-.staff-options button:hover {
-  background: var(--tint);
-}
-.staff-options svg {
-  flex: none;
-  color: #a7db54;
-}
-.staff-search {
-  position: relative;
-}
-.staff-search svg {
-  position: absolute;
-  left: 12px;
-  top: 14px;
-}
-.staff .staff-search input[type='search'] {
-  padding-left: 38px;
-}
-.dir-tabs.staff-tabs {
-  justify-content: center;
-  gap: 6px;
-  flex-wrap: wrap;
-  border: 0;
-  padding: 6px;
-  background: linear-gradient(#ffffff0e, transparent);
-  border-radius: 12px;
-}
-.staff-tabs a {
-  padding: 10px 15px;
-  border: 0;
-  border-radius: 8px;
-}
-.staff-tabs a[aria-current] {
-  background: #514d79;
-  color: #eeeaff;
-}
-@media (max-width: 600px) {
-  .staff-tabs a {
-    padding: 8px;
-    font-size: 13px;
+@media (max-width: 680px) {
+  .applications li {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 16px;
   }
-  .staff table button {
-    width: 40px;
-    height: 40px;
+  .applications .catalog-search {
+    flex-basis: 100%;
+  }
+  .application-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .application-actions button {
+    min-width: 0;
+    padding-inline: 5px;
+    font-size: 13px;
+    gap: 5px;
   }
 }

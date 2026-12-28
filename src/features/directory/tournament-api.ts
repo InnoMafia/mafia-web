@@ -15,7 +15,7 @@ export type Member = {
   Paid: boolean
   DQ: boolean
 }
-export type Pair = { A: string; B: string; Soft: boolean }
+type Pair = { A: string; B: string; Soft: boolean }
 export type Stream = { Day: number; Table: number; URL: string }
 export type Settings = {
   Head: string
@@ -34,6 +34,7 @@ export type Settings = {
   Cost: number
   Private: boolean
   Teams: boolean
+  CiEnabled: boolean
   Test: boolean
   Hidden: boolean
   Streams: Stream[]
@@ -112,7 +113,7 @@ export function identify(d: Directory, token: string) {
       p.name.toLowerCase() === key || '@' + p.alias === key || p.alias === key,
   )
   if (found.length !== 1)
-    throw Error('Укажите уникальный @alias для «' + token + '»')
+    throw Error('Укажите уникальный @алиас для «' + token + '»')
   return found[0].id
 }
 export function member(ID: string): Member {

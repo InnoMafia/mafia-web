@@ -1,0 +1,563 @@
+.profile-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(320px, 1fr);
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.profile-id:only-child {
+  grid-column: 1 / -1;
+}
+.profile-clubs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.profile-id,
+.club-meta,
+.club-social,
+.club-social a,
+.role-head,
+.role-record,
+.profile-period {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.profile-id {
+  min-width: 0;
+  gap: 18px;
+  min-height: clamp(150px, 13.2vw, 178px);
+  padding: 22px 24px;
+}
+.profile-id.section-banner {
+  container-type: inline-size;
+  --art-height: 21cqw;
+}
+.section-banner.profile-id .profile-text {
+  margin-right: 40cqw;
+}
+.profile-id[data-art='tournaments'] {
+  --art-height: 19cqw;
+}
+.profile-id[data-art='don'],
+.profile-id[data-art='games'] {
+  --art-height: 24cqw;
+}
+.profile-id.section-banner h1 {
+  font-size: clamp(22px, 3.8cqw, 31px);
+}
+.profile-id.section-banner .club-meta {
+  color: #b0c1d6;
+}
+.profile-id.section-banner .club-description {
+  font-size: 14px;
+  line-height: 1.45;
+}
+@container (max-width:540px) {
+  .profile-id.section-banner > :is(.dir-icon, .club-mark, .event-mark) {
+    width: 46px;
+    height: 46px;
+    font-size: 20px;
+    border-radius: 12px;
+  }
+  .profile-id.section-banner h1 {
+    font-size: clamp(18px, 6cqw, 22px);
+  }
+  .profile-id.section-banner .club-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    font-size: 12px;
+    gap: 2px;
+  }
+  .profile-id.section-banner .club-meta > span + span::before {
+    content: none;
+  }
+  .profile-id.section-banner .profile-text {
+    margin-right: 35cqw;
+  }
+}
+.profile-head h1 {
+  font-size: clamp(23px, 3vw, 30px);
+  letter-spacing: -0.035em;
+}
+.profile-text {
+  flex: 1;
+  min-width: 0;
+}
+.profile-id > .dir-edit {
+  margin-left: auto;
+}
+.profile-id > :is(.dir-icon, .club-mark, .event-mark) {
+  width: 76px;
+  height: 76px;
+  font-size: 31px;
+  box-shadow:
+    0 0 0 4px #172333,
+    0 0 0 5px #7dd3fc42;
+}
+.club-meta {
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 6px;
+  color: var(--muted-foreground);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.club-meta .club-alias {
+  font-size: inherit;
+}
+.club-meta > span + span:before {
+  content: '·';
+  margin-right: 10px;
+}
+.profile-overall,
+.profile-roles,
+.club-collections {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.profile-overall {
+  padding: 20px 0;
+}
+.profile-overall div {
+  padding: 0 25px;
+}
+.profile-overall div + div {
+  border-left: 1px solid var(--border);
+}
+.profile-overall dt,
+.role-record {
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.profile-overall dd {
+  margin-top: 4px;
+  font-size: clamp(23px, 2.4vw, 30px);
+  font-weight: 720;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.profile-overall div:nth-child(3) dd {
+  color: var(--primary);
+}
+.profile-overall div:nth-child(2) dd {
+  color: #86dcb7;
+}
+.profile-roles {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+.game-role,
+.profile-role {
+  --tone: #ff8e90;
+}
+.profile-role {
+  padding: 18px 19px 16px;
+  background:
+    radial-gradient(
+      ellipse at 8% -32%,
+      color-mix(in srgb, var(--tone) 11%, transparent),
+      transparent 66%
+    ),
+    #15181e;
+  align-content: start;
+}
+:is(.profile-role, .game-role)[data-role='don'] {
+  --tone: #c79aff;
+}
+:is(.profile-role, .game-role)[data-role='mafia'] {
+  --tone: #acc4dd;
+}
+:is(.profile-role, .game-role)[data-role='sheriff'] {
+  --tone: #f8ce59;
+}
+.role-head {
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.role-head small {
+  margin-left: auto;
+  font-size: 13px;
+  letter-spacing: 0;
+}
+.role-head > span {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--tone) 12%, transparent);
+  color: var(--tone);
+  border-radius: 10px;
+}
+.role-head img,
+.role-head svg {
+  width: 23px;
+  height: 23px;
+  object-fit: contain;
+}
+.role-gauge {
+  text-align: center;
+  width: min(132px, 100%);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  position: relative;
+  margin: 15px auto 19px;
+}
+.role-gauge svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+.role-gauge circle {
+  fill: none;
+  stroke: #ffffff0e;
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+.role-gauge circle + circle {
+  stroke: var(--tone);
+}
+.role-gauge b {
+  font-size: 24px;
+  letter-spacing: -0.04em;
+}
+.role-record {
+  justify-content: center;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.role-record b {
+  font-size: 15px;
+}
+.role-wins {
+  color: #86dcb7;
+}
+.role-losses {
+  color: #ff969a;
+}
+.club-description {
+  margin-top: 12px;
+}
+.club-description {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.65;
+  color: #c1cada;
+  font-size: 15px;
+}
+.club-social a:first-child svg {
+  color: var(--primary);
+}
+.club-social {
+  flex-wrap: wrap;
+}
+.club-social a {
+  background: var(--surface);
+  gap: 8px;
+  border-radius: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  font-size: 14px;
+  font-weight: 600;
+}
+.club-collections {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 275px), 1fr));
+  gap: 18px;
+  margin: 18px 0;
+}
+.club-collections .deck-panel {
+  display: flex;
+  flex-direction: column;
+}
+.club-collections .deck-line {
+  min-height: 80px;
+}
+.dir-content .club-collections a:hover {
+  text-decoration: none;
+}
+.club-collections .deck-icon {
+  width: 40px;
+  height: 40px;
+}
+.club-collections .deck-line small {
+  margin-top: 3px;
+  white-space: pre-wrap;
+}
+.club-collections .deck-line .club-event-counts,
+.club-event-counts > span {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.club-event-counts > span {
+  gap: 6px;
+}
+.club-collections .deck-line .club-event-counts:empty,
+.club-facts:empty {
+  display: none;
+}
+.club-event-counts b {
+  font-weight: 600;
+}
+.club-count {
+  padding: 3px 9px;
+  border-radius: 7px;
+  font-size: 12px;
+  background: #ffffff0b;
+}
+@media (max-width: 1110px) {
+  .profile-role {
+    padding: 14px;
+  }
+  .role-head {
+    gap: 7px;
+    font-size: 15px;
+  }
+  .profile-overall div {
+    padding-inline: 16px;
+  }
+  .profile-id {
+    padding: 20px;
+  }
+}
+@media (max-width: 920px) {
+  .profile-head,
+  .club-collections {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 15px;
+  }
+  .profile-id {
+    min-height: 140px;
+  }
+  .profile-roles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .club-collections .deck-line {
+    min-height: 66px;
+  }
+}
+@media (max-width: 640px) {
+  .profile-head {
+    gap: 10px;
+  }
+  .profile-id {
+    padding: 16px;
+    gap: 12px;
+  }
+  .profile-id > :is(.dir-icon, .club-mark, .event-mark) {
+    width: 59px;
+    height: 59px;
+  }
+  .profile-overall {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 15px 0;
+    padding: 14px 0;
+  }
+  .profile-overall div {
+    grid-column: span 2;
+    padding-inline: 12px;
+  }
+  .profile-overall div:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+  .profile-overall div:nth-child(4) {
+    border: none;
+  }
+  .profile-overall dt {
+    font-size: 12px;
+  }
+  .profile-period {
+    width: 100%;
+  }
+  .profile-period button {
+    flex: 1;
+    padding: 5px;
+  }
+  .profile-role {
+    padding: 12px 10px;
+  }
+  .role-head {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .profile-roles:has(.role-record) .role-head {
+    align-content: flex-start;
+    min-height: 49px;
+  }
+  .role-head small {
+    width: 100%;
+    text-align: left;
+    font-size: 12px;
+  }
+  .role-head > span {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+  }
+  .role-head img,
+  .role-head svg {
+    width: 18px;
+    height: 18px;
+  }
+  .role-gauge {
+    width: min(107px, 100%);
+    margin: 5px auto 11px;
+  }
+  .role-gauge b {
+    font-size: 20px;
+  }
+  .role-record {
+    font-size: 11px;
+    padding-top: 9px;
+  }
+  .profile-id[data-art='clubs'] {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px 12px;
+    align-content: center;
+    min-height: 180px;
+    --art-height: 25cqw;
+  }
+  .profile-id[data-art='clubs'] .profile-text {
+    display: contents;
+  }
+  .profile-id[data-art='clubs'] .club-meta,
+  .profile-id[data-art='clubs'] .club-description {
+    grid-column: 1/-1;
+    max-width: 52%;
+    margin-top: 0;
+  }
+  .club-description {
+    font-size: 14px;
+  }
+  .club-meta {
+    font-size: 12px;
+  }
+}
+@media (max-width: 640px) {
+  .profile-id > .dir-edit {
+    height: 40px;
+    width: 40px;
+    padding: 0;
+  }
+  .profile-id > .dir-edit span {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+}
+
+.profile-competitions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.profile-competitions > :only-child {
+  grid-column: 1/-1;
+}
+.profile-all {
+  color: var(--primary);
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+  font-size: 13px;
+}
+.profile-competitions .profile-event {
+  gap: 14px;
+  padding: 14px 20px;
+  min-height: 76px;
+}
+.profile-event .event-mark {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+.profile-event-title {
+  flex: 1;
+  min-width: 0;
+}
+.profile-event-title b {
+  display: block;
+  letter-spacing: -0.015em;
+  font-size: 16px;
+  line-height: 1.25;
+  font-weight: 690;
+}
+.profile-event:hover .profile-event-title b,
+.profile-event time {
+  color: var(--primary);
+}
+.profile-event .club-alias,
+.profile-event .deck-value small {
+  display: block;
+  margin-top: 3px;
+}
+.profile-event .deck-value {
+  max-width: 40%;
+  margin-left: 0;
+}
+.profile-event time {
+  font-weight: 650;
+}
+.profile-event > svg {
+  margin: 0;
+  color: var(--steel);
+}
+@media (max-width: 870px) {
+  .profile-competitions {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+}
+@media (max-width: 650px) {
+  .profile-event .event-mark {
+    width: 37px;
+    height: 37px;
+    border-radius: 11px;
+  }
+  .profile-competitions .profile-event {
+    gap: 10px;
+    padding: 12px 14px;
+    min-height: 70px;
+  }
+  .profile-event-title b {
+    font-size: 14px;
+  }
+  .profile-event .club-alias {
+    font-size: 12px;
+  }
+  .profile-event .deck-value {
+    font-size: 13px;
+  }
+  .profile-event > svg {
+    display: none;
+  }
+}
+@media (max-width: 365px) {
+  .profile-competitions .profile-event {
+    padding-inline: 11px;
+    gap: 8px;
+  }
+  .profile-event-title b {
+    font-size: 13px;
+  }
+  .profile-event .deck-value,
+  .profile-event .club-alias,
+  .profile-event .deck-value small {
+    font-size: 11px;
+  }
+  .profile-event .event-mark {
+    width: 33px;
+    height: 33px;
+  }
+}

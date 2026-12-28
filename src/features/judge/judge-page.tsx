@@ -371,7 +371,7 @@ export default function JudgePage({ saved }: { saved: SavedGame }) {
             }}
           />
         </section>
-        <GameActions game={game} send={send} />
+        <GameActions id={saved.id} game={game} send={send} />
       </main>
       <AlertDialog.Root
         open={confirmation !== null}
@@ -391,9 +391,7 @@ export default function JudgePage({ saved }: { saved: SavedGame }) {
             </AlertDialog.Title>
             <AlertDialog.Description>
               {copy
-                ? game.round
-                  ? 'Игроки займут те же места, что за этим столом в прошлом туре.'
-                  : 'Текущие ники и привязки профилей будут заменены рассадкой из предыдущей игры рейтинга.'
+                ? 'Текущие ники и привязки профилей будут заменены рассадкой из предыдущей игры рейтинга.'
                 : shuffle
                   ? 'В игре уже есть действия. Номера мест изменятся, а записи сохранятся за игроками.'
                   : 'Во время этой речи уже выставили кандидата.'}

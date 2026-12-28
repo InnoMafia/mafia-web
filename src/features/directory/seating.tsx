@@ -1,3 +1,4 @@
+import { InfoHint } from '@/components/info-hint'
 import { adminPrefix } from '../access/management'
 import { useState } from 'react'
 import { identify, meetings, type Props } from './tournament-api'
@@ -81,11 +82,6 @@ export function Placement({
         </div>
       ) : (
         <>
-          <p>
-            {x.Swiss
-              ? 'Следующий тур формируется по текущим местам после завершения предыдущего.'
-              : 'Игроки распределяются с учётом прошлых встреч и занятых ранее номеров.'}
-          </p>
           <label>
             <input
               type="checkbox"
@@ -102,6 +98,11 @@ export function Placement({
             >
               Создать рассадку
             </button>
+            <InfoHint label="Как формируется рассадка">
+              {x.Swiss
+                ? 'Следующий тур формируется по текущим местам после завершения предыдущего.'
+                : 'Игроки распределяются с учётом прошлых встреч и занятых ранее номеров.'}
+            </InfoHint>
             <label className="dir-edit">
               Загрузить CSV
               <input
@@ -121,7 +122,7 @@ export function Placement({
           </div>
           <p>
             CSV без заголовка, полный тур. Порядок полей — тур, стол, место, ник
-            или @alias. Пример строки — {start},1,1,@player
+            или @алиас. Пример строки — {start},1,1,@player
           </p>
           {!!games.length && (
             <Manual
