@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="230" viewBox="0 0 960 230">
+<defs>
+<linearGradient id="band" x1="0%" y1="0%" x2="100%" y2="0%">
+<stop offset="0" stop-color="#558db1"/>
+<stop offset="0.5" stop-color="#acf0ff"/>
+<stop offset="1" stop-color="#5bb9f9"/>
+</linearGradient>
+<linearGradient id="lapel" x1="0%" y1="0%" x2="90%" y2="90%">
+<stop offset="0" stop-color="#315c84"/>
+<stop offset="0.5" stop-color="#1b3655"/>
+<stop offset="1" stop-color="#0b172b"/>
+</linearGradient>
+</defs>
+<path fill="url(#lapel)" d="M470 230L733 0H830L566 230Z" opacity=".37"/>
+<path fill="#213f60" d="M864 0H960V63L768 230H598Z" opacity=".38"/>
+<g transform="translate(738 109) rotate(10)scale(.945)translate(-220 -157)">
+<path d="M228 152Q219 179 245 184Q275 196 276 158" fill="none" stroke="#060f1b" stroke-width="10"/>
+<path d="M221 155Q215 190 248 192Q272 195 280 173" stroke="#75bfee" stroke-width="2" fill="none"/>
+<path d="M241 153Q240 172 256 179Q247 168 255 148Z" fill="#6ba6c8"/>
+<path d="M65 93L79 92L82 81H95L109 92H197L202 138H111L97 130H65Z" fill="#070f1c"/>
+<path d="M64 93L193 92L191 99H64Z" fill="url(#band)"/>
+<path d="M64 103H191V111H65Z" fill="url(#lapel)"/>
+<path d="M65 126L192 122V129Z" fill="#32587c"/>
+<path d="M95 130H192L183 140H111Z" fill="url(#lapel)"/>
+<path d="M80 93L83 81L95 81L85 85L85 93Z" fill="#649ec4"/>
+<path d="M188 91L197 80L272 80L290 89L309 70L323 69L310 83L308 107L341 138L329 157L342 193Q356 207 383 219L380 233L309 253L291 236Q293 188 269 159L194 156L180 141L180 96Z" fill="#070f1c"/>
+<path d="M182 96L197 80L271 80L286 90L268 87H199L193 97L188 142L181 141Z" fill="url(#band)"/>
+<path d="M290 89L309 70L324 69L309 75L296 93Z" fill="#8bd0f5"/>
+<path d="M267 89L298 100L321 128L272 137L283 118Z" fill="url(#lapel)"/>
+<path d="M269 93L291 97L305 109L277 101Z" fill="#45749e"/>
+<rect x="194" y="91" width="72" height="58" rx="8" fill="url(#lapel)"/>
+<path d="M199 92H261L265 100H194Z" fill="#5a9ec7"/>
+<path d="M194 106H240Q248 111 240 115H194ZM194 123H240Q248 128 240 132H194Z" fill="#070f1c"/>
+<path d="M195 114H240L195 119M195 132H240L195 137" fill="#4a80a8"/>
+<path d="M274 155L284 145L325 149Q322 186 374 224L310 244L300 227Q301 189 274 155" fill="url(#lapel)"/>
+<path d="M289 152L315 155Q313 186 365 225L316 233L314 206L305 222L298 176Z" fill="#070f1c"/>
+<path d="M291 212L307 243L380 230L310 253L291 236Z" fill="#47729b"/>
+<path d="M291 207L295 235L313 252L310 253L291 236Z" fill="#98dffe"/>
+<circle cx="287" cy="135" r="4" fill="url(#band)"/>
+<circle cx="322" cy="202" r="7" fill="#315476"/>
+</g>
+</svg>

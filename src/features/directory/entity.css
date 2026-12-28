@@ -1,0 +1,590 @@
+.club-contact-line,
+.club-contact-line > span,
+.entity-controls,
+.entity-links > a,
+.exit-trigger,
+.settings-back,
+.settings-save,
+.identity-image,
+.successor-options label,
+.leave-dialog .dir-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.club-contact-line {
+  gap: 18px;
+  flex-wrap: wrap;
+  margin: -6px 3px 16px;
+  font-size: 14px;
+  color: var(--steel);
+}
+.club-contact-line > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.club-contact-line > span svg,
+.entity-links > a svg,
+.settings-back,
+.request-total {
+  color: var(--primary);
+  flex: none;
+}
+.club-contact-line .club-social {
+  gap: 4px;
+}
+.club-contact-line .club-social a {
+  border: none;
+  background: none;
+  padding: 7px 10px;
+}
+.entity-controls {
+  container: entity / inline-size;
+  flex-wrap: wrap;
+  margin: 0 0 18px;
+  padding: 7px;
+  min-width: 0;
+  gap: 6px;
+}
+.entity-links {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+.entity-links svg,
+.exit-trigger svg {
+  flex: none;
+}
+.staff-links {
+  position: relative;
+  padding-left: 13px;
+}
+.staff-links:before {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 24px;
+  background: #ffffff26;
+}
+.entity-links > a,
+.exit-trigger,
+.settings-layout nav button {
+  border-radius: 11px;
+  padding: 10px 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  font-size: 14px;
+  cursor: pointer;
+}
+.entity-links > a:is(:hover, [aria-current]),
+.settings-layout nav button:is(:hover, [aria-pressed='true']) {
+  color: var(--primary);
+  background: var(--tint);
+}
+.request-total {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 21px;
+  padding-inline: 5px;
+  font-size: 12px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-radius: 8px;
+  font-weight: 750;
+}
+.entity-controls
+  > :is(.club-exit, .membership, .join-link, div:has(> .app-primary)) {
+  margin: 0 0 0 auto;
+  max-width: 100%;
+}
+.entity-links > a,
+.entity-controls .exit-trigger {
+  gap: 8px;
+  padding: 11px 12px;
+  white-space: nowrap;
+}
+@container entity (max-width:1120px) {
+  .entity-links > a,
+  .exit-trigger {
+    font-size: 13px;
+  }
+  .entity-links > a,
+  .entity-controls .exit-trigger {
+    gap: 6px;
+    padding: 10px 8px;
+  }
+}
+@container entity (max-width:995px) {
+  .entity-controls:not([data-kind='ratings']) .staff-links {
+    order: 2;
+    flex: 1 0 100%;
+    padding: 6px 0 0;
+    border-top: 1px solid var(--border);
+  }
+  .entity-controls:not([data-kind='ratings']) .staff-links:before {
+    display: none;
+  }
+}
+@container entity (max-width:810px) {
+  .entity-controls[data-kind='ratings'] .staff-links {
+    order: 2;
+    flex: 1 0 100%;
+    padding: 6px 0 0;
+    border-top: 1px solid var(--border);
+  }
+  .entity-controls[data-kind='ratings'] .staff-links:before {
+    display: none;
+  }
+  .entity-links {
+    flex-wrap: wrap;
+  }
+}
+@container entity (max-width:650px) {
+  .entity-links {
+    flex: 1;
+    gap: 2px;
+    flex-wrap: nowrap;
+  }
+  .entity-links > a {
+    flex: 1 1 auto;
+    justify-content: center;
+    flex-direction: column;
+    font-size: 12px;
+    gap: 5px;
+    padding: 9px 5px;
+    position: relative;
+  }
+  .entity-controls .exit-trigger {
+    justify-content: center;
+    min-height: 44px;
+    width: 36px;
+  }
+  .exit-trigger span {
+    display: none;
+  }
+  .entity-controls > :is(.membership, .join-link) {
+    flex-basis: 100%;
+    margin-left: 0;
+    border-top: 1px solid var(--border);
+    padding: 8px 6px 3px;
+    text-align: center;
+  }
+  .entity-controls .member-actions {
+    justify-content: center;
+  }
+  .entity-links .request-total {
+    position: absolute;
+    top: 3px;
+    left: calc(50% + 6px);
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    font-size: 10px;
+  }
+}
+.exit-trigger,
+.settings-layout nav button.danger,
+.leave-dialog .danger {
+  color: #ffa3a7;
+}
+.exit-trigger:hover,
+.settings-layout nav button.danger:is(:hover, [aria-pressed='true']),
+.leave-dialog .danger {
+  background: #ff797914;
+}
+.leave-dialog {
+  background: #191d25;
+  border-color: #39414e;
+  padding: 22px;
+  overscroll-behavior: contain;
+}
+.leave-dialog .dir-line {
+  justify-content: space-between;
+  padding: 0;
+  border: 0;
+}
+.leave-dialog h2 {
+  font-size: 21px;
+  font-weight: 700;
+}
+.leave-dialog p {
+  font-size: 15px;
+  line-height: 1.5;
+  color: #c2ccdd;
+  margin: 14px 0;
+}
+.leave-dialog .dir-line button {
+  padding: 7px;
+  cursor: pointer;
+}
+.successor-options {
+  display: grid;
+  gap: 9px;
+  max-height: min(380px, 44dvh);
+  overflow: auto;
+}
+.successor-options label {
+  padding: 11px;
+  border: 1px solid var(--border);
+  background: #10141a;
+  border-radius: 13px;
+  cursor: pointer;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.successor-options label:has(:checked) {
+  background: var(--tint);
+  border-color: #7dd3fc99;
+}
+.successor-options input {
+  margin-left: auto;
+  width: 17px;
+  height: 17px;
+  accent-color: var(--primary);
+  flex: none;
+}
+.successor-options small {
+  display: block;
+  color: var(--primary);
+}
+.successor-options .deck-icon {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--primary);
+  background: var(--tint);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.leave-dialog button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+.entity-settings {
+  max-width: 910px;
+  margin: 6px auto 28px;
+}
+.settings-back {
+  display: inline-flex;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 8px 0;
+  margin-bottom: 8px;
+}
+.entity-settings h1 {
+  font-size: clamp(23px, 3vw, 30px);
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  font-weight: 700;
+  margin-bottom: 24px;
+}
+.settings-layout {
+  display: grid;
+  grid-template-columns: 215px minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+.entity-settings .settings-layout nav {
+  display: grid;
+  padding: 9px;
+  gap: 3px;
+}
+.settings-layout nav button {
+  text-align: left;
+  min-height: 44px;
+}
+.entity-settings .settings-body {
+  padding: clamp(16px, 2.1vw, 25px);
+  min-width: 0;
+}
+.entity-settings .settings-body h2 {
+  font-weight: 680;
+  font-size: 18px;
+  line-height: 1.4;
+  margin: 0 0 20px;
+}
+.entity-settings .settings-body > .dir-form {
+  padding: 0;
+}
+.edit-group {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.entity-settings .edit-group,
+.entity-settings .cup-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+.entity-settings [hidden],
+.edit-group[hidden] {
+  display: none !important;
+}
+.edit-group > * {
+  min-width: 0;
+}
+.edit-group > label:has(textarea),
+.edit-group > label:has([name='city'], [name='clubId'], [name='address']),
+.edit-group > p,
+.identity-image,
+.edit-group > label:only-of-type {
+  grid-column: 1/-1;
+}
+.identity-image {
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+.ci-option {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--foreground);
+  font-size: 14px;
+}
+.dir-form .ci-option label,
+.settings-body .ci-option label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  color: inherit;
+}
+.ci-option input[type='checkbox'] {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  accent-color: var(--primary);
+}
+.dir-form .alias-limit {
+  display: none;
+}
+.dir-form .alias-field:focus-within + .alias-limit {
+  display: block;
+}
+.identity-image > .event-mark,
+.identity-image > .dir-icon {
+  width: 66px;
+  height: 66px;
+  border-radius: 17px;
+  overflow: hidden;
+}
+.identity-image > div {
+  min-width: 0;
+  max-width: 100%;
+}
+.settings-body .edit-group small {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.settings-save {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+.leave-dialog .settings-save {
+  margin-top: 22px;
+}
+.settings-save .app-primary,
+.settings-save .dir-edit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  border-radius: 11px;
+  padding: 9px 14px;
+  font-size: 14px;
+}
+.settings-operation {
+  display: grid;
+  gap: 24px;
+  justify-items: start;
+}
+.settings-operation > p,
+.edit-group > p {
+  color: var(--steel);
+  font-size: 14px;
+}
+.settings-body .cup-fields {
+  margin: 16px 0;
+}
+.settings-body .cup-fields label:only-child {
+  grid-column: 1/-1;
+}
+.settings-body .cup-fields :is(input, select) {
+  width: 100%;
+  min-width: 0;
+}
+.settings-body .cup-tools {
+  margin: 14px 0;
+}
+.settings-body .cup-tools label {
+  min-width: 0;
+}
+.settings-body .cup-fields label {
+  min-width: 0;
+}
+.settings-body .crop-dialog {
+  width: min(360px, 100%);
+}
+.entity-settings .cup-stack [data-part] {
+  min-width: 0;
+}
+@media (max-width: 760px) {
+  .settings-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .entity-settings .settings-layout nav {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 6px;
+  }
+  .settings-layout nav button {
+    min-height: 39px;
+    font-size: 13px;
+    padding: 8px 10px;
+  }
+  .entity-settings h1 {
+    margin-bottom: 16px;
+  }
+  .club-contact-line {
+    gap: 7px;
+  }
+  .club-contact-line > span {
+    width: 100%;
+  }
+  .club-contact-line .club-social a {
+    padding-left: 0;
+    margin-right: 8px;
+  }
+}
+@media (max-width: 520px) {
+  .entity-settings .edit-group,
+  .entity-settings .cup-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .leave-dialog {
+    padding: 17px;
+  }
+  .settings-save .dir-edit,
+  .settings-save .app-primary {
+    font-size: 13px;
+    padding: 9px 11px;
+  }
+}
+@container entity (max-width:460px) {
+  .entity-links > a {
+    font-size: 11px;
+    padding: 9px 3px;
+  }
+  .entity-controls[data-kind='ratings'] > div:has(> .app-primary) {
+    order: 3;
+    flex: 1 0 100%;
+  }
+  .entity-controls[data-kind='ratings'] .app-primary {
+    width: 100%;
+    justify-content: center;
+  }
+}
+@container entity (max-width:335px) {
+  .entity-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .entity-links > a {
+    font-size: 12px;
+    flex-direction: row;
+    gap: 5px;
+    min-height: 40px;
+    padding: 7px 2px;
+  }
+  .entity-links .request-total {
+    position: static;
+  }
+}
+.dir-content .entity-links > a:hover {
+  text-decoration: none;
+}
+.club-collections .deck-panel > header {
+  position: relative;
+  justify-content: flex-start;
+}
+.club-collections .deck-panel > header h2 {
+  color: var(--foreground);
+  font-size: 17px;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.collection-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+.collection-link::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+.collection-link svg {
+  margin-left: auto;
+}
+.collection-link .club-count {
+  color: var(--steel);
+}
+.club-collections .deck-line .club-alias {
+  color: var(--primary);
+}
+.club-collections .deck-line {
+  min-height: 72px;
+}
+.club-collections .deck-panel > header:has(.collection-link:hover) {
+  background: var(--surface);
+}
+
+.settings-body .crop-dialog .dir-form {
+  padding: 10px 0;
+}
+.settings-body .cup-fields input[type='number'] {
+  max-width: 100%;
+}
+@media (max-width: 640px) {
+  .profile-id.section-banner[data-art='clubs'] .club-meta {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 9px;
+    max-width: 100%;
+    margin-bottom: 5px;
+  }
+  .profile-id.section-banner[data-art='clubs'] .club-meta > span + span:before {
+    content: '·';
+    margin-right: 9px;
+  }
+  .profile-id.section-banner[data-art='clubs'] {
+    min-height: 148px;
+    align-content: start;
+  }
+  .profile-id.section-banner[data-art='clubs']:not(:has(.club-description)) {
+    --art-height: min(20cqw, 68px);
+    min-height: 130px;
+  }
+  .profile-id.section-banner[data-art='clubs']:not(:has(.club-description))
+    .club-meta {
+    max-width: 67%;
+  }
+  .profile-id.section-banner[data-art='clubs'] .club-description {
+    font-size: 13px;
+    max-width: 58%;
+  }
+}

@@ -1,41 +1,36 @@
-import { Avatar, useManagement, useAccount } from '../access/account'
-import {
-  useDirectory,
-  personalClub,
-  useGames,
-  eventLink,
-  fmt,
-  type Directory,
-} from '../directory/api'
+import { matchesSearch, searchPlaceholder } from '@/lib/search'
+import { gameControl } from '../access/management'
+import { useManagement } from '../access/account'
+import { useDirectory } from '../directory/api'
+import { Dashboard } from './dashboard'
 import { useQueryClient } from '@tanstack/react-query'
 import { AppNav } from '@/components/app-nav'
 import { Popover } from '@base-ui/react/popover'
-import {
-  ArrowUpRight,
-  Search,
-  Trophy,
-  Building2,
-  Users,
-  ChartColumn,
-} from 'lucide-react'
+import { Search, Trophy } from 'lucide-react'
 import { useState } from 'react'
 import { RoleIcon } from '../judge/role-icon'
-import { outcomeLabels, roleLabels } from '../judge/game-state'
+import { outcomeLabels } from '../judge/game-state'
 import { DeleteGameButton } from './delete-game-button'
 import { judgePath, type GameSummary } from './game-api'
 import './home-page.css'
 
 const pointsFormat = new Intl.NumberFormat('ru-RU', {
-  maximumFractionDigits: 2,
+  maximumFractionDigits: 3,
 })
 
 type PlayerResult = GameSummary['players'][number]
 const signedFormat = new Intl.NumberFormat('ru-RU', {
-  maximumFractionDigits: 2,
+  maximumFractionDigits: 3,
   signDisplay: 'exceptZero',
 })
 
-function ScoreDetails({ player }: { player: PlayerResult }) {
+function ScoreDetails({
+  player,
+  ciEnabled,
+}: {
+  player: PlayerResult
+  ciEnabled: boolean
+}) {
   const { details, bonus, totalPoints } = player
   if (!details) return null
   const lines: [string, number][] = [
@@ -46,6 +41,7 @@ function ScoreDetails({ player }: { player: PlayerResult }) {
     ['Тех. штраф', -details.technical],
   ]
 
+  if (ciEnabled) lines.splice(2, 0, ['Компенсация Ci', details.ci])
   return (
     <Popover.Portal>
       <Popover.Positioner
@@ -86,7 +82,13 @@ function ScoreDetails({ player }: { player: PlayerResult }) {
   )
 }
 
-export function GamePreview({ players }: { players: PlayerResult[] }) {
+export function GamePreview({
+  players,
+  ciEnabled,
+}: {
+  players: PlayerResult[]
+  ciEnabled: boolean
+}) {
   const { data } = useDirectory()
   if (players.length === 0) {
     return <p className="text-muted-foreground text-sm">Игроки не указаны.</p>
@@ -109,6 +111,15 @@ export function GamePreview({ players }: { players: PlayerResult[] }) {
                 <th scope="col" className="w-14 text-center">
                   Роль
                 </th>
+                {ciEnabled && (
+                  <th
+                    scope="col"
+                    title="Компенсация за первую ночь"
+                    className="w-14 text-right"
+                  >
+                    Ci
+                  </th>
+                )}
                 <th scope="col" className="w-16 text-right">
                   Баллы
                 </th>
@@ -146,6 +157,17 @@ export function GamePreview({ players }: { players: PlayerResult[] }) {
                     <td className="text-center">
                       <RoleIcon role={player.role} />
                     </td>
+                    {ciEnabled && (
+                      <td className="text-right text-muted-foreground">
+                        {player.details?.ci ? (
+                          <span className="text-primary">
+                            {signedFormat.format(player.details.ci)}
+                          </span>
+                        ) : (
+                          '—'
+                        )}
+                      </td>
+                    )}
                     <td
                       className={
                         player.totalPoints < 0
@@ -178,232 +200,35 @@ export function GamePreview({ players }: { players: PlayerResult[] }) {
               })}
             </tbody>
           </table>
-          {payload && <ScoreDetails player={payload} />}
+          {payload && <ScoreDetails player={payload} ciEnabled={ciEnabled} />}
         </>
       )}
     </Popover.Root>
   )
 }
 
-const sections = [
-  ['clubs', 'Клубы', 'Найти сообщество или создать свой клуб', Building2],
-  ['players', 'Игроки', 'Профили, статистика и история участия', Users],
-  ['ratings', 'Рейтинги', 'Клубные партии и зачёт игроков', ChartColumn],
-  [
-    'tournaments',
-    'Турниры',
-    'Участники, рассадка по турам и трансляции',
-    Trophy,
-  ],
-] as const
-
 export function HomePage() {
-  const account = useAccount()
   const { data, isError } = useDirectory()
   return (
     <div className="app-shell home-page">
       <AppNav />
-      {account.id ? (
-        data ? (
-          <Dashboard d={data} user={account} />
-        ) : (
-          <p className="dir-empty">
-            {isError ? 'Не удалось загрузить данные' : 'Загрузка…'}
-          </p>
-        )
+      {data ? (
+        <Dashboard d={data} />
       ) : (
-        <main className="home-content">
-          <h1>Спортивная мафия</h1>
-          <nav className="home-sections" aria-label="Разделы">
-            {sections.map(([key, title, description, Icon]) => {
-              const count =
-                data &&
-                (key === 'clubs' || key === 'players'
-                  ? data[key].length
-                  : data.events.filter((e) => e.kind === key).length)
-              return (
-                <a
-                  key={key}
-                  href={'/' + key}
-                  className="app-panel home-section"
-                  data-section={key}
-                >
-                  <span className="home-icon">
-                    <Icon aria-hidden="true" />
-                  </span>
-                  <ArrowUpRight className="home-arrow" aria-hidden="true" />
-                  <h2>
-                    {title}
-                    {count !== undefined && <small>{count}</small>}
-                  </h2>
-                  <p>{description}</p>
-                </a>
-              )
-            })}
-          </nav>
-        </main>
+        <p className="dir-empty">
+          {isError ? 'Не удалось загрузить данные' : 'Загрузка…'}
+        </p>
       )}
     </div>
   )
 }
-
-function Dashboard({
-  d,
-  user,
+export function EventGames({
+  games,
+  closed = false,
 }: {
-  d: Directory
-  user: ReturnType<typeof useAccount>
+  games: GameSummary[]
+  closed?: boolean
 }) {
-  const { data: games = [], isLoading, isError } = useGames()
-  const club = personalClub(d, user)
-  const history = games.flatMap((g) => {
-    const player = g.players.find((p) => p.playerId === user.id)
-    return g.outcome && player && !g.excluded ? [{ g, player }] : []
-  })
-  const ids = new Set(history.map(({ g }) => g.eventId))
-  const mine = d.events.filter(
-    (e) =>
-      ids.has(e.id) ||
-      e.roster.includes(user.id) ||
-      e.standings.some((row) => row.playerId === user.id),
-  )
-  const profile = '/players/' + user.alias
-  return (
-    <main className="dashboard">
-      <a className="dash-club" href={club ? '/clubs/' + club.alias : '/clubs'}>
-        <span className="dash-emblem">
-          {club ? (
-            <Avatar scope="club" id={club.id} fallback={<Building2 />} />
-          ) : (
-            <Search />
-          )}
-        </span>
-        <div>
-          <small>{club ? 'Мой клуб' : 'Клубы'}</small>
-          <h1>{club?.name || 'Найти клуб'}</h1>
-          <p>
-            {club
-              ? '@' + club.alias + (club.city ? ' · ' + club.city : '')
-              : 'Выберите сообщество, чтобы играть вместе'}
-          </p>
-        </div>
-        <span className="dash-open">
-          {club ? 'Перейти в клуб' : 'Открыть каталог'}
-          <ArrowUpRight />
-        </span>
-      </a>
-      <div className="dash-columns">
-        {(['tournaments', 'ratings'] as const).map((kind) => {
-          const cup = kind === 'tournaments'
-          const events = mine.filter((e) => e.kind === kind)
-          const Icon = cup ? Trophy : ChartColumn
-          return (
-            <section key={kind}>
-              <header>
-                <h2>
-                  <Icon />
-                  {cup ? 'Мои турниры' : 'Мои рейтинги'}
-                </h2>
-              </header>
-              <div className="app-panel">
-                {events.slice(0, 4).map((e) => {
-                  const row = e.standings.find((r) => r.playerId === user.id)
-                  const details = [
-                    d.clubs.find((a) => a.id === e.clubId)?.name,
-                    cup
-                      ? 'Туров · ' + e.rounds
-                      : row
-                        ? 'Игр · ' + row.games
-                        : '',
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')
-                  return (
-                    <a className="dash-row" href={eventLink(e)} key={e.id}>
-                      <span className="dash-badge">
-                        <Avatar
-                          scope={cup ? 'tournament' : 'rating'}
-                          id={e.id}
-                          fallback={<Icon />}
-                        />
-                      </span>
-                      <span>
-                        <b>{e.name}</b>
-                        <small>{details}</small>
-                      </span>
-                      {row && (
-                        <span className="dash-value">
-                          <b>{row.rank} место</b>
-                          <small>{fmt(row.score)} балл.</small>
-                        </span>
-                      )}
-                    </a>
-                  )
-                })}
-                {!events.length && (
-                  <p>
-                    {isLoading
-                      ? 'Загрузка…'
-                      : isError
-                        ? 'Не удалось загрузить участие'
-                        : cup
-                          ? 'Здесь появятся турниры, в которых вы участвуете.'
-                          : 'После первой рейтинговой игры здесь появится ваше место.'}
-                  </p>
-                )}
-                {events.length > 4 && (
-                  <a className="dash-row" href={profile + '/' + kind}>
-                    Ещё {events.length - 4} в профиле →
-                  </a>
-                )}
-              </div>
-            </section>
-          )
-        })}
-      </div>
-      <section>
-        <header>
-          <h2>Последние игры</h2>
-        </header>
-        <div className="app-panel">
-          {history.slice(0, 5).map(({ g, player }) => (
-            <a
-              href={'/games/' + g.id}
-              key={g.id}
-              className="dash-row dash-game"
-            >
-              <span>
-                <b>
-                  {d.events.find((e) => e.id === g.eventId)?.name || 'Игра'}
-                </b>
-                <small>
-                  Игра №{g.number}
-                  {g.round ? ' · Тур ' + g.round + ' · Стол ' + g.table : ''}
-                </small>
-              </span>
-              <span>{roleLabels[player.role]}</span>
-              <span>{g.outcome && outcomeLabels[g.outcome]}</span>
-              <b className="dash-value">
-                {signedFormat.format(player.totalPoints)}
-              </b>
-            </a>
-          ))}
-          {!history.length && (
-            <p>
-              {isLoading
-                ? 'Загрузка…'
-                : isError
-                  ? 'Не удалось загрузить игры'
-                  : 'У вас пока нет завершённых игр.'}
-            </p>
-          )}
-        </div>
-      </section>
-    </main>
-  )
-}
-
-export function EventGames({ games }: { games: GameSummary[] }) {
   const user = useManagement()
   const cache = useQueryClient()
   const [query, setQuery] = useState('')
@@ -411,11 +236,12 @@ export function EventGames({ games }: { games: GameSummary[] }) {
     void cache.invalidateQueries({ queryKey: ['games'] })
     void cache.invalidateQueries({ queryKey: ['directory'] })
   }
-  const search = query.trim().toLowerCase()
-  const visible = games.filter(
-    (game) =>
-      ('игра ' + game.number).includes(search) ||
-      game.players.some((player) => player.name.toLowerCase().includes(search)),
+  const visible = games.filter((game) =>
+    matchesSearch(
+      query,
+      'Игра ' + game.number,
+      ...game.players.map((p) => p.name + ' @' + p.alias),
+    ),
   )
   return (
     <section aria-label="Игры">
@@ -425,7 +251,7 @@ export function EventGames({ games }: { games: GameSummary[] }) {
           <input
             aria-label="Поиск по играм"
             type="search"
-            placeholder="Номер игры или ник"
+            placeholder={searchPlaceholder}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
@@ -450,6 +276,8 @@ export function EventGames({ games }: { games: GameSummary[] }) {
               round,
               table,
               excluded,
+              canEdit,
+              ciEnabled,
             }) => {
               return (
                 <li key={id}>
@@ -462,7 +290,9 @@ export function EventGames({ games }: { games: GameSummary[] }) {
                         <a
                           className="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
                           href={
-                            outcome || !user.judge[eventId]
+                            closed ||
+                            outcome ||
+                            !gameControl(user, eventId, canEdit, table)
                               ? '/games/' + id
                               : judgePath(id)
                           }
@@ -475,7 +305,7 @@ export function EventGames({ games }: { games: GameSummary[] }) {
                           </span>
                         )}
                       </h2>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span
                           className={
                             outcome ? 'game-winner' : 'text-primary text-xs'
@@ -487,26 +317,30 @@ export function EventGames({ games }: { games: GameSummary[] }) {
                           {excluded && 'Вне зачёта · '}
                           {outcome ? outcomeLabels[outcome] : 'В процессе'}
                         </span>
-                        {user.judge[eventId] && (
-                          <a
-                            className="text-xs hover:underline"
-                            href={judgePath(id)}
-                          >
-                            Судить
-                          </a>
-                        )}
-                        {!round && user.judge[eventId] && (
-                          <DeleteGameButton
-                            id={id}
-                            number={number}
-                            onDeleted={removeFromList}
-                          />
-                        )}
+                        {!closed &&
+                          gameControl(user, eventId, canEdit, table) && (
+                            <a
+                              className="text-xs hover:underline"
+                              href={judgePath(id)}
+                            >
+                              Судить
+                            </a>
+                          )}
+                        {!closed &&
+                          !outcome &&
+                          !round &&
+                          gameControl(user, eventId, canEdit, table) && (
+                            <DeleteGameButton
+                              id={id}
+                              number={number}
+                              onDeleted={removeFromList}
+                            />
+                          )}
                       </div>
                     </header>
                     {outcome && (
                       <div className="px-4 pb-2">
-                        <GamePreview players={players} />
+                        <GamePreview players={players} ciEnabled={ciEnabled} />
                       </div>
                     )}
                   </article>

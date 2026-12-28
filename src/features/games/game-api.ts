@@ -12,6 +12,14 @@ const gameRecordSchema = z.object({
   state: gameSchema,
 })
 const summarySchema = z.object({
+  ciEnabled: z.boolean().default(false),
+  archived: z.boolean().default(false),
+  eventName: z.string().default(''),
+  clubName: z.string().default(''),
+  canEdit: z.boolean().default(false),
+  canAnnul: z.boolean().default(false),
+  annulReason: z.string().default(''),
+  createdAt: z.string().optional(),
   revision: z.int().default(1),
   excluded: z.boolean().default(false),
   eventId: z.string().default(''),
@@ -36,6 +44,7 @@ const summarySchema = z.object({
         details: z
           .object({
             victory: z.number().default(0),
+            ci: z.number().default(0),
             bestMove: z.number().default(0),
             penalty: z.number().default(0),
             technical: z.number().default(0),

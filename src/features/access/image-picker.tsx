@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { client } from '../games/game-api'
 
 type Props = {
-  scope: 'player' | 'club' | 'rating' | 'tournament'
+  scope: 'player' | 'club' | 'rating' | 'tournament' | 'sponsor1' | 'sponsor2'
   id: string
   inline?: boolean
   onLoading?: (busy: boolean) => void
@@ -234,7 +234,13 @@ export function ImagePicker({ scope, id, inline, onLoading }: Props) {
         onClick={() => input.current?.click()}
       >
         <Upload size={15} />
-        {loading ? 'Загрузка…' : inline ? 'Выбрать логотип' : title}
+        {loading
+          ? 'Загрузка…'
+          : inline
+            ? 'Изменить логотип'
+            : scope === 'player'
+              ? 'Изменить аватар'
+              : 'Изменить логотип'}
       </button>
       <input
         type="file"

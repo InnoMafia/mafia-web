@@ -1,6 +1,12 @@
+import { searchPlaceholder } from '@/lib/search'
+import { InfoHint } from '@/components/info-hint'
+import { eventRight } from '../access/management'
+import { TournamentStatus } from './finish'
 import { useState, type ReactNode } from 'react'
-import { Team } from '../access/team'
-import { Avatar, useManagement } from '../access/account'
+import { SettingsPage, SaveBar } from './controls'
+import { CiOption } from './ci-option'
+import { EventLogo } from './event-logo'
+import { useManagement } from '../access/account'
 import { ImagePicker } from '../access/image-picker'
 import { DeleteEntry } from './delete-entry'
 import {
@@ -12,10 +18,26 @@ import {
   type Member,
 } from './tournament-api'
 import { Placement } from './seating'
-import { matchPlayer } from './api'
+import { matchPlayer, tieBreakRules } from './api'
 
-export function SettingsForm({ e, c, d, save }: Props) {
+export function SettingsForm(props: Props) {
+  const { e, c, d, save, org } = props
+  const [selected, select] = useState('')
+  const to = '/tournaments/' + e.id
   const u = useManagement()
+  const sections: Record<string, string> = {
+    ...(org ? { main: 'О турнире' } : {}),
+    ...(org && !c.Closed
+      ? { place: 'Место и дата', streams: 'Трансляции' }
+      : {}),
+    ...(eventRight(u, e.id, 'finish')
+      ? { finish: c.Closed ? 'Возобновление' : 'Завершение' }
+      : {}),
+    ...(eventRight(u, e.id, 'delete') ? { delete: 'Удаление турнира' } : {}),
+  }
+  const current = Object.hasOwn(sections, selected)
+    ? selected
+    : Object.keys(sections)[0]
   const [x, set] = useState(c.Settings)
   const [loading, setLoading] = useState(false)
   function field(k: keyof Settings, label: string, type = 'text', min = 0) {
@@ -50,190 +72,208 @@ export function SettingsForm({ e, c, d, save }: Props) {
     )
   }
   return (
-    <div className="cup-stack">
-      <form
-        className="cup-stack"
-        onSubmit={async (ev) => {
-          ev.preventDefault()
-          if (loading) return
-          const form = ev.currentTarget
-          const Name = String(new FormData(form).get('name') || '').trim()
-          const Logo = form
-            .querySelector('canvas')
-            ?.toDataURL('image/jpeg', 0.93)
-            .split(',')[1]
-          await save(c.Closed ? 'identity' : 'settings', {
-            Name,
-            Logo,
-            ...(c.Closed ? {} : { Settings: x }),
-          })
-        }}
-      >
-        <section className="app-panel">
-          <h2>Название и логотип</h2>
-          <div className="cup-brand">
-            <span className="dir-icon">
-              <Avatar
+    <SettingsPage
+      title="Настройки турнира"
+      to={to}
+      back="К турниру"
+      current={current}
+      sections={sections}
+      select={select}
+    >
+      {org && (
+        <form
+          className="cup-stack"
+          hidden={current === 'finish' || current === 'delete'}
+          onInvalidCapture={(ev) => {
+            const section = (ev.target as HTMLElement).closest<HTMLElement>(
+              '[data-part]',
+            )
+            if (section?.hidden && section.dataset.part) {
+              ev.preventDefault()
+              select(section.dataset.part)
+              props.fail('Проверьте заполнение полей.')
+            }
+          }}
+          onSubmit={async (ev) => {
+            ev.preventDefault()
+            if (loading) return
+            const form = ev.currentTarget
+            const Name = String(new FormData(form).get('name') || '').trim()
+            const Logo = form
+              .querySelector('canvas')
+              ?.toDataURL('image/jpeg', 0.93)
+              .split(',')[1]
+            await save(c.Closed ? 'identity' : 'settings', {
+              Name,
+              Logo,
+              ...(c.Closed ? {} : { Settings: x }),
+            })
+          }}
+        >
+          <section data-part="main" hidden={current !== 'main'}>
+            <div className="identity-image">
+              <EventLogo event={e} />
+              <ImagePicker
+                key={c.Version}
                 scope="tournament"
                 id={e.id}
-                fallback={e.name.slice(0, 1).toUpperCase()}
+                inline
+                onLoading={setLoading}
               />
-            </span>
-            <label>
-              Название турнира
-              <input
-                name="name"
-                required
-                maxLength={100}
-                defaultValue={e.name}
-              />
-            </label>
-            <ImagePicker
-              key={c.Version}
-              scope="tournament"
-              id={e.id}
-              inline
-              onLoading={setLoading}
-            />
-          </div>
-        </section>
-        {c.Closed ? (
-          <section className="app-panel">
-            <h2>Турнир завершён</h2>
-            <p>
-              Чтобы изменить состав или стадии, возобновите турнир в разделе
-              «Итоги».
-            </p>
-            <button
-              type="button"
-              className="dir-edit"
-              onClick={() =>
-                save('visibility', { Settings: { Hidden: !c.Settings.Hidden } })
-              }
-            >
-              {c.Settings.Hidden
-                ? 'Опубликовать результаты'
-                : 'Скрыть результаты'}
-            </button>
-          </section>
-        ) : (
-          <>
-            <section className="app-panel">
-              <h2>Проведение</h2>
-              <div className="cup-fields">
-                <label>
-                  Главный судья
-                  <select
-                    value={x.Head}
-                    onChange={(ev) => set({ ...x, Head: ev.target.value })}
-                  >
-                    <option value="">Не назначен</option>
-                    {d.players
-                      .filter((p) => u.registered.includes(p.id))
-                      .map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.name} · @{p.alias}
-                        </option>
-                      ))}
-                  </select>
-                </label>
-                {field('Capacity', 'Лимит игроков · 0 без лимита', 'number')}
-                {field('Date', 'Дата начала', 'date')}
-                {field('Days', 'Дней', 'number', 1)}
-                {field('Region', 'Регион')}
-                {field('Country', 'Страна')}
-                {field('City', 'Город')}
-                {field('Address', 'Адрес')}
-                {field('Cost', 'Взнос', 'number')}
-                {field('Currency', 'Валюта')}
-                {field('Series', 'Серия или лига')}
-                {field('SeriesStage', 'Этап серии')}
-              </div>
-              <div className="cup-tools">
-                {check('Private', 'Внутриклубный')}
-                {check('Teams', 'Командный')}
-                {check('Test', 'Тестовый')}
-                {check('Hidden', 'Скрыть результаты')}
-              </div>
-            </section>
-            <section className="app-panel">
-              <h2>Ссылки и трансляции</h2>
-              <div className="cup-fields">
-                {field('Social', 'Социальная сеть', 'url')}
-                {field('Stream', 'Общий эфир', 'url')}
-              </div>
-              {x.Streams.map((v, i) => (
-                <div className="cup-tools" key={i}>
-                  {(['Day', 'Table', 'URL'] as const).map((k, j) => (
-                    <label key={k}>
-                      {['День', 'Стол', 'Ссылка'][j]}
-                      <input
-                        required
-                        type={j === 2 ? 'url' : 'number'}
-                        min={1}
-                        max={j === 0 ? x.Days : 50}
-                        value={v[k]}
-                        onChange={(ev) =>
-                          set({
-                            ...x,
-                            Streams: x.Streams.map((s, l) =>
-                              i === l
-                                ? {
-                                    ...s,
-                                    [k]:
-                                      j === 2
-                                        ? ev.target.value
-                                        : +ev.target.value,
-                                  }
-                                : s,
-                            ),
-                          })
-                        }
-                      />
-                    </label>
-                  ))}
-                  <button
-                    type="button"
-                    className="dir-edit"
-                    onClick={() =>
-                      set({
-                        ...x,
-                        Streams: x.Streams.filter((_, l) => l !== i),
-                      })
-                    }
-                  >
-                    Убрать
-                  </button>
+            </div>
+            <div className="cup-fields">
+              <label>
+                Название турнира
+                <input
+                  name="name"
+                  required
+                  maxLength={100}
+                  defaultValue={e.name}
+                />
+              </label>
+            </div>
+            {!c.Closed && (
+              <>
+                <div className="cup-fields">
+                  <label>
+                    Главный судья
+                    <select
+                      value={x.Head}
+                      onChange={(ev) => set({ ...x, Head: ev.target.value })}
+                    >
+                      <option value="">Не назначен</option>
+                      {d.players
+                        .filter((p) => u.registered.includes(p.id))
+                        .map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.name} · @{p.alias}
+                          </option>
+                        ))}
+                    </select>
+                  </label>
+                  {field('Capacity', 'Лимит игроков · 0 без лимита', 'number')}
+                  {field('Cost', 'Взнос', 'number')}
+                  {field('Currency', 'Валюта')}
+                  {field('Series', 'Серия или лига')}
+                  {field('SeriesStage', 'Этап серии')}
                 </div>
-              ))}
-              <button
-                type="button"
-                className="dir-edit"
-                onClick={() =>
-                  set({
-                    ...x,
-                    Streams: [
-                      ...x.Streams,
-                      { Day: 1, Table: x.Streams.length + 1, URL: '' },
-                    ],
-                  })
-                }
-              >
-                + Эфир стола
-              </button>
-            </section>
-          </>
-        )}
-        <div>
-          <button type="submit" className="app-primary" disabled={loading}>
-            Сохранить настройки
-          </button>
+                <div className="cup-tools">
+                  {check('Private', 'Внутриклубный')}
+                  {check('Teams', 'Командный')}
+                  {check('Test', 'Тестовый')}
+                  {eventRight(u, e.id, 'publish') &&
+                    check('Hidden', 'Скрыть результаты')}
+                </div>
+                <CiOption
+                  enabled={x.CiEnabled}
+                  onChange={(CiEnabled) => set({ ...x, CiEnabled })}
+                />
+              </>
+            )}
+          </section>
+          {!c.Closed && (
+            <>
+              <section data-part="place" hidden={current !== 'place'}>
+                <div className="cup-fields">
+                  {field('Date', 'Дата начала', 'date')}
+                  {field('Days', 'Дней', 'number', 1)}
+                  {field('Region', 'Регион')}
+                  {field('Country', 'Страна')}
+                  {field('City', 'Город')}
+                  {field('Address', 'Адрес')}
+                </div>
+              </section>
+              <section data-part="streams" hidden={current !== 'streams'}>
+                <div className="cup-fields">
+                  {field('Social', 'Социальная сеть', 'url')}
+                  {field('Stream', 'Общий эфир', 'url')}
+                </div>
+                {x.Streams.map((v, i) => (
+                  <div className="cup-tools" key={i}>
+                    {(['Day', 'Table', 'URL'] as const).map((k, j) => (
+                      <label key={k}>
+                        {['День', 'Стол', 'Ссылка'][j]}
+                        <input
+                          required
+                          type={j === 2 ? 'url' : 'number'}
+                          min={1}
+                          max={j === 0 ? x.Days : 50}
+                          value={v[k]}
+                          onChange={(ev) =>
+                            set({
+                              ...x,
+                              Streams: x.Streams.map((s, l) =>
+                                i === l
+                                  ? {
+                                      ...s,
+                                      [k]:
+                                        j === 2
+                                          ? ev.target.value
+                                          : +ev.target.value,
+                                    }
+                                  : s,
+                              ),
+                            })
+                          }
+                        />
+                      </label>
+                    ))}
+                    <button
+                      type="button"
+                      className="dir-edit"
+                      onClick={() =>
+                        set({
+                          ...x,
+                          Streams: x.Streams.filter((_, l) => l !== i),
+                        })
+                      }
+                    >
+                      Убрать
+                    </button>
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  className="dir-edit"
+                  onClick={() =>
+                    set({
+                      ...x,
+                      Streams: [
+                        ...x.Streams,
+                        { Day: 1, Table: x.Streams.length + 1, URL: '' },
+                      ],
+                    })
+                  }
+                >
+                  + Эфир стола
+                </button>
+              </section>
+            </>
+          )}
+          <SaveBar to={to} busy={loading} />
+        </form>
+      )}
+      {current === 'finish' && (
+        <div className="settings-operation">
+          <p>
+            {c.Closed
+              ? 'После возобновления можно будет редактировать турнир.'
+              : 'Завершено игр · ' +
+                c.Fixtures.filter((f) => f.Finished).length +
+                ' из ' +
+                c.Fixtures.length +
+                '. После завершения турнира итоговые места будут зафиксированы.'}
+          </p>
+          <TournamentStatus {...props} />
         </div>
-      </form>
-      <div className="cup-tools">
-        <DeleteEntry entry={e} />
-      </div>
-    </div>
+      )}
+      {current === 'delete' && (
+        <div className="settings-operation">
+          <p>Завершённые партии и личная статистика игроков сохранятся.</p>
+          <DeleteEntry entry={e} />
+        </div>
+      )}
+    </SettingsPage>
   )
 }
 export function Participants({ c, d, manager, save, fail }: Props) {
@@ -270,7 +310,8 @@ export function Participants({ c, d, manager, save, fail }: Props) {
             <input
               type="search"
               value={query}
-              placeholder="Ник или @alias"
+              aria-label="Поиск игрока"
+              placeholder={searchPlaceholder}
               onChange={(ev) => set(ev.target.value)}
             />
             <label className="dir-edit">
@@ -322,7 +363,7 @@ export function Participants({ c, d, manager, save, fail }: Props) {
             </div>
           ) : (
             <p>
-              Для импорта укажите по одному нику или @alias на строку. Сохраните
+              Для импорта укажите по одному нику или @алиас на строку. Сохраните
               состав перед переходом к рассадке.
             </p>
           )}
@@ -476,11 +517,6 @@ function Stages({ c, save }: Props) {
           </div>
         </div>
       ))}
-      <p>
-        На следующую стадию проходят лучшие по сумме баллов с учётом
-        коэффициентов. При равенстве учитываются победы. Число игроков кратно
-        десяти.
-      </p>
       <div className="cup-tools">
         <button
           className="dir-edit"
@@ -511,11 +547,15 @@ function Stages({ c, save }: Props) {
         >
           Сохранить стадии
         </button>
+        <InfoHint label="Как проходят на следующую стадию">
+          На следующую стадию проходят лучшие по сумме баллов с учётом
+          коэффициентов. Число игроков кратно десяти. {tieBreakRules}
+        </InfoHint>
       </div>
     </div>
   )
 }
-function Officials({ c, d, name, save }: Props) {
+function Officials({ c, d, e, name, save }: Props) {
   const u = useManagement()
   const [id, pick] = useState('')
   const [table, set] = useState(1)
@@ -536,7 +576,7 @@ function Officials({ c, d, name, save }: Props) {
       {d.players
         .filter((p) =>
           ref
-            ? u.registered.includes(p.id)
+            ? u.registered.includes(p.id) && (p.id !== u.id || !!u.manage[e.id])
             : c.Members.some((m) => m.ID === p.id) || c.Judges[p.id],
         )
         .map((p) => (
@@ -548,105 +588,124 @@ function Officials({ c, d, name, save }: Props) {
   )
   return (
     <>
-      <p>
-        Судья получает доступ к пульту своего стола во всех турах. Изменения
-        учитываются при следующей генерации.
-      </p>
-      {Object.entries(c.Judges).map(([k, t]) => (
-        <div className="cup-line" key={k}>
-          <b>
-            {name(k)} · Стол {t}
-          </b>
-          <button
-            className="dir-edit"
-            onClick={() =>
-              save('judges', {
-                Judges: Object.fromEntries(
-                  Object.entries(c.Judges).filter(([pid]) => pid !== k),
-                ),
-              })
-            }
-          >
-            Снять
-          </button>
-        </div>
-      ))}
-      <div className="cup-tools">
-        {select(id, pick, true)}
-        <label>
-          Стол
-          <input
-            type="number"
-            min={1}
-            value={table}
-            onChange={(ev) => set(+ev.target.value)}
-          />
-        </label>
-        <button
-          className="dir-edit"
-          disabled={!id}
-          onClick={() =>
-            save('judges', { Judges: { ...c.Judges, [id]: table } })
-          }
-        >
-          Назначить
-        </button>
-      </div>
-      <h2>Ограничения рассадки</h2>
-      {c.Pairs.map((p, i) => (
-        <div className="cup-line" key={i}>
-          <b>
-            {name(p.A)} · {name(p.B)}
-          </b>
-          <span>{p.Soft ? 'Минимизировать' : 'Разные столы'}</span>
-          <button
-            className="dir-edit"
-            onClick={() =>
-              save('pairs', { Pairs: c.Pairs.filter((_, j) => i !== j) })
-            }
-          >
-            Убрать
-          </button>
-        </div>
-      ))}
-      <div className="cup-tools">
-        {select(a, first)}
-        {select(b, second)}
-        <label>
-          <input
-            type="checkbox"
-            checked={soft}
-            onChange={(ev) => toggle(ev.target.checked)}
-          />
-          Только минимизировать встречи
-        </label>
-        <button
-          className="dir-edit"
-          disabled={!a || !b || a === b}
-          onClick={() =>
-            save('pairs', { Pairs: [...c.Pairs, { A: a, B: b, Soft: soft }] })
-          }
-        >
-          Добавить пару
-        </button>
-      </div>
+      {eventRight(u, e.id, 'officials') && (
+        <>
+          {Object.entries(c.Judges).map(([k, t]) => (
+            <div className="cup-line" key={k}>
+              <b>
+                {name(k)} · Стол {t}
+              </b>
+              <button
+                className="dir-edit"
+                onClick={() =>
+                  save('judges', {
+                    Judges: Object.fromEntries(
+                      Object.entries(c.Judges).filter(([pid]) => pid !== k),
+                    ),
+                  })
+                }
+              >
+                Снять
+              </button>
+            </div>
+          ))}
+          <div className="cup-tools">
+            {select(id, pick, true)}
+            <label>
+              Стол
+              <input
+                type="number"
+                min={1}
+                value={table}
+                onChange={(ev) => set(+ev.target.value)}
+              />
+            </label>
+            <button
+              className="dir-edit"
+              disabled={!id}
+              onClick={() =>
+                save('judges', { Judges: { ...c.Judges, [id]: table } })
+              }
+            >
+              Назначить
+            </button>
+            <InfoHint label="Как назначаются судьи">
+              Судья получает доступ к пульту своего стола во всех турах.
+              Изменения учитываются при следующей генерации.
+            </InfoHint>
+          </div>
+        </>
+      )}
+      {eventRight(u, e.id, 'seat') && (
+        <>
+          <h2>Ограничения рассадки</h2>
+          {c.Pairs.map((p, i) => (
+            <div className="cup-line" key={i}>
+              <b>
+                {name(p.A)} · {name(p.B)}
+              </b>
+              <span>{p.Soft ? 'Минимизировать' : 'Разные столы'}</span>
+              <button
+                className="dir-edit"
+                onClick={() =>
+                  save('pairs', { Pairs: c.Pairs.filter((_, j) => i !== j) })
+                }
+              >
+                Убрать
+              </button>
+            </div>
+          ))}
+          <div className="cup-tools">
+            {select(a, first)}
+            {select(b, second)}
+            <label>
+              <input
+                type="checkbox"
+                checked={soft}
+                onChange={(ev) => toggle(ev.target.checked)}
+              />
+              Только минимизировать встречи
+            </label>
+            <button
+              className="dir-edit"
+              disabled={!a || !b || a === b}
+              onClick={() =>
+                save('pairs', {
+                  Pairs: [...c.Pairs, { A: a, B: b, Soft: soft }],
+                })
+              }
+            >
+              Добавить пару
+            </button>
+          </div>
+        </>
+      )}
     </>
   )
 }
 export function Manage(props: Props) {
-  const { e, d, c, save, org } = props
-  const [page, set] = useState(c.Closed ? 5 : 0)
+  const { e, c, save } = props
+  const u = useManagement()
+  const can = (key: string) => eventRight(u, e.id, key)
+  const allowed = [
+    can('stages'),
+    can('officials') || can('seat'),
+    can('generate'),
+    can('seat'),
+    can('publish') || can('generate'),
+  ].map((ok, i) => ok && (!c.Closed || i === 4))
+  const [selected, set] = useState(c.Closed && allowed[4] ? 4 : 0)
+  const page = allowed[selected] ? selected : allowed.findIndex(Boolean)
+  if (page < 0) return <p className="deck-empty">Управление недоступно</p>
   const sections = [
     'Стадии',
-    'Команда',
-    'Судьи и пары',
+    can('officials') ? (can('seat') ? 'Судьи и пары' : 'Судьи') : 'Пары',
     'Создание игр',
     'Рассадка',
     'Итоги',
   ]
   const pages: ReactNode[] = [
     <Stages {...props} />,
-    <Team scope="tournament" target={e.id} d={d} />,
     <Officials {...props} />,
     <Placement {...props} create />,
     <Placement {...props} />,
@@ -657,19 +716,23 @@ export function Manage(props: Props) {
       </p>
       <div className="cup-tools">
         <a href={'/tournaments/' + e.id + '/results'}>Посмотреть таблицу</a>
-        {!c.Closed ? (
+        {can('publish') && (
+          <button
+            type="button"
+            className="dir-edit"
+            onClick={() =>
+              save('visibility', { Settings: { Hidden: !c.Settings.Hidden } })
+            }
+          >
+            {c.Settings.Hidden
+              ? 'Опубликовать результаты'
+              : 'Скрыть результаты'}
+          </button>
+        )}
+        {!c.Closed && can('generate') ? (
           <>
             <button className="dir-edit" onClick={() => save('read')}>
               Пересчитать результаты
-            </button>
-            <button
-              className="app-primary"
-              onClick={() =>
-                confirm('Зафиксировать места и завершить турнир?') &&
-                save('finish')
-              }
-            >
-              Установить итоговые места
             </button>
             <button
               className="dir-edit danger"
@@ -682,28 +745,25 @@ export function Manage(props: Props) {
               Удалить незавершённые игры
             </button>
           </>
-        ) : (
-          org && (
-            <button className="dir-edit" onClick={() => save('reopen')}>
-              Возобновить турнир
-            </button>
-          )
-        )}
+        ) : null}
       </div>
     </>,
   ]
   return (
     <div className="cup-manage">
       <aside>
-        {sections.map((s, i) => (
-          <button key={i} aria-pressed={page === i} onClick={() => set(i)}>
-            {i + 1}. {s}
-          </button>
-        ))}
+        {sections.map(
+          (s, i) =>
+            allowed[i] && (
+              <button key={i} aria-pressed={page === i} onClick={() => set(i)}>
+                {s}
+              </button>
+            ),
+        )}
       </aside>
       <section className="app-panel min-w-0">
         <h2>{sections[page]}</h2>
-        {c.Closed && page !== 5 ? <p>Турнир завершён</p> : pages[page]}
+        {pages[page]}
       </section>
     </div>
   )

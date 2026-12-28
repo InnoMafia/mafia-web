@@ -1,8 +1,21 @@
-import { inAdmin, adminPrefix } from '../access/management'
+import { AliasInput } from '@/components/alias-input'
+import {
+  inAdmin,
+  adminPrefix,
+  clubRight,
+  eventRight,
+  site,
+} from '../access/management'
+import { SettingsPage, SaveBar } from './controls'
+import { CiOption } from './ci-option'
+import { EventLogo } from './event-logo'
+import { RatingStatus } from './finish'
+import { DeleteEntry } from './delete-entry'
+import { client } from '../games/game-api'
 import { ImagePicker } from '../access/image-picker'
 import { Avatar, useManagement } from '../access/account'
 import { useRef, useState } from 'react'
-import { Plus, Settings, X } from 'lucide-react'
+import { Plus, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   methods,
@@ -30,6 +43,8 @@ export function Editor({
   clubId?: string
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
+  const [selected, select] = useState('')
+  const club = record && 'description' in record ? record : undefined
   const profile = record && 'alias' in record ? record : undefined
   const event = record && 'kind' in record ? record : undefined
   const [alias, setAlias] = useState(profile?.alias ?? '')
@@ -37,7 +52,11 @@ export function Editor({
   const [busy, setBusy] = useState(false)
   const player = kind === 'players'
   const u = useManagement()
-  const override = inAdmin && u.admin
+  const override = inAdmin && (u.admin || (player && site(u, 'profiles')))
+  const ownedClub =
+    player && record && 'clubId' in record
+      ? clubs.find((c) => c.id === record.clubId && c.ownerId === record.id)
+      : undefined
   const available =
     profile && !override ? u.aliasAvailable[profile.id] : undefined
   const scope = (
@@ -51,161 +70,206 @@ export function Editor({
   if (!u.id) return null
   if (kind === 'players' && !override && (!record || record.id !== u.id))
     return null
-  if (kind === 'clubs' && record && !u.clubs[record.id]) return null
+  if (kind === 'clubs' && !record && u.clubId) return null
+  if (kind === 'clubs' && record && !clubRight(u, record.id, 'settings'))
+    return null
   if (event) {
-    if (!(u.manage[event.id] || u.organizer[event.id])) return null
+    if (
+      !['settings', 'finish', 'delete'].some((k) => eventRight(u, event.id, k))
+    )
+      return null
   } else if (kind === 'ratings' || kind === 'tournaments') {
-    clubs = clubs.filter(
-      (c) => u.clubs[c.id] || (kind === 'ratings' && u.clubJudge[c.id]),
+    clubs = clubs.filter((c) =>
+      clubRight(
+        u,
+        c.id,
+        kind === 'ratings' ? 'rating.create' : 'tournament.create',
+      ),
     )
     if (!clubs.length || (clubId && !clubs.some((c) => c.id === clubId)))
       return null
   }
-  const action = record
-    ? kind === 'tournaments'
-      ? 'Название и логотип'
-      : 'Настройки'
-    : actions[kind]
-  const title = record
-    ? {
-        players: 'Настройки профиля',
-        clubs: 'Настройки клуба',
-        ratings: 'Настройки рейтинга',
-        tournaments: 'Настройки турнира',
-      }[kind]
-    : action
-  return (
-    <>
-      <Button
-        className={record ? 'dir-edit' : 'app-primary'}
-        onClick={() => {
-          dialog.current?.querySelector('form')?.reset()
-          dialog.current?.showModal()
-        }}
+
+  const fixedClub =
+    event?.clubId ||
+    (!player && (clubId || (clubs.length === 1 ? clubs[0].id : undefined)))
+  const action = actions[kind]
+  const main = {
+    players: 'Профиль',
+    clubs: 'О клубе',
+    ratings: 'О рейтинге',
+    tournaments: 'О турнире',
+  }[kind]
+  const title = {
+    players: 'Настройки профиля',
+    clubs: 'Настройки клуба',
+    ratings: 'Настройки рейтинга',
+    tournaments: 'Настройки турнира',
+  }[kind]
+  const to = '/' + kind + '/' + (profile?.alias ?? event?.id ?? '')
+  const canEdit =
+    !event || (eventRight(u, event.id, 'settings') && !event.closed)
+  const removable =
+    club && u.clubs[club.id]
+      ? club
+      : event && eventRight(u, event.id, 'delete')
+        ? event
+        : undefined
+  const sections: Record<string, string> = {
+    ...(canEdit ? { main } : {}),
+    ...(player && !inAdmin && record ? { account: 'Аккаунт' } : {}),
+    ...(club ? { contacts: 'Контакты' } : {}),
+    ...(event && canEdit ? { scoring: 'Подсчёт баллов' } : {}),
+    ...(event && eventRight(u, event.id, 'finish')
+      ? { finish: event.closed ? 'Возобновление' : 'Завершение' }
+      : {}),
+    ...(removable
+      ? { delete: club ? 'Удаление клуба' : 'Удаление рейтинга' }
+      : {}),
+  }
+  if (event && !Object.keys(sections).length)
+    return <p className="dir-empty">Рейтинг завершён</p>
+  const current = Object.hasOwn(sections, selected)
+    ? selected
+    : Object.keys(sections)[0]
+  const fields = canEdit ? (
+    <form
+      className="dir-form"
+      hidden={!['main', 'contacts', 'scoring'].includes(current)}
+      onInvalidCapture={(ev) => {
+        const el = (ev.target as HTMLElement).closest<HTMLElement>(
+          '[data-part]',
+        )
+        if (record && el?.dataset.part && el.hidden) {
+          ev.preventDefault()
+          select(el.dataset.part)
+          setError('Проверьте заполнение полей.')
+        }
+      }}
+      onSubmit={async (ev) => {
+        ev.preventDefault()
+        if (busy) return
+        setBusy(true)
+        setError('')
+        try {
+          window.location.assign(
+            adminPrefix +
+              (await save(
+                kind,
+                new FormData(ev.currentTarget),
+                record,
+                override,
+              )),
+          )
+        } catch (err) {
+          setError(err instanceof Error ? err.message : 'Ошибка сохранения')
+          setBusy(false)
+        }
+      }}
+    >
+      <div
+        className="edit-group"
+        data-part="main"
+        hidden={!!record && current !== 'main'}
       >
-        {record ? <Settings /> : <Plus />}
-        {action}
-      </Button>
-      <dialog
-        ref={dialog}
-        className="dir-dialog"
-        aria-label={title}
-        onClose={() => {
-          setAlias(profile?.alias ?? '')
-          setError('')
-        }}
-      >
-        <div className="dir-line px-6 pt-5">
-          <h2>{title}</h2>
-          <button
-            type="button"
-            aria-label="Закрыть"
-            disabled={busy}
-            onClick={() => dialog.current?.close()}
-          >
-            <X size={20} />
-          </button>
-        </div>
         {record && (
-          <div className="flex items-center gap-4 px-6 pt-5">
-            <span className="dir-icon">
-              <Avatar
-                scope={scope}
-                id={record.id}
-                fallback={record.name.slice(0, 1).toUpperCase()}
-              />
-            </span>
+          <div className="identity-image">
+            {event ? (
+              <EventLogo event={event} />
+            ) : (
+              <span className="dir-icon">
+                <Avatar
+                  scope={scope}
+                  id={record.id}
+                  fallback={record.name.slice(0, 1).toUpperCase()}
+                />
+              </span>
+            )}
             <ImagePicker scope={scope} id={record.id} />
           </div>
         )}
-        <form
-          className="dir-form"
-          onSubmit={async (ev) => {
-            ev.preventDefault()
-            if (busy) return
-            setBusy(true)
-            setError('')
-            try {
-              window.location.assign(
-                adminPrefix +
-                  (await save(
-                    kind,
-                    new FormData(ev.currentTarget),
-                    record,
-                    override,
-                  )),
-              )
-            } catch (err) {
-              setError(err instanceof Error ? err.message : 'Ошибка сохранения')
-              setBusy(false)
-            }
-          }}
-        >
-          <label>
-            {player ? 'Ник' : 'Название'}
-            <input
-              name="name"
-              required
-              maxLength={player ? 40 : kind === 'clubs' ? 80 : 100}
-              defaultValue={record?.name}
-            />
-          </label>
-          {(player || kind === 'clubs') && (
-            <>
-              <label>
-                Alias
-                <input
-                  name="alias"
-                  aria-label="Alias"
-                  placeholder={player ? 'impulse' : 'innomafia'}
-                  required
-                  pattern="[a-zA-Z0-9_]{3,24}"
-                  title="От 3 до 24 символов. Латиница, цифры и подчёркивание"
-                  value={alias}
-                  readOnly={!!available}
-                  onChange={(ev) =>
-                    setAlias(ev.target.value.replace(/^@/, '').toLowerCase())
+        <label>
+          {player ? 'Ник' : 'Название'}
+          <input
+            name="name"
+            placeholder={player ? 'Ваш ник' : undefined}
+            required
+            maxLength={player ? 40 : kind === 'clubs' ? 80 : 100}
+            defaultValue={record?.name}
+          />
+        </label>
+        {(player || kind === 'clubs') && (
+          <>
+            <label>
+              Алиас
+              <AliasInput
+                club={!player}
+                aria-label="Alias"
+                value={alias}
+                aria-describedby={
+                  record ? 'alias-limit-' + record.id : undefined
+                }
+                readOnly={!!available}
+                onValueChange={setAlias}
+              />
+              {record && (
+                <small
+                  className={
+                    available || alias !== profile?.alias
+                      ? undefined
+                      : 'alias-limit'
                   }
-                />
-                {record && (
-                  <small>
-                    {override
-                      ? 'Администратор может менять alias без ожидания.'
-                      : available
-                        ? 'Следующая смена доступна ' +
-                          new Date(available).toLocaleString('ru-RU', {
-                            dateStyle: 'long',
-                            timeStyle: 'short',
-                          })
-                        : 'Alias можно менять раз в месяц.'}
-                  </small>
-                )}
-              </label>
-              <label>
-                Город
-                <input
-                  name="city"
-                  maxLength={80}
-                  defaultValue={profile?.city}
-                />
-              </label>
-            </>
-          )}
-          {kind === 'clubs' ? (
+                  id={'alias-limit-' + record.id}
+                >
+                  {override
+                    ? 'Администратор может менять алиас без ожидания.'
+                    : available
+                      ? 'Следующая смена доступна ' +
+                        new Date(available).toLocaleString('ru-RU', {
+                          dateStyle: 'long',
+                          timeStyle: 'short',
+                        })
+                      : 'Алиас можно менять раз в месяц.'}
+                </small>
+              )}
+            </label>
+            <label>
+              Город
+              <input name="city" maxLength={80} defaultValue={profile?.city} />
+            </label>
+          </>
+        )}
+        {kind === 'clubs' ? (
+          <>
             <label>
               Описание
               <textarea
                 name="description"
                 rows={3}
                 maxLength={1000}
-                defaultValue={
-                  record && 'description' in record ? record.description : ''
-                }
+                defaultValue={club?.description}
               />
             </label>
-          ) : event ? (
-            <input type="hidden" name="clubId" value={event.clubId} />
-          ) : player && !override && record && 'clubId' in record ? (
+          </>
+        ) : null}
+        {kind !== 'clubs' &&
+          (fixedClub ? (
+            <input type="hidden" name="clubId" value={fixedClub} />
+          ) : override && ownedClub ? (
+            <>
+              <input type="hidden" name="clubId" value={ownedClub.id} />
+              <p>
+                Руководитель клуба «{ownedClub.name}». Чтобы сменить клуб,{' '}
+                <a className="club-alias" href="/admin/transfer">
+                  передайте управление
+                </a>{' '}
+                другому игроку.
+              </p>
+            </>
+          ) : player &&
+            (!override || !u.admin) &&
+            record &&
+            'clubId' in record ? (
             <input type="hidden" name="clubId" value={record.clubId} />
           ) : (
             <label>
@@ -220,44 +284,213 @@ export function Editor({
                 }
               >
                 {player && <option value="">Без клуба</option>}
-                {clubs.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name} · @{c.alias}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          {kind === 'ratings' && (
-            <>
-              <label>
-                Способ подсчёта
-                <select name="method" defaultValue={event?.method}>
-                  {Object.entries(methods).map(([k, v]) => (
-                    <option key={k} value={k}>
-                      {v}
+                {(!player || u.admin) &&
+                  clubs.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name} · @{c.alias}
                     </option>
                   ))}
-                </select>
-              </label>
-              <label>
-                Минимум игр
-                <input
-                  type="number"
-                  name="minimum"
-                  required
-                  min={0}
-                  defaultValue={event?.minimum ?? 0}
-                />
-              </label>
-            </>
-          )}
-          {error && <p role="alert">{error}</p>}
-          <Button type="submit" className="app-primary" disabled={busy}>
-            {record ? 'Сохранить' : action}
-          </Button>
-        </form>
+              </select>
+            </label>
+          ))}
+      </div>
+      {kind === 'clubs' && (
+        <div
+          className="edit-group"
+          data-part="contacts"
+          hidden={!!record && current !== 'contacts'}
+        >
+          <label>
+            Адрес
+            <input
+              name="address"
+              maxLength={300}
+              placeholder="Улица, дом, этаж или аудитория"
+              defaultValue={club?.address}
+            />
+          </label>
+          <label>
+            Telegram
+            <input
+              name="telegram"
+              inputMode="url"
+              maxLength={512}
+              placeholder="https://t.me/…"
+              defaultValue={club?.telegram}
+            />
+          </label>
+          <label>
+            ВКонтакте
+            <input
+              name="vk"
+              inputMode="url"
+              maxLength={512}
+              placeholder="https://vk.com/…"
+              defaultValue={club?.vk}
+            />
+          </label>
+        </div>
+      )}
+      {kind === 'ratings' && (
+        <div
+          className="edit-group"
+          data-part="scoring"
+          hidden={!!record && current !== 'scoring'}
+        >
+          <label>
+            Способ подсчёта
+            <select name="method" defaultValue={event?.method}>
+              {Object.entries(methods).map(([k, v]) => (
+                <option key={k} value={k}>
+                  {v}
+                </option>
+              ))}
+            </select>
+          </label>
+          <CiOption enabled={event?.ciEnabled ?? false} />
+        </div>
+      )}
+      {kind === 'tournaments' && !record && <CiOption enabled={false} />}
+      {error && <p role="alert">{error}</p>}
+      {record ? (
+        <SaveBar to={to} busy={busy} />
+      ) : (
+        <Button type="submit" className="app-primary" disabled={busy}>
+          {action}
+        </Button>
+      )}
+    </form>
+  ) : null
+  if (record)
+    return (
+      <SettingsPage
+        title={title}
+        to={to}
+        back={player ? 'К профилю' : club ? 'К клубу' : 'К рейтингу'}
+        current={current}
+        sections={sections}
+        select={select}
+      >
+        {fields}
+        {current === 'account' && (
+          <AccountSettings email={u.email ?? ''} to={to} />
+        )}
+        {current === 'finish' && event && (
+          <div className="settings-operation">
+            <p>
+              {event.closed
+                ? 'После возобновления можно будет добавлять игры и менять настройки.'
+                : 'Итоговая таблица и история игр сохранятся. Новые игры можно будет добавить после возобновления рейтинга.'}
+            </p>
+            <RatingStatus event={event} />
+          </div>
+        )}
+        {current === 'delete' && removable && (
+          <div className="settings-operation">
+            <p>Завершённые партии и личная статистика игроков сохранятся.</p>
+            <DeleteEntry entry={removable} />
+          </div>
+        )}
+      </SettingsPage>
+    )
+  return (
+    <>
+      <Button
+        className="app-primary"
+        onClick={() => {
+          dialog.current?.querySelector('form')?.reset()
+          dialog.current?.showModal()
+        }}
+      >
+        <Plus />
+        {action}
+      </Button>
+      <dialog
+        ref={dialog}
+        className="dir-dialog"
+        aria-label={action}
+        onClose={() => {
+          setAlias('')
+          setError('')
+        }}
+      >
+        <div className="dir-line px-6 pt-5">
+          <h2>{action}</h2>
+          <button
+            type="button"
+            aria-label="Закрыть"
+            disabled={busy}
+            onClick={() => dialog.current?.close()}
+          >
+            <X size={20} />
+          </button>
+        </div>
+        {fields}
       </dialog>
     </>
+  )
+}
+function AccountSettings({ email, to }: { email: string; to: string }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  return (
+    <form
+      className="dir-form"
+      onSubmit={async (ev) => {
+        ev.preventDefault()
+        if (busy) return
+        const data = new FormData(ev.currentTarget)
+        const next = String(data.get('email')).trim().toLowerCase()
+        if (next === email) {
+          setError('Укажите новую почту.')
+          return
+        }
+        setBusy(true)
+        setError('')
+        try {
+          const res = await client.POST('/api/v1/auth', {
+            body: {
+              action: 'email',
+              email: next,
+              password: String(data.get('password')),
+            },
+          })
+          if (!res.response.ok)
+            throw Error(
+              res.response.status === 409
+                ? 'Эта почта уже занята.'
+                : res.error?.message || 'Проверьте почту и текущий пароль.',
+            )
+          location.assign(to)
+        } catch (err) {
+          setError(err instanceof Error ? err.message : 'Ошибка сохранения')
+          setBusy(false)
+        }
+      }}
+    >
+      <label>
+        Почта для входа
+        <input
+          type="email"
+          name="email"
+          required
+          autoComplete="email"
+          defaultValue={email}
+          maxLength={254}
+        />
+      </label>
+      <label>
+        Текущий пароль
+        <input
+          type="password"
+          name="password"
+          required
+          autoComplete="current-password"
+          maxLength={128}
+        />
+      </label>
+      {error && <p role="alert">{error}</p>}
+      <SaveBar to={to} busy={busy} />
+    </form>
   )
 }

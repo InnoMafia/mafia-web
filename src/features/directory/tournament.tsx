@@ -1,13 +1,27 @@
-import { useState, type ComponentType, type ReactNode } from 'react'
+import { InfoHint } from '@/components/info-hint'
+import { searchPlaceholder } from '@/lib/search'
+import { EventHeader } from './page-header'
+import { Controls, hasSection } from './controls'
+import { Team } from '../access/team'
+import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Trophy } from 'lucide-react'
-import { Avatar, useManagement } from '../access/account'
-import { adminPrefix } from '../access/management'
+import {
+  Panel,
+  History,
+  Person,
+  SeatNumbers,
+  nextSeat,
+  tableURL,
+} from './cards'
+import { ListOrdered, Armchair, ArrowRight } from 'lucide-react'
+import { useManagement } from '../access/account'
+import { adminPrefix, eventRight, gameControl } from '../access/management'
 import { Studio } from '../access/studio'
 import {
   eventLink,
   fmt,
   matchPlayer,
+  tieBreakRules,
   type Directory,
   type Competition,
 } from './api'
@@ -22,25 +36,29 @@ type Page = {
   d: Directory
   games: GameSummary[]
   tab: string
-  Hero: ComponentType<{
-    title: string
-    icon: ReactNode
-    info?: ReactNode
-    action?: ReactNode
-  }>
-  Tabs: ComponentType<{ base: string; items: Record<string, string> }>
 }
-export function TournamentPage({ e, d, games, tab, Hero, Tabs }: Page) {
+export function TournamentPage({ e, d, games, tab: route }: Page) {
   const u = useManagement()
-  const org = !!(u.manage[e.id] || u.organizer[e.id])
-  const manager = org || !!u.judge[e.id]
+  const can = (k: string) => eventRight(u, e.id, k)
+  const org = can('settings')
+  const manager = can('members')
+  const showResults = can('play') || can('edit') || can('publish')
+  const tools =
+    can('publish') ||
+    (!e.closed && ['stages', 'officials', 'seat', 'generate'].some(can))
+  const tab = route === 'team' && !can('staff') && tools ? 'manage' : route
   const cache = useQueryClient()
   const key = ['tournament', e.id, u.id, manager]
   const { data: c, error } = useQuery({
     queryKey: key,
     queryFn: () => tournament(e.id),
     refetchOnWindowFocus: false,
-    refetchInterval: ['games', 'results'].includes(tab) ? 30000 : false,
+    refetchInterval:
+      tab === 'operator'
+        ? 5000
+        : ['', 'games', 'results'].includes(tab)
+          ? 30000
+          : false,
   })
   const [message, setMessage] = useState('')
   const [issue, fail] = useState('')
@@ -50,16 +68,13 @@ export function TournamentPage({ e, d, games, tab, Hero, Tabs }: Page) {
   const name = (id: string) => d.players.find((p) => p.id === id)?.name || '—'
   const club = d.clubs.find((a) => a.id === e.clubId)
   const x = c.Settings
-  const items = {
-    '': 'Общая информация',
-    players: 'Участники',
-    games: 'Игры',
-    results: 'Турнирная таблица',
-    ...(org ? { settings: 'Настройки' } : {}),
-    ...(manager ? { team: 'Управление турниром' } : {}),
-    ...(u.operator[e.id] ? { operator: 'Оператор' } : {}),
+  const actions = {
+    team: can('staff'),
+    manage: tools,
+    operator: can('broadcast'),
+    settings: org || can('finish') || can('delete'),
   }
-  if (!Object.hasOwn(items, tab))
+  if (!hasSection('tournaments', tab, actions))
     return <p className="dir-empty">Раздел недоступен</p>
   const save: Props['save'] = async (action, data = {}) => {
     if (busy) return false
@@ -87,7 +102,7 @@ export function TournamentPage({ e, d, games, tab, Hero, Tabs }: Page) {
   const props = { e, d, c, games, manager, org, save, name, fail }
   const done = c.Fixtures.filter((f) => f.Finished).length
   const count = c.Members.filter((m) => m.Confirmed && !m.DQ).length
-  const hidden = x.Hidden && !manager
+  const hidden = x.Hidden && !showResults
   const data = [
     ['Организатор', name(club?.ownerId || '')],
     ['Главный судья', name(x.Head)],
@@ -104,21 +119,19 @@ export function TournamentPage({ e, d, games, tab, Hero, Tabs }: Page) {
   ]
   return (
     <>
-      <Hero
-        title={e.name}
-        icon={<Avatar scope="tournament" id={e.id} fallback={<Trophy />} />}
-        info={
-          <>
-            {club && <a href={'/clubs/' + club.alias}>{club.name}</a>}
-            <span>{x.Private ? 'Внутриклубный' : 'Открытый'}</span>
+      {tab !== 'settings' && (
+        <>
+          <EventHeader event={e} d={d}>
             {x.Test && <span>Тестовый</span>}
-            <span>
-              {c.Closed ? 'Завершён' : done ? 'Идёт турнир' : 'Подготовка'}
-            </span>
-          </>
-        }
-      />
-      <Tabs base={adminPrefix + eventLink(e)} items={items} />
+          </EventHeader>
+          <Controls
+            kind="tournaments"
+            base={eventLink(e)}
+            active={tab}
+            actions={actions}
+          />
+        </>
+      )}
       <div className="cup">
         {(issue || message || busy) && (
           <div
@@ -140,66 +153,122 @@ export function TournamentPage({ e, d, games, tab, Hero, Tabs }: Page) {
         )}
         <fieldset disabled={busy} className="min-w-0">
           {tab === '' ? (
-            <div className="cup-summary">
-              <section className="app-panel">
-                <h2>О турнире</h2>
-                {data.map(
-                  ([label, value]) =>
-                    value !== '' &&
-                    value !== '—' && (
-                      <div className="cup-line" key={label}>
-                        <span>{label}</span>
-                        <b>{value}</b>
-                      </div>
-                    ),
-                )}
-                {x.Social && <a href={x.Social}>Страница турнира ↗</a>}
-              </section>
-              <div className="cup-stack">
-                <section className="app-panel">
-                  <h2>Стадии</h2>
-                  {!c.Stages.length && <p>Программа ещё не опубликована.</p>}
-                  {c.Stages.map((s, i) => (
-                    <div className="cup-line" key={i}>
-                      <b>
-                        {s.Name}
-                        {s.Final ? ' · Финал' : ''}
-                      </b>
-                      <span>
-                        {s.Count} игроков · {s.Rounds} тур. × {s.Factor}
-                        {s.Swiss ? ' · Швейцарская' : ''}
-                      </span>
-                    </div>
-                  ))}
-                  {!hidden && (
-                    <p>
-                      Завершено игр · {done} из {c.Fixtures.length}
-                    </p>
-                  )}
-                </section>
-                {(x.Stream || x.Streams.length > 0) && (
-                  <section className="app-panel">
-                    <h2>Трансляции</h2>
-                    {x.Stream && <a href={x.Stream}>Смотреть эфир ↗</a>}
-                    {x.Streams.map((v, i) => (
-                      <a key={i} href={v.URL}>
-                        День {v.Day} · Стол {v.Table} ↗
+            <div className="deck-layout">
+              <div className="deck-stack">
+                {!hidden && !!c.Results.length && (
+                  <Panel
+                    icon={ListOrdered}
+                    title="Турнирная таблица"
+                    action={
+                      <a href={adminPrefix + eventLink(e) + '/results'}>
+                        Подробнее
                       </a>
-                    ))}
-                  </section>
+                    }
+                  >
+                    <div className="dir-table">
+                      <table>
+                        <thead>
+                          <tr>
+                            <th>№</th>
+                            <th>Игрок</th>
+                            <th>Игры</th>
+                            <th>Баллы</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {c.Results.map((r) => {
+                            const p = d.players.find((p) => p.id === r.PlayerID)
+                            return (
+                              <tr
+                                key={r.PlayerID}
+                                data-self={r.PlayerID === u.id}
+                              >
+                                <td>{String(r.Rank).padStart(2, '0')}</td>
+                                <td>
+                                  {p ? <Person p={p} /> : name(r.PlayerID)}
+                                </td>
+                                <td>{r.Games}</td>
+                                <td>
+                                  <b>{fmt(r.Score)}</b>
+                                </td>
+                              </tr>
+                            )
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  </Panel>
                 )}
+                <div className="cup-summary">
+                  <section className="app-panel">
+                    <h2>О турнире</h2>
+                    {data.map(
+                      ([label, value]) =>
+                        value !== '' &&
+                        value !== '—' && (
+                          <div className="cup-line" key={label}>
+                            <span>{label}</span>
+                            <b>{value}</b>
+                          </div>
+                        ),
+                    )}
+                    {x.Social && <a href={x.Social}>Страница турнира ↗</a>}
+                  </section>
+                  <div className="cup-stack">
+                    <section className="app-panel">
+                      <h2>Стадии</h2>
+                      {!c.Stages.length && (
+                        <p>Программа ещё не опубликована.</p>
+                      )}
+                      {c.Stages.map((s, i) => (
+                        <div className="cup-line" key={i}>
+                          <b>
+                            {s.Name}
+                            {s.Final ? ' · Финал' : ''}
+                          </b>
+                          <span>
+                            {s.Count} игроков · {s.Rounds} тур. × {s.Factor}
+                            {s.Swiss ? ' · Швейцарская' : ''}
+                          </span>
+                        </div>
+                      ))}
+                      {!hidden && (
+                        <p>
+                          Завершено игр · {done} из {c.Fixtures.length}
+                        </p>
+                      )}
+                    </section>
+                    {(x.Stream || x.Streams.length > 0) && (
+                      <section className="app-panel">
+                        <h2>Трансляции</h2>
+                        {x.Stream && <a href={x.Stream}>Смотреть эфир ↗</a>}
+                        {x.Streams.map((v, i) => (
+                          <a key={i} href={v.URL}>
+                            День {v.Day} · Стол {v.Table} ↗
+                          </a>
+                        ))}
+                      </section>
+                    )}
+                  </div>
+                </div>
               </div>
+              <TournamentAside {...props} />
             </div>
           ) : tab === 'players' ? (
             <Participants {...props} />
           ) : tab === 'settings' ? (
             <SettingsForm {...props} />
           ) : tab === 'team' ? (
+            <Team scope="tournament" target={e.id} d={d} />
+          ) : tab === 'manage' ? (
             <Manage {...props} />
           ) : tab === 'operator' ? (
-            <Studio event={e} games={games} />
+            <Studio event={e} games={games} fixtures={c.Fixtures} />
           ) : tab === 'games' ? (
-            <Schedule {...props} />
+            <div className="deck-layout">
+              <Schedule {...props} />
+              <TournamentAside {...props} schedule />
+            </div>
           ) : hidden ? (
             <p className="dir-empty">Организатор скрыл результаты</p>
           ) : (
@@ -207,6 +276,9 @@ export function TournamentPage({ e, d, games, tab, Hero, Tabs }: Page) {
               <p>
                 {c.Closed ? 'Итоговые места' : 'Предварительные результаты'}
                 {x.Hidden ? ' · Скрыты от зрителей' : ''}
+                <InfoHint label="Как распределяются места">
+                  {tieBreakRules}
+                </InfoHint>
               </p>
               <Ranking {...props} rows={c.Results} />
               {x.Teams && (
@@ -223,9 +295,66 @@ export function TournamentPage({ e, d, games, tab, Hero, Tabs }: Page) {
   )
 }
 
-function Schedule({ c, games, name, e, manager, d }: Props) {
+function TournamentAside({
+  c,
+  d,
+  e,
+  games,
+  schedule = false,
+}: Props & { schedule?: boolean }) {
+  const { id } = useManagement()
+  const seat = nextSeat(c, id)
+  const personal =
+    id &&
+    games.some(
+      (g) =>
+        g.outcome && !g.excluded && g.players.some((p) => p.playerId === id),
+    )
+  return (
+    <div className="deck-stack cup-aside">
+      {seat && (
+        <Panel
+          title="Моя рассадка"
+          icon={Armchair}
+          action={
+            <span className={'deck-status ' + (seat.Started ? 'is-live' : '')}>
+              Тур {seat.Round}
+            </span>
+          }
+        >
+          <SeatNumbers seat={seat} id={id} />
+          {!schedule && (
+            <div className="deck-actions">
+              <a className="app-primary" href={tableURL(e, seat)}>
+                Открыть стол <ArrowRight size={16} />
+              </a>
+            </div>
+          )}
+        </Panel>
+      )}
+      {(!c.Settings.Hidden || games.some((g) => g.outcome)) && (
+        <History games={games} d={d} id={personal ? id : undefined} />
+      )}
+    </div>
+  )
+}
+
+function Schedule({ c, games, name, e, d }: Props) {
   const u = useManagement()
-  const [round, setRound] = useState(0)
+  const params = new URLSearchParams(location.search)
+  const initial = c.Fixtures.find(
+    (f) =>
+      f.Round === Number(params.get('round')) &&
+      f.Table === Number(params.get('table')),
+  )
+  const mine = nextSeat(c, u.id)
+  const [round, setRound] = useState(initial?.Round ?? 0)
+  const [table, setTable] = useState(initial?.Table ?? 0)
+  const tables = Array.from(
+    new Set(
+      c.Fixtures.filter((f) => !round || f.Round === round).map((f) => f.Table),
+    ),
+  ).sort((a, b) => a - b)
   const [query, setQuery] = useState('')
   const [group, groupBy] = useState(true)
   const term = query.trim().toLowerCase()
@@ -235,42 +364,74 @@ function Schedule({ c, games, name, e, manager, d }: Props) {
   const fixtures = c.Fixtures.filter(
     (f) =>
       (!round || f.Round === round) &&
+      (!table || f.Table === table) &&
       (!term || f.Players.some((pid) => hits.has(pid))),
   )
   const titles = c.Stages.flatMap((s) =>
     Array.from({ length: s.Rounds }, () => s.Name),
   )
   return (
-    <>
-      <div className="cup-tools">
-        <select
-          value={round}
-          aria-label="Тур"
-          onChange={(ev) => setRound(+ev.target.value)}
-        >
-          <option value={0}>Все туры</option>
-          {titles.map((v, i) => (
-            <option key={i} value={i + 1}>
-              {v} · Тур {i + 1}
-            </option>
-          ))}
-        </select>
-        <input
-          type="search"
-          placeholder="Ник или @alias"
-          aria-label="Найти игрока"
-          value={query}
-          onChange={(ev) => setQuery(ev.target.value)}
-        />
-        <label>
+    <div className="cup-schedule">
+      <Panel title="Рассадка" icon={Armchair}>
+        <div className="cup-tools">
+          <select
+            value={round}
+            aria-label="Тур"
+            onChange={(ev) => {
+              setRound(+ev.target.value)
+              setTable(0)
+            }}
+          >
+            <option value={0}>Все туры</option>
+            {titles.map((v, i) => (
+              <option key={i} value={i + 1}>
+                {v} · Тур {i + 1}
+              </option>
+            ))}
+          </select>
           <input
-            type="checkbox"
-            checked={group}
-            onChange={(ev) => groupBy(ev.target.checked)}
-          />{' '}
-          По турам
-        </label>
-      </div>
+            type="search"
+            placeholder={searchPlaceholder}
+            aria-label="Найти игрока"
+            value={query}
+            onChange={(ev) => setQuery(ev.target.value)}
+          />
+          <label>
+            <input
+              type="checkbox"
+              checked={group}
+              onChange={(ev) => groupBy(ev.target.checked)}
+            />{' '}
+            По турам
+          </label>
+        </div>
+        {tables.length > 0 && (
+          <div className="cup-tables">
+            {mine && (
+              <button
+                type="button"
+                onClick={() => {
+                  setRound(mine.Round)
+                  setTable(mine.Table)
+                  setQuery('')
+                }}
+              >
+                Мой стол
+              </button>
+            )}
+            {[0, ...tables].map((n) => (
+              <button
+                type="button"
+                key={n}
+                aria-pressed={n === table}
+                onClick={() => setTable(n)}
+              >
+                {n ? 'Стол ' + n : 'Все столы'}
+              </button>
+            ))}
+          </div>
+        )}
+      </Panel>
       {!fixtures.length && <p className="dir-empty">Нет игр для показа</p>}
       {Array.from(new Set(fixtures.map((f) => (group ? f.Round : 0)))).map(
         (r) => (
@@ -280,7 +441,13 @@ function Schedule({ c, games, name, e, manager, d }: Props) {
                 {titles[r - 1]} · Тур {r}
               </h2>
             )}
-            <div className="cup-grid">
+            <div
+              className="cup-grid"
+              data-single={
+                !!table ||
+                fixtures.filter((f) => !r || f.Round === r).length === 1
+              }
+            >
               {fixtures
                 .filter((f) => !r || f.Round === r)
                 .map((f) => {
@@ -288,13 +455,17 @@ function Schedule({ c, games, name, e, manager, d }: Props) {
                   const canJudge =
                     !c.Closed &&
                     f.Players.length > 0 &&
-                    (manager || u.referee[e.id] === f.Table)
+                    (g
+                      ? gameControl(u, e.id, g.canEdit, f.Table)
+                      : !f.Finished &&
+                        (eventRight(u, e.id, 'play') ||
+                          u.referee[e.id] === f.Table))
                   const ref = Object.keys(c.Judges).find(
                     (k) => c.Judges[k] === f.Table,
                   )
                   return (
                     <article className="app-panel" key={f.ID}>
-                      <div className="cup-line">
+                      <div className="cup-line" data-outcome={g?.outcome}>
                         <b>
                           {!r && 'Тур ' + f.Round + ' · '}Стол {f.Table}
                         </b>
@@ -312,6 +483,7 @@ function Schedule({ c, games, name, e, manager, d }: Props) {
                       </div>
                       {ref && <p>Судья · {name(ref)}</p>}
                       {f.Players.map((pid, i) => {
+                        const player = d.players.find((p) => p.id === pid)
                         const result = g?.outcome
                           ? g.players.find((p) => p.playerId === pid)
                           : undefined
@@ -320,15 +492,38 @@ function Schedule({ c, games, name, e, manager, d }: Props) {
                             key={i}
                             className="cup-seat"
                             data-match={hits.has(pid)}
+                            data-self={pid === u.id}
                           >
-                            <small>{i + 1}</small>
-                            <span className="min-w-0">{name(pid)}</span>
+                            <small>{String(i + 1).padStart(2, '0')}</small>
+                            {player ? (
+                              <Person p={player} />
+                            ) : (
+                              <span>{name(pid)}</span>
+                            )}
+                            {!result && player && (
+                              <span className="cup-location">
+                                <span>
+                                  {
+                                    d.clubs.find((c) => c.id === player.clubId)
+                                      ?.name
+                                  }
+                                </span>
+                                <span>{player.city}</span>
+                              </span>
+                            )}
                             {result && (
                               <>
                                 <span className="cup-role">
                                   {roleLabels[result.role]}
                                 </span>
-                                <b>{fmt(result.totalPoints)}</b>
+                                <b>
+                                  {fmt(result.totalPoints)}
+                                  {g?.ciEnabled && !!result.details?.ci && (
+                                    <span className="block text-xs font-normal whitespace-nowrap">
+                                      Ci +{fmt(result.details.ci)}
+                                    </span>
+                                  )}
+                                </b>
                               </>
                             )}
                           </div>
@@ -353,7 +548,7 @@ function Schedule({ c, games, name, e, manager, d }: Props) {
           </section>
         ),
       )}
-    </>
+    </div>
   )
 }
 function Ranking({
@@ -375,6 +570,7 @@ function Ranking({
     ...(!team
       ? [
           'ЛХ',
+          ...(c.Settings.CiEnabled ? ['Ci'] : []),
           'Допы',
           'Штрафы',
           ...c.Fixtures.filter((f) => f.Finished).map(
@@ -401,6 +597,9 @@ function Ranking({
         ? []
         : [
             results.reduce((a, p) => a + (p?.details?.bestMove || 0), 0),
+            ...(c.Settings.CiEnabled
+              ? [results.reduce((a, p) => a + (p?.details?.ci || 0), 0)]
+              : []),
             results.reduce((a, p) => a + (p?.bonus || 0), 0),
             results.reduce(
               (a, p) =>

@@ -258,21 +258,19 @@ export function SeatingControls({
   game: Game
   send: SendAction
 }) {
+  if (game.round) return null
   const occupied = game.players.filter((player) => player.name.trim()).length
   const unavailable =
     game.activityStarted || game.outcome
       ? 'Игра уже началась'
-      : (game.round ?? gameNumber) <= 1
+      : gameNumber <= 1
         ? 'Предыдущей игры ещё нет'
         : ''
   return (
     <div className="judge-controls flex-wrap">
       <span
         title={
-          unavailable ||
-          (game.round
-            ? 'Скопировать рассадку этого стола из предыдущего тура'
-            : 'Скопировать рассадку из предыдущей игры рейтинга')
+          unavailable || 'Скопировать рассадку из предыдущей игры рейтинга'
         }
       >
         <Button
@@ -283,15 +281,13 @@ export function SeatingControls({
           <Copy aria-hidden="true" /> Из прошлой игры
         </Button>
       </span>
-      {!game.round && (
-        <Button
-          className="judge-compact judge-secondary"
-          disabled={occupied < 2}
-          onClick={() => send({ type: 'shuffleSeating' })}
-        >
-          <Shuffle aria-hidden="true" /> Перемешать
-        </Button>
-      )}
+      <Button
+        className="judge-compact judge-secondary"
+        disabled={occupied < 2}
+        onClick={() => send({ type: 'shuffleSeating' })}
+      >
+        <Shuffle aria-hidden="true" /> Перемешать
+      </Button>
     </div>
   )
 }

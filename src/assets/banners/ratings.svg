@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="230" viewBox="0 0 960 230">
+<defs>
+<linearGradient id="band" x1="0%" y1="0%" x2="100%" y2="0%">
+<stop offset="0" stop-color="#558db1"/>
+<stop offset="0.5" stop-color="#acf0ff"/>
+<stop offset="1" stop-color="#5bb9f9"/>
+</linearGradient>
+<linearGradient id="rim" x1="0%" y1="10%" x2="96%" y2="55%">
+<stop offset="0" stop-color="#97e3ff"/>
+<stop offset="0.5" stop-color="#366591"/>
+<stop offset="1" stop-color="#102137"/>
+</linearGradient>
+<linearGradient id="lapel" x1="0%" y1="0%" x2="90%" y2="90%">
+<stop offset="0" stop-color="#315c84"/>
+<stop offset="0.5" stop-color="#1b3655"/>
+<stop offset="1" stop-color="#0b172b"/>
+</linearGradient>
+<linearGradient id="steel" x2="0" y2="1">
+<stop stop-color="#689fc9"/>
+<stop offset="1" stop-color="#0b182c"/>
+</linearGradient>
+</defs>
+<path fill="url(#lapel)" d="M470 230L733 0H830L566 230Z" opacity=".37"/>
+<path fill="#213f60" d="M864 0H960V63L768 230H598Z" opacity=".38"/>
+<circle cx="743" cy="168" r="144" fill="url(#rim)" opacity="0.8"/>
+<g transform="translate(742 0)">
+<path d="M-191 230V168L-155 147H-65V116L-38 100H40L66 116V168H157L191 187V230Z" fill="#070f1c" opacity="1"/>
+<path d="M-191 168L-155 147H-60V168Z" fill="url(#band)" opacity="1"/>
+<path d="M-191 168H-60V230H-191Z" fill="url(#lapel)" opacity="1"/>
+<path d="M61 168H156L191 187H61Z" fill="#467aa1" opacity="1"/>
+<path d="M61 187H191V230H61Z" fill="url(#lapel)" opacity="1"/>
+<path d="M-68 117L-39 99H39L68 117Z" fill="url(#band)" opacity="1"/>
+<path d="M-68 117H68V230H-68Z" fill="url(#steel)" opacity="1"/>
+<path d="M-68 117H68L-63 121V230H-68Z" fill="#a9eaff" opacity="1"/>
+<path d="M-68 117H68V230H35Z" fill="#0a203d" opacity="0.3"/>
+<path d="M-68 122L68 122L68 128L-68 126Z" fill="#2e4f71" opacity="1"/>
+<g transform="translate(-4 36) rotate(-8) scale(.93)">
+<path d="M-118 58L-66 46L-52-12Q-51-20-42-19L-5-12L45-19Q55-22 57-12L68 46L119 58Q122 61 115 62Q0 86-117 62Q-122 61-118 58" fill="#070f1c"/>
+<path d="M-61 28Q0 38 64 28L68 46Q0 55-66 46Z" fill="url(#band)"/>
+<path d="M-111 63Q0 77 112 63Q0 87-111 63" fill="url(#rim)"/>
+</g>
+<path d="M-21 156L0 140H13V201H28V211H-23V201H-5V159L-21 168Z" fill="url(#band)" opacity="1"/>
+<path d="M-142 188Q-139 176-124 177Q-108 178-109 190Q-109 197-120 204L-128 210H-109V218H-142V211L-124 195Q-114 184-126 185Q-131 185-133 191Z" fill="#88bada" opacity="1"/>
+<path d="M110 195H138V201L128 207Q141 207 138 218Q135 227 111 223V216Q131 221 129 214Q129 211 116 211V207L126 201H110Z" fill="#86acce" opacity="1"/>
+</g>
+</svg>

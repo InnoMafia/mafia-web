@@ -1,3 +1,4 @@
+import { matchesSearch } from '@/lib/search'
 import { useQuery } from '@tanstack/react-query'
 import { z } from 'zod'
 import { client, listSavedGames } from '../games/game-api'
@@ -21,15 +22,23 @@ const base = z.object({
 const profile = base.extend({ clubId: z.string(), stats: standing })
 const club = base.extend({
   description: z.string(),
+  address: z.string().default(''),
+  telegram: z.string().default(''),
+  vk: z.string().default(''),
   ownerId: z.string().default(''),
 })
 const event = z.object({
+  city: z.string().default(''),
+  startDate: z.string().default(''),
+  days: z.number().default(0),
+  plannedRounds: z.number().default(0),
+  closed: z.boolean().default(false),
   id: z.string(),
   clubId: z.string(),
   kind: z.enum(['ratings', 'tournaments']),
   name: z.string(),
   method: z.enum(['weighted', 'sum', 'average']),
-  minimum: z.number(),
+  ciEnabled: z.boolean().default(false),
   rounds: z.number(),
   roster: z.array(z.string()),
   standings: z.array(standing),
@@ -50,6 +59,9 @@ export const titles = {
   ratings: 'Рейтинги',
   tournaments: 'Турниры',
 }
+export const tieBreakRules =
+  'При равном итоге выше игрок с большей суммой допов и ЛХ за вычетом штрафов и технических фолов. Ci учитывается только в итоге. Дальше по порядку сравниваются число побед, число побед Доном или Шерифом и число смертей в первую ночь. При полном равенстве решает жребий. При обновлении страницы он сохраняется.'
+
 export const methods = {
   weighted: 'Баллы × доля побед',
   sum: 'Сумма баллов',
@@ -60,6 +72,7 @@ export const fmt = (value: number) =>
 export function useDirectory() {
   return useQuery({
     queryKey: ['directory'],
+    refetchInterval: location.pathname === '/' ? 30000 : false,
     queryFn: async ({ signal }) => {
       const result = await client.GET('/api/v1/directory', { signal })
       if (!result.data) throw Error('Не удалось загрузить каталог')
@@ -67,9 +80,10 @@ export function useDirectory() {
     },
   })
 }
-export function useGames() {
+export function useGames(enabled = true) {
   return useQuery({
     queryKey: ['games'],
+    enabled,
     refetchInterval: /^\/(admin\/)?tournaments\/[^/]+\/(games|results)/.test(
       location.pathname,
     )
@@ -79,10 +93,7 @@ export function useGames() {
   })
 }
 export function matchPlayer(p: Profile, query: string) {
-  const key = query.toLowerCase().trim()
-  return key.startsWith('@')
-    ? p.alias.startsWith(key.slice(1))
-    : p.name.toLowerCase().includes(key) || p.alias.includes(key)
+  return matchesSearch(query, p.name, '@' + p.alias, p.city)
 }
 export function eventLink(e: Competition) {
   return '/' + e.kind + '/' + e.id
@@ -108,7 +119,13 @@ export async function save(
             body: { ...fields, clubId: value('clubId') },
           })
         : await client.POST('/api/v1/clubs', {
-            body: { ...fields, description: value('description') },
+            body: {
+              ...fields,
+              description: value('description'),
+              address: value('address'),
+              telegram: value('telegram'),
+              vk: value('vk'),
+            },
           })
     if (!result.data?.alias)
       throw Error(result.error?.message || 'Проверьте ник и адрес')
@@ -120,7 +137,7 @@ export async function save(
       kind,
       name: fields.name,
       clubId: value('clubId'),
-      minimum: Number(value('minimum')),
+      ciEnabled: form.has('ciEnabled'),
       method: value('method') || 'sum',
     },
   })
@@ -129,13 +146,14 @@ export async function save(
   return '/' + kind + '/' + result.data.id
 }
 
+export function isMember(p: Profile, club: Club) {
+  return p.clubId === club.id
+}
+
 export function personalClub(
   data: Directory | undefined,
   user: { id: string; clubId: string },
 ) {
-  if (!user.id) return undefined
-  return (
-    data?.clubs.find((c) => c.id === user.clubId) ??
-    data?.clubs.find((c) => c.ownerId === user.id)
-  )
+  if (!user.id || !user.clubId) return undefined
+  return data?.clubs.find((c) => c.id === user.clubId)
 }
