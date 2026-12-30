@@ -2,6 +2,10 @@ import { z } from 'zod'
 
 export const selectableRoles = ['civilian', 'sheriff', 'mafia', 'don'] as const
 export const roles = ['unassigned', ...selectableRoles] as const
+export function isCivilian(role: Player['role']) {
+  return role === 'civilian' || role === 'unassigned'
+}
+
 export const roleLabels = {
   unassigned: 'Мирный',
   civilian: 'Мирный',

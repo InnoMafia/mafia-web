@@ -1,3 +1,4 @@
+import { PlayerAvatar } from './player-card'
 import { InfoHint } from '@/components/info-hint'
 import { adminPrefix } from '../access/management'
 import { useState } from 'react'
@@ -165,7 +166,7 @@ function Manual({
     fixtures.flatMap((f) =>
       f.Players.length ? f.Players : Array<string>(10).fill(''),
     )
-  const names = new Map(d.players.map((p) => [p.id, p.name + ' · @' + p.alias]))
+  const profiles = new Map(d.players.map((p) => [p.id, p]))
   const choices = [...new Set([...eligible, ...ids.filter(Boolean)])]
   return (
     <details>
@@ -203,10 +204,17 @@ function Manual({
             <h2>Стол {f.Table}</h2>
             {ids.slice(j * 10, j * 10 + 10).map((id, i) => {
               const pos = j * 10 + i
+              const player = profiles.get(id)
               return (
                 <label className="cup-seat" key={pos}>
                   <small>{i + 1}</small>
+                  {player && (
+                    <span className="player-compact">
+                      <PlayerAvatar player={player} />
+                    </span>
+                  )}
                   <select
+                    data-nick={player?.appearance.nicknameColor}
                     disabled={f.Locked}
                     value={id}
                     onChange={(ev) => {
@@ -227,7 +235,7 @@ function Manual({
                           fixtures[Math.floor(ids.indexOf(pid) / 10)]?.Locked
                         }
                       >
-                        {names.get(pid)}
+                        {profiles.get(pid)?.name} · @{profiles.get(pid)?.alias}
                       </option>
                     ))}
                   </select>

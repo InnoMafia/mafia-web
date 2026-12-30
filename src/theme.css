@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/manrope';
+@import '@fontsource-variable/jetbrains-mono';
 @import './fields.css';
 
 @theme inline {
@@ -29,7 +31,9 @@
   --tint: #7dd3fc1f;
   --field: #080a0e8c;
   --surface: #ffffff09;
-  font-family: Manrope, Inter, system-ui, sans-serif;
+  --font-sans: 'Manrope Variable', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', monospace;
+  font-family: var(--font-sans);
 }
 body {
   @apply bg-background text-foreground antialiased;
@@ -51,6 +55,29 @@ body {
   padding: 20px 24px 32px;
   min-height: 100dvh;
   --gap: 20px;
+}
+/* Center counts on the lowercase letters while preserving the heading line height. */
+.counted-heading {
+  display: flex;
+  align-items: center;
+  min-height: 1lh;
+}
+.counted-heading > span:first-child {
+  text-box: trim-both ex alphabetic;
+}
+@supports not (text-box: trim-both ex alphabetic) {
+  .counted-heading > span:first-child {
+    position: relative;
+    bottom: 0.08em;
+  }
+}
+.heading-count {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  line-height: 1.2;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
 }
 .app-title {
   font-size: 26px;
@@ -166,8 +193,8 @@ body {
 }
 .app-nav svg,
 .nav-popup svg {
-  width: 17px;
-  height: 17px;
+  width: 20px;
+  height: 20px;
 }
 .app-nav :is(a, button):not([aria-current], .app-primary, .app-brand):hover,
 .nav-popup :is(a, button):hover,
@@ -241,10 +268,6 @@ body {
     flex-direction: column;
     font-size: clamp(9px, 2.7vw, 12px);
     line-height: 1.2;
-  }
-  .app-nav nav svg {
-    width: 20px;
-    height: 20px;
   }
   .app-nav .nav-account a:not(.app-brand) {
     font-size: 13px;

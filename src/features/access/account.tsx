@@ -2,12 +2,20 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRef, useState, type MouseEventHandler, type ReactNode } from 'react'
 import { z } from 'zod'
 import { Popover } from '@base-ui/react/popover'
-import { LogOut, UserRound, Shield, Settings, X } from 'lucide-react'
+import {
+  LogOut,
+  UserRound,
+  Shield,
+  Settings,
+  ShoppingBag,
+  X,
+} from '@/components/icons'
 import { inAdmin, hasPanel } from './management'
 import { Button } from '@/components/ui/button'
 import { client } from '../games/game-api'
 import { useDirectory, type Directory } from '../directory/api'
 import './account.css'
+import '../directory/appearance.css'
 
 const flags = z.record(z.string(), z.boolean())
 const grant = z.object({
@@ -21,6 +29,7 @@ const grant = z.object({
 })
 export type Grant = z.infer<typeof grant>
 const accountSchema = z.object({
+  avatarFrame: z.string().optional(),
   permissions: z.record(z.string(), z.array(z.string())).default({}),
   grants: z.array(grant).default([]),
   id: z.string(),
@@ -86,12 +95,15 @@ export function useManagement() {
   const clubs: Record<string, boolean> = {}
   const manage: Record<string, boolean> = {}
   const judge: Record<string, boolean> = {}
+  const operator: Record<string, boolean> = {}
   for (const club of data?.clubs ?? []) {
     if (club.ownerId === account.id && account.clubs[club.id])
       clubs[club.id] = true
   }
   for (const event of data?.events ?? []) {
     if (clubs[event.clubId] && account.manage[event.id]) manage[event.id] = true
+    if (manage[event.id] && account.operator[event.id])
+      operator[event.id] = true
     if (
       (manage[event.id] ||
         (event.kind === 'ratings' && account.clubJudge[event.clubId])) &&
@@ -101,6 +113,13 @@ export function useManagement() {
   }
   for (const entry of account.entries) {
     if (
+      entry.playerId === account.id &&
+      entry.role === 'operator' &&
+      entry.status === 'assigned' &&
+      account.operator[entry.target]
+    )
+      operator[entry.target] = true
+    if (
       entry.scope !== 'club' &&
       entry.playerId === account.id &&
       (entry.role === 'judge' || entry.role === 'organizer') &&
@@ -109,7 +128,7 @@ export function useManagement() {
     )
       judge[entry.target] = true
   }
-  return { ...account, clubs, manage, judge }
+  return { ...account, clubs, manage, judge, operator }
 }
 
 export function AccountNav({
@@ -130,6 +149,7 @@ export function AccountNav({
     <Popover.Root>
       <Popover.Trigger
         className="nav-avatar"
+        data-frame={user.avatarFrame}
         aria-label="Меню аккаунта"
         title={'@' + user.alias}
       >
@@ -146,6 +166,10 @@ export function AccountNav({
             <a href={'/players/' + user.alias} onClick={onNavigate}>
               <UserRound />
               Профиль
+            </a>
+            <a href="/shop" onClick={onNavigate}>
+              <ShoppingBag />
+              Магазин
             </a>
             <a
               href={'/players/' + user.alias + '/settings'}
@@ -380,8 +404,12 @@ function LeaveClub({
               aria-label="Новый руководитель"
             >
               {successors.map((p) => (
-                <label key={p.id}>
-                  <span className="deck-icon">
+                <label
+                  className="player-strip"
+                  data-background={p.appearance.background}
+                  key={p.id}
+                >
+                  <span className="deck-icon" data-frame={p.appearance.frame}>
                     <Avatar
                       scope="player"
                       id={p.id}
@@ -389,7 +417,7 @@ function LeaveClub({
                     />
                   </span>
                   <span>
-                    <b>{p.name}</b>
+                    <b data-nick={p.appearance.nicknameColor}>{p.name}</b>
                     <small>@{p.alias}</small>
                   </span>
                   <input

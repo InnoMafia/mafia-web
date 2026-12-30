@@ -1,47 +1,101 @@
+import { TournamentCard } from './tournament-card'
 import { EventCounts } from './event-counts'
 import { PageHeader } from './page-header'
-import type { ReactNode } from 'react'
+import { useId, useRef, useState, useLayoutEffect, type ReactNode } from 'react'
 import {
+  ArrowUpRight,
   ChartColumn,
   ChevronRight,
   MapPin,
   Trophy,
   Users,
-  Send,
-} from 'lucide-react'
+} from '@/components/icons'
 import { Avatar } from '../access/account'
 import type { GameSummary } from '../games/game-api'
 import { ClubMark, Panel, playerCount } from './cards'
 import { eventLink, type Profile, type Club, type Competition } from './api'
 
+function ClubDescription({ text }: { text: string }) {
+  const id = useId()
+  const paragraph = useRef<HTMLParagraphElement>(null)
+  const [expanded, setExpanded] = useState(false)
+  const [overflow, setOverflow] = useState(false)
+
+  useLayoutEffect(() => {
+    const node = paragraph.current
+    if (!node || expanded) return
+    const observer = new ResizeObserver(() => {
+      setOverflow(node.scrollHeight > node.clientHeight + 1)
+    })
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [expanded, text])
+
+  return (
+    <div className="club-description">
+      <p
+        id={id}
+        ref={paragraph}
+        className={expanded ? undefined : 'line-clamp-3'}
+      >
+        {text}
+      </p>
+      {(overflow || expanded) && (
+        <button
+          type="button"
+          aria-expanded={expanded}
+          aria-controls={id}
+          onClick={() => setExpanded(!expanded)}
+        >
+          {expanded ? 'Свернуть' : 'Ещё'}
+        </button>
+      )}
+    </div>
+  )
+}
+
 function Contacts({ club }: { club: Club }) {
-  const { address, telegram, vk } = club
-  if (!address && !telegram && !vk) return null
+  const { city, address, telegram, vk } = club
+  const place = [city, address].filter(Boolean).join(', ')
+  if (!place && !telegram && !vk) return null
   return (
     <div className="club-contact-line">
-      {address && (
-        <>
-          <span>
-            <MapPin size={17} />
-            {address}
-          </span>
-        </>
+      {place && (
+        <a
+          className="club-address"
+          href={'https://yandex.ru/maps/?text=' + encodeURIComponent(place)}
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Открыть в Яндекс Картах"
+        >
+          <MapPin aria-hidden size={19} />
+          <span>{place}</span>
+          <ArrowUpRight aria-hidden size={15} />
+        </a>
       )}
       {(telegram || vk) && (
         <div className="club-social">
           {telegram && (
             <a href={telegram} target="_blank" rel="noopener noreferrer">
-              <Send size={17} />
+              <svg
+                aria-hidden
+                width="19"
+                height="19"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+              >
+                <path d="M21.3 2.1c1-.4 1.8.2 1.5 1.5l-3.5 16.4c-.2 1.1-.9 1.4-1.9.7l-6-4.4-2.9 2.8c-.4.4-.8.4-.8-.3l.4-5.2L18.6 5.7c.4-.4.1-.6-.4-.3L5.7 12.6l-4.1-1.3c-1.3-.4-1.3-1.2.2-1.8z" />
+              </svg>
               Telegram
             </a>
           )}
           {vk && (
             <a href={vk} target="_blank" rel="noopener noreferrer">
               <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden>
-                <rect width="24" height="24" fill="#2586ff" rx="7" />
+                <rect width="24" height="24" fill="currentColor" rx="7" />
                 <path
                   d="M4 7h3q.7 6 3.8 7V7h2.7v4.1Q16 10.6 17 7h3q-.7 3.1-3.6 5.2 3.1 1.7 4 5.2h-3q-1.4-3.2-3.9-3.6v3.6C8 17.4 4.2 14.2 4 7"
-                  fill="white"
+                  fill="var(--background)"
                 />
               </svg>
               ВКонтакте
@@ -63,24 +117,33 @@ export function ClubHeader({
   overview?: boolean
 }) {
   return (
-    <>
-      <PageHeader
-        art="clubs"
-        title={club.name}
-        icon={<ClubMark club={club} />}
-        info={
-          <>
-            <span className="club-alias">@{club.alias}</span>
-            {club.city && <span>{club.city}</span>}
-            <span>{playerCount(count)}</span>
-          </>
-        }
-        description={overview ? club.description : undefined}
-      />
-      {overview && <Contacts club={club} />}
-    </>
+    <PageHeader
+      club={club}
+      title={club.name}
+      icon={<ClubMark club={club} />}
+      info={
+        <>
+          <span className="club-alias">@{club.alias}</span>
+          <span
+            className="club-members"
+            role="img"
+            aria-label={playerCount(count)}
+            title={playerCount(count)}
+          >
+            <Users aria-hidden size={18} />
+            {count}
+          </span>
+        </>
+      }
+      description={
+        overview &&
+        club.description && <ClubDescription text={club.description} />
+      }
+      contacts={<Contacts club={club} />}
+    />
   )
 }
+
 type Props = {
   club: Club
   members: Profile[]
@@ -106,33 +169,8 @@ export function ClubOverview({ club, members, owned, games, children }: Props) {
       {children}
       <div className="club-collections">
         {collections.map(({ kind, icon: Icon, title }) => {
-          const people = kind === 'players'
-          const list = people
-            ? members.map((p) => ({
-                id: p.id,
-                href: '/players/' + p.alias,
-                name: p.name,
-                sub: '@' + p.alias,
-              }))
-            : owned
-                .filter((e) => e.kind === kind)
-                .map((e) => ({
-                  id: e.id,
-                  href: eventLink(e),
-                  name: e.name,
-                  sub: e.closed ? (
-                    'Завершён'
-                  ) : (
-                    <EventCounts
-                      players={
-                        kind === 'tournaments'
-                          ? e.roster.length
-                          : e.standings.length
-                      }
-                      games={finished.get(e.id)}
-                    />
-                  ),
-                }))
+          const list =
+            kind === 'players' ? members : owned.filter((e) => e.kind === kind)
           if (!list.length) return null
           return (
             <Panel
@@ -150,38 +188,64 @@ export function ClubOverview({ club, members, owned, games, children }: Props) {
                 </a>
               }
             >
-              {list.slice(0, 3).map((item) => (
-                <a className="deck-line" href={item.href} key={item.id}>
-                  <span className="deck-icon">
-                    <Avatar
-                      id={item.id}
-                      scope={
-                        people
-                          ? 'player'
-                          : kind === 'ratings'
-                            ? 'rating'
-                            : 'tournament'
-                      }
-                      fallback={
-                        people ? (
-                          Array.from(item.name)[0]?.toUpperCase()
-                        ) : (
-                          <Icon size={20} />
-                        )
-                      }
+              {list.slice(0, 3).map((item) => {
+                if ('kind' in item && item.kind === 'tournaments') {
+                  return (
+                    <TournamentCard
+                      key={item.id}
+                      event={item}
+                      club={club}
+                      embedded
                     />
-                  </span>
-                  <span>
-                    <b>{item.name}</b>
-                    <small
-                      className={people ? 'club-alias' : 'club-event-counts'}
-                    >
-                      {item.sub}
-                    </small>
-                  </span>
-                  <ChevronRight size={17} />
-                </a>
-              ))}
+                  )
+                }
+                const player = 'alias' in item
+                const appearance = player ? item.appearance : undefined
+                return (
+                  <a
+                    className="deck-line player-strip"
+                    data-background={appearance?.background}
+                    href={player ? '/players/' + item.alias : eventLink(item)}
+                    key={item.id}
+                  >
+                    <span className="deck-icon" data-frame={appearance?.frame}>
+                      <Avatar
+                        id={item.id}
+                        scope={player ? 'player' : 'rating'}
+                        fallback={
+                          player ? (
+                            Array.from(item.name)[0]?.toUpperCase()
+                          ) : (
+                            <Icon size={20} />
+                          )
+                        }
+                      />
+                    </span>
+                    <span>
+                      <b>
+                        <span data-nick={appearance?.nicknameColor}>
+                          {item.name}
+                        </span>
+                      </b>
+                      <small
+                        className={player ? 'club-alias' : 'club-event-counts'}
+                      >
+                        {player ? (
+                          '@' + item.alias
+                        ) : item.closed ? (
+                          'Завершён'
+                        ) : (
+                          <EventCounts
+                            players={item.standings.length}
+                            games={finished.get(item.id)}
+                          />
+                        )}
+                      </small>
+                    </span>
+                    <ChevronRight size={17} />
+                  </a>
+                )
+              })}
             </Panel>
           )
         })}

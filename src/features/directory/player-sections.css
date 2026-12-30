@@ -1,7 +1,7 @@
 .player-section-title,
 .player-tools,
 .player-result-info,
-.player-result dl,
+.player-metrics,
 .game-role,
 .player-day summary {
   display: flex;
@@ -121,7 +121,7 @@
 .player-result-info small {
   font-size: 12px;
 }
-.player-result dl {
+.player-metrics {
   align-items: flex-start;
   justify-content: space-between;
   border-top: 1px solid var(--border);
@@ -129,17 +129,17 @@
   gap: 5px;
   flex-wrap: wrap;
 }
-.player-result dt {
+.player-metrics dt {
   color: var(--muted-foreground);
   font-size: 12px;
 }
-.player-result dd {
+.player-metrics dd {
   font-weight: 700;
   font-size: 18px;
   margin-top: 3px;
   letter-spacing: -0.03em;
 }
-.player-result dl > div:first-child dd {
+.player-metrics > div:first-child dd {
   color: var(--primary);
 }
 .player-day {
@@ -258,10 +258,10 @@
     padding: 14px;
     gap: 12px;
   }
-  .player-result dl {
+  .player-metrics {
     padding-top: 10px;
   }
-  .player-result dd {
+  .player-metrics dd {
     font-size: 17px;
   }
   .deck-line.deck-game {

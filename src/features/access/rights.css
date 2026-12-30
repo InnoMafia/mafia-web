@@ -62,7 +62,7 @@
   height: 39px;
   display: grid;
   place-items: center;
-  overflow: hidden;
+  overflow: visible;
   border-radius: 12px;
   background: var(--tint);
   font-size: 18px;

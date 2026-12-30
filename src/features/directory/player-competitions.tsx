@@ -1,4 +1,6 @@
-import { ChartColumn, ChevronRight, Trophy } from 'lucide-react'
+import { TournamentCard } from './tournament-card'
+import './player-competitions.css'
+import { ChartColumn, ChevronRight, Trophy } from '@/components/icons'
 import { useMemo } from 'react'
 import {
   type Competition,
@@ -11,7 +13,7 @@ import { type GameSummary } from '../games/game-api'
 import { points } from '../games/player-results'
 import { Panel } from './cards'
 import { EventLogo } from './event-logo'
-import { eventDate, participates } from './catalog-model'
+import { participates } from './catalog-model'
 
 export function playerEvents(d: Directory, games: GameSummary[], id: string) {
   const played = new Set<string>()
@@ -48,39 +50,62 @@ export function PlayerCompetitions({
   d,
   games,
   p,
+  home = false,
 }: {
   d: Directory
-  games: GameSummary[]
+  games?: GameSummary[]
   p: Profile
+  home?: boolean
 }) {
-  const entries = useMemo(() => playerEvents(d, games, p.id), [d, games, p.id])
+  const entries = useMemo(
+    () =>
+      playerEvents(d, games ?? [], p.id).filter(
+        ({ event }) => !home || !event.closed,
+      ),
+    [d, games, p.id, home],
+  )
   if (!entries.length) return null
   return (
     <div className="profile-competitions">
       {kinds.map((kind) => {
         const cup = kind === 'tournaments'
-        const list = entries
-          .filter((row) => row.event.kind === kind)
-          .slice(0, 3)
+        const list = entries.filter((row) => row.event.kind === kind)
         if (!list.length) return null
         return (
           <Panel
             key={kind}
-            title={titles[kind]}
+            title={home ? (cup ? 'Мои турниры' : 'Мои рейтинги') : titles[kind]}
             icon={cup ? Trophy : ChartColumn}
             action={
-              <a
-                className="profile-all"
-                aria-label={cup ? 'Все турниры' : 'Все рейтинги'}
-                href={'/players/' + p.alias + '/' + kind}
-              >
-                Все <ChevronRight aria-hidden />
-              </a>
+              home && list.length <= 3 ? null : (
+                <a
+                  className="profile-all"
+                  aria-label={cup ? 'Все турниры' : 'Все рейтинги'}
+                  href={'/players/' + p.alias + '/' + kind}
+                >
+                  Все <ChevronRight aria-hidden />
+                </a>
+              )
             }
           >
-            {list.map(({ event, club, result }) => {
-              const date =
-                cup && !event.closed && !result ? eventDate(event) : ''
+            {list.slice(0, 3).map(({ event, club, result }) => {
+              if (cup) {
+                return (
+                  <TournamentCard
+                    key={event.id}
+                    event={event}
+                    club={club}
+                    embedded
+                  >
+                    {result && (
+                      <div className="tournament-score">
+                        <span>{result.rank} место</span>
+                        <span>{points.format(result.score)} б.</span>
+                      </div>
+                    )}
+                  </TournamentCard>
+                )
+              }
               return (
                 <a
                   key={event.id}
@@ -92,17 +117,12 @@ export function PlayerCompetitions({
                     <b>{event.name}</b>
                     {club && <span className="club-alias">@{club.alias}</span>}
                   </span>
-                  {(result || date || event.closed) && (
+                  {(result || event.closed) && (
                     <span className="deck-value">
                       {result ? (
                         <>
                           <b>{result.rank} место</b>
                           <small>{points.format(result.score)} б.</small>
-                        </>
-                      ) : date ? (
-                        <>
-                          <time dateTime={event.startDate}>{date}</time>
-                          {event.city && <small>{event.city}</small>}
                         </>
                       ) : event.closed ? (
                         <small>Завершён</small>

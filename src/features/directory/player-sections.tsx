@@ -4,7 +4,7 @@ import {
   ChevronDown,
   ChevronRight,
   ChevronsUpDown,
-} from 'lucide-react'
+} from '@/components/icons'
 import { matchesSearch } from '@/lib/search'
 import { playerResults, rate, points } from '../games/player-results'
 import type { GameSummary } from '../games/game-api'
@@ -15,7 +15,7 @@ import {
   type Profile,
 } from './api'
 import { EventLogo } from './event-logo'
-import { eventDate } from './catalog-model'
+import { TournamentCard } from './tournament-card'
 import { SearchBox } from './catalog-filters'
 import { playerEvents } from './player-competitions'
 import './player-sections.css'
@@ -133,7 +133,32 @@ export function PlayerEventsPage({
       </PlayerSectionTitle>
       <div className="dir-grid player-results">
         {visible.map(({ event, club, result, count, wins, total }) => {
-          const status = event.closed ? 'Завершён' : cup ? eventDate(event) : ''
+          const metrics = (
+            <dl className="player-metrics">
+              <div>
+                <dt>Место</dt>
+                <dd>{result?.rank ?? '—'}</dd>
+              </div>
+              <div>
+                <dt>Игры</dt>
+                <dd>{count}</dd>
+              </div>
+              <div>
+                <dt>Винрейт</dt>
+                <dd>{rate(wins, count)}</dd>
+              </div>
+              <div>
+                <dt>Баллы</dt>
+                <dd>{total == null ? '—' : points.format(total)}</dd>
+              </div>
+            </dl>
+          )
+          if (cup)
+            return (
+              <TournamentCard event={event} club={club} key={event.id}>
+                {metrics}
+              </TournamentCard>
+            )
           return (
             <a
               key={event.id}
@@ -146,29 +171,12 @@ export function PlayerEventsPage({
                   <h3>{event.name}</h3>
                   <div className="player-result-info">
                     {club && <span className="club-alias">@{club.alias}</span>}
-                    {status && <small>{status}</small>}
+                    {event.closed && <small>Завершён</small>}
                   </div>
                 </div>
                 <ChevronRight size={16} className="event-arrow" aria-hidden />
               </div>
-              <dl>
-                <div>
-                  <dt>Место</dt>
-                  <dd>{result?.rank ?? '—'}</dd>
-                </div>
-                <div>
-                  <dt>Игры</dt>
-                  <dd>{count}</dd>
-                </div>
-                <div>
-                  <dt>Винрейт</dt>
-                  <dd>{rate(wins, count)}</dd>
-                </div>
-                <div>
-                  <dt>Баллы</dt>
-                  <dd>{total == null ? '—' : points.format(total)}</dd>
-                </div>
-              </dl>
+              {metrics}
             </a>
           )
         })}

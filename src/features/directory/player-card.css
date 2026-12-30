@@ -1,0 +1,301 @@
+.dir-card.dir-player-card,
+.look-card.dir-player-card,
+.look-banner.dir-player-card,
+.profile-id.dir-player-card {
+  --score-width: clamp(76px, 22%, 100px);
+  display: grid;
+  align-items: stretch;
+  grid-template-columns: minmax(0, 1fr) var(--score-width);
+  padding: 0;
+  gap: 0;
+  min-height: 124px;
+  overflow: hidden;
+  background: #161d28;
+  border-radius: 17px;
+  text-decoration: none;
+}
+a.dir-player-card:hover {
+  border-color: #7dd3fc66;
+}
+.player-cover {
+  background: var(--edge, #172331);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 19px 15px 19px 19px;
+  min-width: 0;
+  container-type: inline-size;
+  overflow: hidden;
+}
+.player-cover::before,
+.player-strip[data-background]::before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--scene);
+  background-position: 81% center;
+  background-size: auto 100%;
+  background-repeat: no-repeat;
+}
+.player-cover::before {
+  mask-image: linear-gradient(
+    90deg,
+    transparent 4%,
+    #0003 36%,
+    #0007 67%,
+    #000b
+  );
+}
+.player-cover .dir-icon {
+  width: 52px;
+  height: 52px;
+  font-size: 22px;
+  background-color: var(--surface);
+  color: var(--foreground);
+}
+.player-copy {
+  min-width: 0;
+  text-shadow:
+    0 1px 5px #090e19,
+    0 1px 11px #090e19;
+}
+.dir-player-card h3 {
+  font-size: 19px;
+  font-weight: 740;
+  line-height: 1.26;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+.player-aliases {
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 550;
+  margin-top: 4px;
+  color: #92dcff;
+  overflow-wrap: anywhere;
+  text-shadow:
+    0 1px 3px #090e19,
+    0 0 6px #090e19;
+}
+.player-membership {
+  display: inline-block;
+  max-width: 100%;
+  color: #c8d2df;
+  font-weight: 450;
+}
+.player-membership span {
+  color: #92dcff;
+  font-weight: 550;
+}
+.player-cover .player-role {
+  display: block;
+  color: #cad3e2;
+  font-size: 12px;
+  margin-top: 3px;
+}
+.dir-player-card .elo-card {
+  background: #191f2a;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: center;
+  justify-content: center;
+  border-left: 1px solid #ffffff17;
+  font-variant-numeric: tabular-nums;
+  color: #bdc8db;
+  font-size: 13px;
+  min-width: 0;
+  container-type: inline-size;
+}
+.elo-card b {
+  font-family: var(--font-mono);
+  color: #f2f6ff;
+  font-size: clamp(16px, 24cqw, 22px);
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.dir-player-card:is(.profile-id, .look-banner) {
+  --score-width: clamp(80px, 19%, 142px);
+  min-width: 0;
+  min-height: 132px;
+}
+.dir-player-card:is(.profile-id, .look-banner) .elo-card > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+}
+.elo-card .info-trigger {
+  width: 22px;
+  height: 22px;
+}
+.dir-player-card:is(.profile-id, .look-banner) .elo-card b {
+  font-size: clamp(19px, 24cqw, 30px);
+}
+.dir-player-card:is(.profile-id, .look-banner) .player-cover::before {
+  background-position: right center;
+  mask-image: linear-gradient(90deg, transparent, #0003 32%, #000 84%);
+}
+.dir-player-card:is(.profile-id, .look-banner) .player-copy :is(h1, strong) {
+  display: block;
+  font-size: clamp(19px, 5cqw, 30px);
+  line-height: 1.2;
+  font-weight: 740;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+.profile-id .player-copy .dir-edit {
+  margin-top: 8px;
+}
+@container (max-width: 339px) {
+  .dir-player-card:is(.profile-id, .look-banner) .player-cover::before {
+    background-position: 79% center;
+    mask-image: linear-gradient(90deg, transparent 20%, #0002 50%, #000 90%);
+  }
+}
+@container (min-width: 340px) {
+  :is(.profile-id, .look-banner) .player-cover .dir-icon {
+    width: 72px;
+    height: 72px;
+    font-size: 29px;
+    margin-inline: 5px;
+  }
+  :is(.profile-id, .look-banner) .player-aliases {
+    font-size: 15px;
+  }
+}
+@container (max-width:220px) {
+  .player-cover .dir-icon {
+    width: 42px;
+    height: 42px;
+    font-size: 18px;
+  }
+  .dir-player-card h3 {
+    font-size: 17px;
+  }
+  .player-aliases {
+    font-size: 12px;
+  }
+}
+.member-card .dir-player-card {
+  height: 100%;
+  min-height: 130px;
+}
+.member-card .elo-card {
+  padding-bottom: 40px;
+}
+.member-card .member-trigger {
+  top: auto;
+  bottom: 10px;
+  right: clamp(38px, 11%, 50px);
+  transform: translateX(50%);
+  width: 41px;
+  height: 31px;
+  border-radius: 10px;
+}
+.player-strip[data-background] {
+  position: relative;
+  isolation: isolate;
+}
+.player-strip[data-background]::before {
+  left: auto;
+  width: min(100%, 330px);
+  background-position: right center;
+  opacity: 0.52;
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #0004 27%,
+    #000 68%,
+    #0009 89%,
+    transparent
+  );
+}
+.dir-table .player-strip[data-background]::before {
+  left: 0;
+  right: auto;
+  width: min(100%, 340px);
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #0003 35%,
+    #000 76%,
+    transparent
+  );
+}
+.dir-table .player-strip :is(.deck-person, .player-compact) {
+  white-space: normal;
+  min-width: 0;
+  vertical-align: middle;
+}
+.player-strip [data-nick] {
+  text-shadow: 0 1px 5px #090d16;
+}
+.player-strip .deck-person [data-nick] {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.player-strip .deck-person {
+  max-width: 100%;
+}
+.player-compact {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  max-width: 100%;
+}
+.player-compact .deck-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  flex: none;
+  font-size: 13px;
+  background: var(--surface);
+  color: var(--foreground);
+}
+.player-compact .deck-icon .account-avatar {
+  width: 100%;
+  height: 100%;
+}
+.player-compact > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.profile-options .player-compact small {
+  display: block;
+}
+.cup-seat .player-compact {
+  flex: none;
+}
+.cup-seat select[data-nick] {
+  flex: 1;
+  min-width: 0;
+}
+.game-results .player-compact {
+  vertical-align: middle;
+  gap: 7px;
+}
+.game-results .player-compact .deck-icon {
+  width: 24px;
+  height: 24px;
+}
+@media (max-width: 420px) {
+  .player-cover {
+    gap: 10px;
+    padding: 15px 9px 15px 14px;
+  }
+  .dir-card.dir-player-card {
+    min-height: 114px;
+  }
+  .member-card .dir-player-card {
+    min-height: 126px;
+  }
+}

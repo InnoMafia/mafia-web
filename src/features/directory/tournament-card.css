@@ -1,0 +1,142 @@
+a.tournament-card {
+  container: tournament-card / inline-size;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  gap: 18px;
+  padding: 20px;
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+}
+.tournament-card .event-main {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 15px;
+}
+.tournament-card .event-title {
+  flex: 1;
+  min-width: 0;
+}
+.tournament-card .event-title h3 {
+  font-size: 21px;
+  font-weight: 750;
+  line-height: 1.25;
+  letter-spacing: -0.035em;
+}
+.tournament-card .event-arrow {
+  flex: none;
+  color: var(--steel);
+}
+.tournament-meta,
+.tournament-meta span,
+.tournament-facts,
+.tournament-facts time,
+.tournament-counts,
+.tournament-counts span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tournament-meta,
+.tournament-facts {
+  flex-wrap: wrap;
+  gap: 6px 15px;
+  color: var(--steel);
+  font-size: 14px;
+}
+.tournament-meta:not(:empty) {
+  margin-top: 5px;
+}
+.tournament-card .tournament-meta .club-alias {
+  margin: 0;
+  font-size: inherit;
+}
+.tournament-meta .tournament-fee {
+  color: var(--foreground);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.tournament-meta .event-closed {
+  margin: 0;
+}
+.tournament-card svg {
+  flex: none;
+}
+.tournament-facts {
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.tournament-counts {
+  margin-left: auto;
+  gap: 16px;
+  white-space: nowrap;
+  font-weight: 650;
+  color: #dfe6f1;
+}
+.tournament-counts svg {
+  color: var(--steel);
+}
+.tournament-card.deck-line {
+  padding: 15px 18px;
+  gap: 12px;
+}
+.tournament-card.deck-line .tournament-facts {
+  padding-top: 10px;
+}
+.tournament-card.deck-line .event-title h3 {
+  font-size: 17px;
+}
+.tournament-card.deck-line .event-mark {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+}
+.tournament-score {
+  display: flex;
+  justify-content: space-between;
+  color: var(--primary);
+  font-weight: 650;
+}
+@container tournament-card (max-width: 340px) {
+  .tournament-card .event-main {
+    gap: 12px;
+  }
+  .tournament-card .event-mark {
+    width: 50px;
+    height: 50px;
+    border-radius: 13px;
+  }
+  .tournament-card .event-title h3 {
+    font-size: 18px;
+  }
+  .tournament-meta,
+  .tournament-facts {
+    font-size: 13px;
+    column-gap: 10px;
+  }
+  .tournament-counts {
+    gap: 12px;
+  }
+}
+@container tournament-card (max-width: 275px) {
+  .tournament-card .event-title h3 {
+    font-size: 16px;
+  }
+  .tournament-meta,
+  .tournament-facts {
+    font-size: 12px;
+    column-gap: 8px;
+  }
+  .tournament-counts {
+    gap: 8px;
+  }
+}
+@media (max-width: 640px) {
+  a.tournament-card {
+    padding: 15px;
+    gap: 13px;
+  }
+}

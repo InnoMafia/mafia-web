@@ -1,0 +1,57 @@
+.elo-history {
+  display: flex;
+  align-items: center;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+.elo-history {
+  padding: 14px 20px;
+  gap: 24px;
+}
+.elo-history svg {
+  min-width: 0;
+  flex: 1;
+  height: 70px;
+}
+.elo-history strong {
+  font-family: var(--font-mono);
+  font-size: 24px;
+  letter-spacing: -0.03em;
+}
+.elo-history span {
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.elo-history b {
+  font-family: var(--font-mono);
+  display: block;
+  color: var(--foreground);
+  font-size: 16px;
+}
+.elo-line {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--muted-foreground);
+}
+.elo-line[data-sign='1'] {
+  color: #79e0ad;
+}
+.elo-line[data-sign='-1'] {
+  color: #ff887e;
+}
+@media (max-width: 540px) {
+  .elo-history {
+    padding: 10px 14px;
+    gap: 12px;
+  }
+  .elo-history strong {
+    font-size: 18px;
+  }
+  .elo-history b {
+    font-size: 14px;
+  }
+  .elo-history svg {
+    height: 50px;
+  }
+}

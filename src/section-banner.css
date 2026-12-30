@@ -24,9 +24,6 @@
   z-index: -1;
 }
 
-[data-art='don'] {
-  --art: url('./assets/banners/don.svg');
-}
 [data-art='players'] {
   --art: url('./assets/banners/players.svg');
 }
@@ -55,9 +52,12 @@
   [data-outcome='mafia']
 ) {
   background:
-    var(--art) no-repeat right bottom / auto min(100%, 20cqw),
+    var(--art) no-repeat right bottom / auto
+      min(100%, var(--game-art-height, 20cqw)),
     var(--banner-bg);
   padding-right: min(45%, 180px);
+}
+.cup-line:is([data-outcome='civilian'], [data-outcome='mafia']) {
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;

@@ -1,6 +1,7 @@
 import './cards.css'
+import { PlayerAvatar } from './player-card'
 import type { ReactNode } from 'react'
-import { Clock3, type LucideIcon } from 'lucide-react'
+import { Clock3, type AppIcon } from '@/components/icons'
 import { Avatar, useAccount } from '../access/account'
 import {
   eventLink,
@@ -21,7 +22,7 @@ export function Panel({
   children,
 }: {
   title: string
-  icon: LucideIcon
+  icon: AppIcon
   action?: ReactNode
   children: ReactNode
 }) {
@@ -46,14 +47,8 @@ export function Person({ p }: { p: Profile }) {
       href={'/players/' + p.alias}
       title={'@' + p.alias}
     >
-      <span className="deck-icon" data-color={p.alias.charCodeAt(0) % 5}>
-        <Avatar
-          scope="player"
-          id={p.id}
-          fallback={Array.from(p.name)[0]?.toUpperCase()}
-        />
-      </span>
-      {p.name}
+      <PlayerAvatar player={p} />
+      <span data-nick={p.appearance.nicknameColor}>{p.name}</span>
       {u.id === p.id && <small>Вы</small>}
     </a>
   )
@@ -119,11 +114,7 @@ export function History({
             )}
             {player && (
               <span className="deck-role">
-                {player.role === 'civilian' || player.role === 'unassigned' ? (
-                  <i />
-                ) : (
-                  <RoleIcon role={player.role} />
-                )}
+                <RoleIcon role={player.role} />
                 <span>
                   {roleLabels[player.role]}
                   <small>Игра № {g.number}</small>

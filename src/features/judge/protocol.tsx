@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button'
-import { X, Vote as BallotIcon, History, Save } from 'lucide-react'
+import { X, Vote as BallotIcon, History, Save } from '@/components/icons'
 import type { SendAction } from './game'
 import {
   placeOf,

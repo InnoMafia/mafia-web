@@ -1,5 +1,5 @@
 import { AlertDialog } from '@base-ui/react/alert-dialog'
-import { Trash2 } from 'lucide-react'
+import { Trash2 } from '@/components/icons'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { deleteSavedGame } from './game-api'

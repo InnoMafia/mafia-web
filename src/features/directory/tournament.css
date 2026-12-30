@@ -2,7 +2,7 @@
   margin-block: 1.35rem;
   overflow-wrap: anywhere;
 }
-.cup .app-panel:where(:not(.deck-panel)) {
+.cup .app-panel:where(:not(.deck-panel, .dir-player-card)) {
   padding: clamp(14px, 2vw, 24px);
   min-width: 0;
 }
@@ -20,7 +20,6 @@
 .cup p {
   margin-block: 10px;
 }
-.cup-summary,
 .cup-manage,
 .cup-stack,
 .cup-grid,
@@ -29,9 +28,6 @@
   gap: 16px;
   align-items: start;
   grid-template-columns: minmax(0, 1fr);
-}
-.cup-summary {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .cup-manage {
   grid-template-columns: 205px minmax(0, 1fr);
@@ -149,12 +145,7 @@
 .cup .dir-table td:first-child {
   color: var(--primary);
 }
-.cup-summary a {
-  display: block;
-  margin-top: 12px;
-}
 @media (max-width: 740px) {
-  .cup-summary,
   .cup-manage {
     grid-template-columns: minmax(0, 1fr);
   }

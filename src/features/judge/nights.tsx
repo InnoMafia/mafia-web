@@ -1,5 +1,5 @@
 import shot from '@/assets/shot.svg'
-import { Moon } from 'lucide-react'
+import { Moon } from '@/components/icons'
 import type { SendAction } from './game'
 import { placeOf, playerLabel, type Game } from './game-state'
 import { RoleIcon } from './role-icon'

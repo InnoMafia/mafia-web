@@ -1,3 +1,4 @@
+import { appearanceSchema, type Appearance } from './appearance-model'
 import { matchesSearch } from '@/lib/search'
 import { useQuery } from '@tanstack/react-query'
 import { z } from 'zod'
@@ -19,8 +20,18 @@ const base = z.object({
   name: z.string(),
   city: z.string(),
 })
-const profile = base.extend({ clubId: z.string(), stats: standing })
+const profile = base.extend({
+  appearance: appearanceSchema,
+  elo: z.int().default(1000),
+  eloWeek: z.array(z.int()).optional(),
+  eloGames: z.int().default(0),
+  clubId: z.string(),
+  stats: standing,
+})
+export const clubStyle = z.enum(['none', 'monogram', 'city', 'seal'])
 const club = base.extend({
+  clubStyle: clubStyle.catch('none'),
+  eloVerified: z.boolean().default(false),
   description: z.string(),
   address: z.string().default(''),
   telegram: z.string().default(''),
@@ -28,6 +39,8 @@ const club = base.extend({
   ownerId: z.string().default(''),
 })
 const event = z.object({
+  cost: z.number().default(0),
+  currency: z.string().default(''),
   city: z.string().default(''),
   startDate: z.string().default(''),
   days: z.number().default(0),
@@ -69,6 +82,11 @@ export const methods = {
 }
 export const fmt = (value: number) =>
   value.toLocaleString('ru-RU', { maximumFractionDigits: 4 })
+export function participationFee(cost: number, currency: string) {
+  const unit = currency.trim()
+  const label = /^(rub|руб\.?)$/i.test(unit) ? '₽' : unit
+  return [fmt(cost), label].filter(Boolean).join('\u00a0')
+}
 export function useDirectory() {
   return useQuery({
     queryKey: ['directory'],
@@ -103,6 +121,7 @@ export async function save(
   form: FormData,
   record?: Club | Profile | Competition,
   adminOverride = false,
+  appearance?: Appearance,
 ) {
   const value = (k: string) => String(form.get(k) ?? '').trim()
   const fields = {
@@ -116,7 +135,7 @@ export async function save(
     const result =
       kind === 'players'
         ? await client.POST('/api/v1/players', {
-            body: { ...fields, clubId: value('clubId') },
+            body: { ...fields, clubId: value('clubId'), appearance },
           })
         : await client.POST('/api/v1/clubs', {
             body: {

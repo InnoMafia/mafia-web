@@ -4,6 +4,38 @@
  */
 
 export interface paths {
+    "/api/v1/news": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GameService_ListNews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/news": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["GameService_ManageNews"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tournaments/{event_id}": {
         parameters: {
             query?: never;
@@ -174,6 +206,54 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["GameService_SavePlayer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GameService_GetPlayerShop"];
+        put?: never;
+        post: operations["GameService_SelectProfileItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/clubs/{id}/treasury": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GameService_GetClubTreasury"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/clubs/{id}/style": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["GameService_SelectClubStyle"];
         delete?: never;
         options?: never;
         head?: never;
@@ -353,16 +433,44 @@ export interface components {
         "mafia.game.v1.AuthenticateResponse": {
             data?: Record<string, never>;
         };
+        "mafia.game.v1.ClubGameReward": {
+            date?: string;
+            eventName?: string;
+            gameId?: string;
+            hosted?: boolean;
+            /** Format: int32 */
+            number?: number;
+            /** Format: int32 */
+            points?: number;
+            /** Format: int32 */
+            wins?: number;
+        };
         "mafia.game.v1.ClubProfile": {
             address?: string;
             alias?: string;
             city?: string;
+            clubStyle?: string;
             description?: string;
+            eloVerified?: boolean;
             id?: string;
             name?: string;
             ownerId?: string;
             telegram?: string;
             vk?: string;
+        };
+        "mafia.game.v1.ClubReward": {
+            /** Format: int32 */
+            count?: number;
+            kind?: string;
+            /** Format: int32 */
+            pointsEach?: number;
+        };
+        "mafia.game.v1.ClubStyle": {
+            active?: boolean;
+            key?: string;
+            owned?: boolean;
+            /** Format: int32 */
+            price?: number;
         };
         "mafia.game.v1.CreateEventResponse": {
             id?: string;
@@ -373,11 +481,24 @@ export interface components {
         "mafia.game.v1.DeleteClubResponse": Record<string, never>;
         "mafia.game.v1.DeleteEventResponse": Record<string, never>;
         "mafia.game.v1.DeleteGameResponse": Record<string, never>;
+        "mafia.game.v1.EloChange": {
+            /** Format: int32 */
+            after?: number;
+            /** Format: int32 */
+            delta?: number;
+            /** Format: int32 */
+            individual?: number;
+            /** Format: int32 */
+            team?: number;
+        };
         "mafia.game.v1.Event": {
             ciEnabled?: boolean;
             city?: string;
             closed?: boolean;
             clubId?: string;
+            /** Format: double */
+            cost?: number;
+            currency?: string;
             /** Format: int32 */
             days?: number;
             id?: string;
@@ -441,6 +562,8 @@ export interface components {
             clubName?: string;
             /** @description Date of creation in RFC 3339 format. */
             createdAt?: string;
+            /** @description Empty only when this game is included in global Elo. */
+            eloExclusion?: string;
             eventId?: string;
             eventName?: string;
             excluded?: boolean;
@@ -461,6 +584,19 @@ export interface components {
         "mafia.game.v1.GetAccountResponse": {
             data?: Record<string, never>;
         };
+        "mafia.game.v1.GetClubTreasuryResponse": {
+            /** Format: int32 */
+            balance?: number;
+            /** Format: int32 */
+            gamesPerMilestone?: number;
+            recent?: components["schemas"]["mafia.game.v1.ClubGameReward"][];
+            rewards?: components["schemas"]["mafia.game.v1.ClubReward"][];
+            /** Format: int32 */
+            shortfall?: number;
+            /** Format: int32 */
+            spent?: number;
+            styles?: components["schemas"]["mafia.game.v1.ClubStyle"][];
+        };
         "mafia.game.v1.GetDirectoryResponse": {
             clubs?: components["schemas"]["mafia.game.v1.ClubProfile"][];
             events?: components["schemas"]["mafia.game.v1.Event"][];
@@ -469,16 +605,49 @@ export interface components {
         "mafia.game.v1.GetGameResponse": {
             game?: components["schemas"]["mafia.game.v1.Game"];
         };
+        "mafia.game.v1.GetPlayerShopResponse": {
+            /** Format: int32 */
+            balance?: number;
+            items?: components["schemas"]["mafia.game.v1.ProfileItem"][];
+            /** Format: int32 */
+            pointsPerWin?: number;
+            /** Format: int32 */
+            shortfall?: number;
+        };
         "mafia.game.v1.ListGamesResponse": {
             games?: components["schemas"]["mafia.game.v1.GameSummary"][];
+        };
+        "mafia.game.v1.ListNewsResponse": {
+            hasMore?: boolean;
+            posts?: components["schemas"]["mafia.game.v1.NewsPost"][];
         };
         "mafia.game.v1.ManageAccessResponse": {
             data?: Record<string, never>;
         };
+        "mafia.game.v1.ManageNewsResponse": {
+            hasMore?: boolean;
+            posts?: components["schemas"]["mafia.game.v1.NewsPost"][];
+        };
+        "mafia.game.v1.NewsPost": {
+            body?: string;
+            category?: string;
+            id?: string;
+            publishedAt?: string;
+            /** Format: int32 */
+            revision?: number;
+            title?: string;
+        };
         "mafia.game.v1.PlayerProfile": {
             alias?: string;
+            appearance?: components["schemas"]["mafia.game.v1.ProfileAppearance"];
             city?: string;
             clubId?: string;
+            /** Format: int32 */
+            elo?: number;
+            /** Format: int32 */
+            eloGames?: number;
+            /** @description Rated deltas per 24-hour interval, oldest first. Empty if inactive this week. */
+            eloWeek?: number[];
             id?: string;
             name?: string;
             stats?: components["schemas"]["mafia.game.v1.Standing"];
@@ -488,6 +657,7 @@ export interface components {
             /** Format: double */
             bonus?: number;
             details?: components["schemas"]["mafia.game.v1.ScoreDetails"];
+            elo?: components["schemas"]["mafia.game.v1.EloChange"];
             name?: string;
             /** Format: int32 */
             place?: number;
@@ -498,6 +668,18 @@ export interface components {
              * @description Victory, best move and Ci points plus the judge's bonus, less penalties.
              */
             totalPoints?: number;
+        };
+        "mafia.game.v1.ProfileAppearance": {
+            background?: string;
+            frame?: string;
+            nicknameColor?: string;
+        };
+        "mafia.game.v1.ProfileItem": {
+            category?: string;
+            key?: string;
+            owned?: boolean;
+            /** Format: int32 */
+            price?: number;
         };
         "mafia.game.v1.PublishRoundResponse": Record<string, never>;
         "mafia.game.v1.ReadBroadcastResponse": {
@@ -525,6 +707,8 @@ export interface components {
             /** Format: double */
             victory?: number;
         };
+        "mafia.game.v1.SelectClubStyleResponse": Record<string, never>;
+        "mafia.game.v1.SelectProfileItemResponse": Record<string, never>;
         "mafia.game.v1.SetRatingStatusResponse": Record<string, never>;
         "mafia.game.v1.Standing": {
             /** Format: double */
@@ -562,6 +746,75 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    GameService_ListNews: {
+        parameters: {
+            query?: {
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["mafia.game.v1.ListNewsResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["google.rpc.Status"];
+                };
+            };
+        };
+    };
+    GameService_ManageNews: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    action?: string;
+                    /** Format: int32 */
+                    offset?: number;
+                    post?: components["schemas"]["mafia.game.v1.NewsPost"];
+                };
+            };
+        };
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["mafia.game.v1.ManageNewsResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["google.rpc.Status"];
+                };
+            };
+        };
+    };
     GameService_Tournament: {
         parameters: {
             query?: never;
@@ -951,6 +1204,8 @@ export interface operations {
                 "application/json": {
                     adminOverride?: boolean;
                     alias?: string;
+                    /** @description Omit to keep the current appearance. */
+                    appearance?: components["schemas"]["mafia.game.v1.ProfileAppearance"];
                     city?: string;
                     clubId?: string;
                     id?: string;
@@ -966,6 +1221,146 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["mafia.game.v1.SavePlayerResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["google.rpc.Status"];
+                };
+            };
+        };
+    };
+    GameService_GetPlayerShop: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["mafia.game.v1.GetPlayerShopResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["google.rpc.Status"];
+                };
+            };
+        };
+    };
+    GameService_SelectProfileItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    category?: string;
+                    /** Format: int32 */
+                    confirmedPrice?: number;
+                    key?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["mafia.game.v1.SelectProfileItemResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["google.rpc.Status"];
+                };
+            };
+        };
+    };
+    GameService_GetClubTreasury: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["mafia.game.v1.GetClubTreasuryResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["google.rpc.Status"];
+                };
+            };
+        };
+    };
+    GameService_SelectClubStyle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: int32
+                     * @description Zero for an owned style. New purchases require the confirmed price.
+                     */
+                    confirmedPrice?: number;
+                    style?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["mafia.game.v1.SelectClubStyleResponse"];
                 };
             };
             /** @description An unexpected error response. */

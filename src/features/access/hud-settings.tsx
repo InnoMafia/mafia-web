@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { Trash2 } from 'lucide-react'
+import { Trash2 } from '@/components/icons'
 import { useState } from 'react'
 import { z } from 'zod'
 import { Button } from '@/components/ui/button'

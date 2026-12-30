@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { Upload, ZoomIn, ZoomOut } from 'lucide-react'
+import { Upload, ZoomIn, ZoomOut } from '@/components/icons'
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { client } from '../games/game-api'

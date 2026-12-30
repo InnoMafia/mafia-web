@@ -328,10 +328,7 @@
   transition: stroke-dashoffset 0.1s linear;
 }
 .judge-time {
-  font:
-    700 54px/1 'JetBrains Mono',
-    Consolas,
-    monospace;
+  font: 700 54px/1 var(--font-mono);
   letter-spacing: -0.05em;
   font-variant-numeric: tabular-nums;
 }
@@ -431,7 +428,7 @@
   padding-right: 9px;
 }
 .judge-table tbody tr[data-out='true']:not([data-speaking='true']) {
-  filter: grayscale(1);
+  --exit-filter: grayscale(1);
   --exit-opacity: 0.32;
 }
 .judge-table
@@ -439,8 +436,9 @@
   tr[data-out='true']:is(:hover, :focus-within):not([data-speaking='true']) {
   --exit-opacity: 0.8;
 }
-.judge-table tbody tr[data-out='true'] > td,
+.judge-table tbody tr[data-out='true'] > td:not(.judge-score-column) > *,
 .judge-table tbody tr[data-out='true'] .judge-seat-number button {
+  filter: var(--exit-filter, none);
   opacity: var(--exit-opacity, 1);
   transition: opacity 0.15s;
 }
@@ -560,10 +558,7 @@
 .judge-stepper,
 .judge-score {
   height: 38px;
-  border: 1px solid #ffffff17;
-  border-radius: 10px;
-  background: var(--judge-inset);
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
@@ -581,14 +576,13 @@
 .judge-stepper .judge-icon-button {
   width: 28px;
   height: 28px;
-  border-radius: 7px;
-  background: #ffffff0a;
-  border-color: #ffffff1a;
+  border: none;
+  background: transparent;
+  box-shadow: none;
 }
 
-.judge-stepper .judge-icon-button:hover:not(:disabled) {
-  background: var(--tint);
-  border-color: #7dd3fc52;
+.judge-table .judge-stepper .judge-icon-button:hover:not(:disabled) {
+  background: transparent;
   color: var(--judge-accent);
 }
 
@@ -596,7 +590,6 @@
   opacity: 0.35;
 }
 
-.judge-stepper:focus-within,
 .judge-score:focus-visible {
   border-color: var(--judge-accent);
 }
@@ -620,7 +613,6 @@
   padding: 0 2px;
   gap: 2px;
   font-size: 12px;
-  border-radius: 8px;
 }
 
 .judge-tech .judge-icon-button {
@@ -651,6 +643,9 @@
   background: #492426;
 }
 .judge-score {
+  border: 1px solid #ffffff17;
+  border-radius: 10px;
+  background: var(--judge-inset);
   position: relative;
   width: 68px;
   padding: 0 4px;
@@ -933,6 +928,7 @@
   border: 1px solid var(--border);
   background: var(--field);
   font-size: 15px;
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 .judge-vote-input {
@@ -950,6 +946,7 @@
   flex: 1 0 28px;
   min-height: 32px;
   max-width: 42px;
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 .judge-vote-choices .judge-icon-button[aria-pressed='true']:enabled {
@@ -1049,6 +1046,7 @@
 }
 .judge-vote-summary .judge-ballot-heading > b {
   color: var(--primary);
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 .judge-backdrop {
@@ -1086,7 +1084,7 @@
   background: var(--card);
   color: var(--foreground);
 }
-.judge-table .judge-icon-button:not([aria-pressed='true']) {
+.judge-table .judge-icon-button:not([aria-pressed='true'], .judge-stepper *) {
   background-color: var(--surface);
 }
 .judge-player {
@@ -1185,12 +1183,12 @@
   .judge-table td:has([data-score='bonus'])::before {
     content: '+';
     color: var(--judge-positive);
-    font: 800 18px/1 system-ui;
+    font: 800 18px/1 var(--font-sans);
   }
   .judge-table td:has([data-score='penalty'])::before {
     content: '−';
     color: var(--judge-danger);
-    font: 800 18px/1 system-ui;
+    font: 800 18px/1 var(--font-sans);
   }
   .judge-table td:has(.judge-tech)::before {
     content: 'Тех. минус';

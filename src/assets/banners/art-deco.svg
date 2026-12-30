@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 180" width="540" height="180">
+  <defs>
+    <linearGradient id="jade" x2=".23" y2="1">
+      <stop stop-color="#224342"/><stop offset=".6" stop-color="#123537"/><stop offset="1" stop-color="#0b1c21"/>
+    </linearGradient>
+    <linearGradient id="gold">
+      <stop stop-color="#96784e"/><stop offset=".52" stop-color="#f7db9c"/><stop offset="1" stop-color="#af8750"/>
+    </linearGradient>
+    <g id="fan">
+      <path d="M0 0-90-90-65-110-38-122 0-129 38-122 65-110 90-90Z" fill="url(#jade)" stroke="url(#gold)" stroke-width="1.5"/>
+      <path d="M-85-85-60-104-34-115 0-121 34-115 60-104 85-85M-65-110 0 0 65-110M-38-122 0 0 38-122" fill="none" stroke="url(#gold)" stroke-width="1.2"/>
+      <path d="M-5-88 0-117 5-88 0-15Z" fill="url(#gold)"/>
+      <path fill="#71948b" opacity=".18" d="M-59-101-39-110 0 0ZM59-101 39-110 0 0Z"/>
+    </g>
+  </defs>
+  <path d="M0 0H540V180H0Z" fill="url(#jade)"/>
+  <g opacity=".56">
+    <use href="#fan" x="238" y="58"/><use href="#fan" x="418" y="58"/>
+    <use href="#fan" x="148" y="148"/><use href="#fan" x="328" y="148"/><use href="#fan" x="508" y="148"/>
+  </g>
+  <use href="#fan" x="238" y="238"/><use href="#fan" x="598" y="238"/>
+  <use href="#fan" x="418" y="164"/>
+  <path fill="none" stroke="url(#gold)" stroke-width="1.4" d="M254 0 418 164 540 42M238 0 418 180 540 58M265 35 410 180M540 69 429 180"/>
+  <path d="m418 115 11 18-11 19-11-19Z" fill="url(#gold)"/>
+  <path d="m418 123 5 10-5 10-5-10Z" fill="#184043"/>
+</svg>

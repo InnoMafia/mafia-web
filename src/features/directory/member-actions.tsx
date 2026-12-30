@@ -1,5 +1,10 @@
 import { Popover } from '@base-ui/react/popover'
-import { Ellipsis, Settings2, UserMinus, UserRoundPlus } from 'lucide-react'
+import {
+  Ellipsis,
+  Settings2,
+  UserMinus,
+  UserRoundPlus,
+} from '@/components/icons'
 import { useEffect, useRef, useState } from 'react'
 import { RightsDialog, type grantPolicy } from '../access/rights'
 import { useAccessChange } from '../access/account'

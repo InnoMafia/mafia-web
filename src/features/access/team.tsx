@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, Inbox, X } from 'lucide-react'
+import { Check, Inbox, X } from '@/components/icons'
 import { matchesSearch } from '@/lib/search'
 import type { Directory } from '../directory/api'
 import { SearchBox } from '../directory/catalog-filters'
@@ -33,9 +33,11 @@ export function Applications({ target, d }: { target: string; d: Directory }) {
       aria-label="Заявки на вступление"
     >
       <header>
-        <h2>
-          Заявки на вступление
-          {pending.length > 0 && <span>{pending.length}</span>}
+        <h2 className="counted-heading">
+          <span>Заявки на вступление</span>
+          {pending.length > 0 && (
+            <span className="heading-count">{pending.length}</span>
+          )}
         </h2>
         {(pending.length >= 5 || query) && (
           <SearchBox
@@ -49,9 +51,17 @@ export function Applications({ target, d }: { target: string; d: Directory }) {
       {visible.length ? (
         <ul>
           {visible.map((p) => (
-            <li key={p.id}>
+            <li
+              key={p.id}
+              className="player-strip"
+              data-background={p.appearance.background}
+            >
               <a href={'/players/' + p.alias}>
-                <span className="dir-icon" aria-hidden="true">
+                <span
+                  className="dir-icon"
+                  data-frame={p.appearance.frame}
+                  aria-hidden="true"
+                >
                   <Avatar
                     scope="player"
                     id={p.id}
@@ -59,7 +69,9 @@ export function Applications({ target, d }: { target: string; d: Directory }) {
                   />
                 </span>
                 <span>
-                  <strong>{p.name}</strong>
+                  <strong>
+                    <span data-nick={p.appearance.nicknameColor}>{p.name}</span>
+                  </strong>
                   <small>@{p.alias}</small>
                 </span>
               </a>

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import {
+  Vault,
   Building2,
   Users,
   Trophy,
@@ -14,7 +15,7 @@ import {
   CalendarRange,
   ArrowLeft,
   Check,
-} from 'lucide-react'
+} from '@/components/icons'
 import { adminPrefix } from '../access/management'
 
 const links = {
@@ -45,7 +46,7 @@ const sections = {
 } as const
 type Kind = keyof typeof sections
 type Link = keyof typeof links
-type Actions = Partial<Record<Link, boolean>>
+type Actions = Partial<Record<Link | 'treasury', boolean>>
 export function hasSection(
   kind: Kind,
   tab: string | undefined,
@@ -90,6 +91,15 @@ export function Controls({
             {label}
           </a>
         ))}
+        {actions.treasury && (
+          <a
+            href={path + '/treasury'}
+            aria-current={active === 'treasury' ? 'page' : undefined}
+          >
+            <Vault size={18} />
+            Казна
+          </a>
+        )}
       </div>
       {visible.length > 0 && (
         <div

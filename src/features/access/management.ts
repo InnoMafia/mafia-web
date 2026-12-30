@@ -12,8 +12,7 @@ export const clubRight = (u: Account, id: string, key: string) =>
   (!!u.clubJudge[id] && ['review', 'rating.create'].includes(key))
 export function eventRight(u: Account, id: string, key: string) {
   if (key === 'annul') return !!u.manage[id] || extra(u, id, key)
-  if (key === 'broadcast')
-    return !!u.manage[id] || !!u.operator[id] || extra(u, id, key)
+  if (key === 'broadcast') return !!u.operator[id] || extra(u, id, key)
   return (
     !!(u.manage[id] || u.organizer[id]) ||
     extra(u, id, key) ||

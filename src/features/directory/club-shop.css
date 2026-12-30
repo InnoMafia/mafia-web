@@ -1,0 +1,139 @@
+.club-shop {
+  display: grid;
+  padding: 16px;
+  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.club-offer {
+  min-width: 0;
+  overflow: hidden;
+  background: #141921;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+}
+.club-offer[data-active='true'] {
+  border-color: #7dd3fc99;
+}
+.club-sample {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #191f2a;
+  min-height: 126px;
+  padding: 16px;
+}
+.dir-form .club-sample {
+  border-radius: 12px;
+}
+.club-sample .club-mark {
+  width: 56px;
+  height: 56px;
+  font-size: 22px;
+}
+.club-sample > div {
+  min-width: 0;
+  max-width: 58%;
+}
+.club-sample strong,
+.club-sample .club-alias {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.club-sample strong {
+  font-size: 17px;
+  letter-spacing: -0.03em;
+}
+.club-sample .club-alias {
+  font-size: 13px;
+  margin-top: 3px;
+}
+.club-offer-row,
+.club-price,
+.club-chosen {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.club-offer-row {
+  justify-content: space-between;
+  padding: 12px 14px;
+  min-height: 72px;
+  font-size: 13px;
+  color: var(--steel);
+}
+.club-offer-row h3 {
+  color: var(--foreground);
+  font-weight: 650;
+  font-size: 15px;
+}
+.club-offer-row .dir-edit {
+  padding: 8px 11px;
+  font-size: 13px;
+  min-height: 36px;
+  height: auto;
+  line-height: 1.3;
+}
+.club-offer-row .dir-edit:disabled {
+  background: none;
+  border-color: transparent;
+  color: var(--steel);
+  opacity: 1;
+  padding-inline: 0;
+  cursor: default;
+}
+.club-chosen {
+  color: var(--primary);
+  font-weight: 600;
+}
+.club-price {
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+}
+.club-price svg {
+  color: var(--primary);
+}
+.club-shop-note,
+.club-remove-style {
+  display: block;
+  margin: 0 16px 16px;
+  color: var(--steel);
+  font-size: 14px;
+}
+.club-remove-style {
+  margin-inline: auto;
+  color: var(--primary);
+  cursor: pointer;
+  padding: 5px 12px;
+}
+.club-remove-style:hover {
+  text-decoration: underline;
+}
+@media (max-width: 980px) {
+  .club-shop {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .club-offer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(265px, 1fr);
+  }
+}
+@media (max-width: 620px) {
+  .club-shop {
+    padding: 12px;
+  }
+  .club-offer {
+    display: block;
+  }
+  .club-sample {
+    min-height: 112px;
+  }
+  .club-offer-row {
+    padding: 10px 12px;
+    min-height: 65px;
+  }
+  .club-offer-row h3 {
+    font-size: 14px;
+  }
+}

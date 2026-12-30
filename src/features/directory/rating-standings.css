@@ -1,0 +1,51 @@
+.rating-standings .dir-table :is(td, th)[data-scored='true'] {
+  background: #7dd3fc0a;
+  color: var(--primary);
+  font-weight: 700;
+}
+.rating-standings .dir-table td[data-rank] {
+  font-weight: 650;
+}
+.rating-standings .dir-table td[data-rank='1'] {
+  color: #ffda84;
+}
+.rating-standings .dir-table td[data-rank='2'] {
+  color: #d3ddf0;
+}
+.rating-standings .dir-table td[data-rank='3'] {
+  color: #eda77d;
+}
+.rating-standings td.rating-extra {
+  color: var(--muted-foreground);
+}
+.rating-standings td[data-bonus='true'] {
+  color: #79e0ad;
+}
+.rating-standings td[data-penalty='true'] {
+  color: #ff887e;
+}
+.rating-standings .dir-table :is(td, th):last-child {
+  padding-right: clamp(12px, 1.6cqw, 20px);
+}
+.rating-standings .dir-table tr[data-self='true'] .player-strip {
+  background-color: #1d2630;
+}
+@container (max-width: 520px) {
+  .rating-standings .dir-table.standings-table :is(td, th) {
+    padding-inline: 5px;
+  }
+  .rating-standings .dir-table.standings-table :is(td, th):nth-child(2) {
+    min-width: clamp(130px, 42cqw, 164px);
+  }
+  .rating-standings .deck-person small {
+    display: none;
+  }
+  .rating-standings .dir-table.standings-table :is(td, th):last-child {
+    padding-right: 10px;
+  }
+  .rating-standings .deck-person .deck-icon {
+    width: 23px;
+    height: 23px;
+    font-size: 11px;
+  }
+}

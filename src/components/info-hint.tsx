@@ -1,5 +1,5 @@
 import { Popover } from '@base-ui/react/popover'
-import { Info } from 'lucide-react'
+import { Info } from '@/components/icons'
 import { useState, useCallback, type ReactNode } from 'react'
 import './info-hint.css'
 

@@ -1,41 +1,46 @@
+import { ClubArtwork } from './club-artwork'
 import type { ReactNode } from 'react'
 import { inAdmin } from '../access/management'
-import { type Competition, type Directory, isMember } from './api'
+import { type Club, type Competition, type Directory, isMember } from './api'
 import { ClubTile } from './catalog'
 import { EventLogo } from './event-logo'
 
 export function PageHeader({
   art,
+  club,
   title,
   icon,
   info,
-  action,
   aside,
   description,
+  contacts,
 }: {
-  art: 'don' | 'games' | 'clubs' | Competition['kind']
+  club?: Club
+  art?: Competition['kind']
   title: string
   icon: ReactNode
   info: ReactNode
-  action?: ReactNode
   aside?: ReactNode
-  description?: string
+  description?: ReactNode
+  contacts?: ReactNode
 }) {
+  const banner = !inAdmin && art
   return (
     <section className="profile-head">
       <div
         className={
-          inAdmin ? 'app-panel profile-id' : 'section-banner profile-id'
+          banner ? 'section-banner profile-id' : 'app-panel profile-id'
         }
         data-art={inAdmin ? undefined : art}
       >
+        {club && <ClubArtwork style={club.clubStyle} />}
         {icon}
         <div className="profile-text">
           <h1>{title}</h1>
           {info && <div className="club-meta">{info}</div>}
-          {description && <p className="club-description">{description}</p>}
+          {description}
         </div>
-        {action}
+        {contacts}
       </div>
       {aside}
     </section>

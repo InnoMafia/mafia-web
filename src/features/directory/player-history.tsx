@@ -3,8 +3,7 @@ import {
   ChevronDown,
   ChevronRight,
   Clock3,
-  UserRound,
-} from 'lucide-react'
+} from '@/components/icons'
 import type { ReactNode } from 'react'
 import { playerResults } from '../games/player-results'
 import { RoleIcon } from '../judge/role-icon'
@@ -40,7 +39,7 @@ function GameRows({
   results: Results
   events: Map<string, string>
 }) {
-  return results.map(({ game, role, won, points }) => {
+  return results.map(({ game, role, won, points, elo }) => {
     const played = gameDate(game.createdAt)
     const outcome =
       game.outcome === 'draw' ? 'Ничья' : won ? 'Победа' : 'Поражение'
@@ -75,7 +74,7 @@ function GameRows({
         </time>
         <span className="game-role" data-role={role} title={roleLabels[role]}>
           <span aria-hidden>
-            {role === 'civilian' ? <UserRound /> : <RoleIcon role={role} />}
+            <RoleIcon role={role} />
           </span>
           <b>{roleLabels[role]}</b>
         </span>
@@ -88,6 +87,11 @@ function GameRows({
         <b className="deck-value" data-sign={Math.sign(points)}>
           <span className="sr-only">Баллы </span>
           {signed.format(points)}
+          {elo && (
+            <small className="elo-line" data-sign={Math.sign(elo.delta)}>
+              {signed.format(elo.delta)} Elo
+            </small>
+          )}
         </b>
         <ChevronRight size={16} aria-hidden />
       </a>

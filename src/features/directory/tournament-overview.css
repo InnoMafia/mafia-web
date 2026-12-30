@@ -1,0 +1,125 @@
+.cup-overview:has(> .cup-aside:empty) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.cup-aside:empty {
+  display: none;
+}
+.cup-intro,
+.cup-facts {
+  display: grid;
+  padding: 20px;
+  gap: 12px;
+}
+.cup-intro > strong {
+  color: var(--primary);
+  font-size: 15px;
+}
+.cup-intro > div {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 650;
+}
+.cup-intro svg {
+  flex-shrink: 0;
+  color: var(--primary);
+  margin-top: 3px;
+}
+.cup .cup-intro p {
+  margin: 0;
+  white-space: pre-wrap;
+  font-size: 15px;
+  line-height: 1.65;
+  color: #c9cfdc;
+  max-width: 76ch;
+}
+.cup-intro + .cup-facts,
+.cup-facts + .cup-external {
+  border-top: 1px solid var(--border);
+}
+.cup-facts {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+}
+.cup-facts div + div {
+  padding-left: 18px;
+  border-left: 1px solid var(--border);
+}
+.cup-facts div:not(:last-child) {
+  padding-right: 10px;
+}
+.cup-facts dt {
+  color: var(--muted-foreground);
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+.cup-facts dd {
+  font-weight: 700;
+  font-size: 16px;
+}
+.cup-facts dd span {
+  color: var(--steel);
+  font-weight: 500;
+}
+.cup-stage > span {
+  display: grid;
+  place-items: center;
+  flex: 0 0 32px;
+  height: 32px;
+  color: var(--primary);
+  background: var(--tint);
+  border-radius: 10px;
+  font: 700 15px var(--font-mono);
+}
+.cup-stage small {
+  display: block;
+  margin-top: 3px;
+}
+.cup-contact {
+  display: grid;
+  justify-items: start;
+  gap: 7px;
+}
+.cup-contact .deck-person {
+  max-width: 100%;
+}
+.cup-contact .deck-person .dir-icon {
+  width: 32px;
+  height: 32px;
+}
+.cup-external {
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: 650;
+}
+.cup-overview :is(.cup-stage, .cup-contact):hover {
+  background: none;
+}
+@media (max-width: 540px) {
+  .cup-intro,
+  .cup-facts {
+    padding: 16px;
+  }
+  .cup-facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+  }
+  .cup-facts div,
+  .cup-facts div + div,
+  .cup-facts div:not(:last-child) {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0;
+    border: 0;
+  }
+  .cup-facts dt {
+    margin: 0;
+  }
+  .cup-facts dd {
+    font-size: 14px;
+    text-align: right;
+  }
+}

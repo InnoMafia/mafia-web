@@ -6,7 +6,7 @@ import {
   EyeOff,
   ClipboardList,
   NotebookPen,
-} from 'lucide-react'
+} from '@/components/icons'
 import { AlertDialog } from '@base-ui/react/alert-dialog'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {

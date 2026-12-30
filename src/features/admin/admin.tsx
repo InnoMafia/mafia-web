@@ -8,6 +8,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 import {
   LayoutDashboard,
+  Megaphone,
   Users,
   Building2,
   ChartColumn,
@@ -21,21 +22,24 @@ import {
   ChevronRight,
   Search,
   ArrowRightLeft,
-} from 'lucide-react'
+} from '@/components/icons'
 import { Brand } from '@/components/brand'
 import { useAccount } from '../access/account'
 import { Editor } from '../directory/editor'
 import { type Directory, eventLink } from '../directory/api'
 import { client, type GameSummary, judgePath } from '../games/game-api'
+import { NewsEditor } from '../news/news-editor'
 import './admin.css'
 
 const sections = [
   ['', 'Обзор', LayoutDashboard],
+  ['news', 'Новости', Megaphone],
   ['players', 'Пользователи', Users],
   ['roles', 'Роли и права', ShieldCheck],
   ['merge', 'Объединение профилей', Merge],
   ['transfer', 'Передача клуба', ArrowRightLeft],
   ['clubs', 'Клубы', Building2],
+  ['elo', 'Elo', Trophy],
   ['ratings', 'Рейтинги', ChartColumn],
   ['tournaments', 'Турниры', Trophy],
   ['games', 'Игры', Gamepad2],
@@ -90,6 +94,7 @@ async function request(body: Command) {
   return res.data.data
 }
 const entities: Record<string, string> = {
+  site_news: 'Новость',
   games: 'Игра',
   clubs: 'Клуб',
   players: 'Профиль',
@@ -112,6 +117,12 @@ const operations: Record<string, string> = {
 }
 const date = (v: string) => new Date(v).toLocaleString('ru-RU')
 const auditFields: Record<string, string> = {
+  title: 'Заголовок',
+  category: 'Категория',
+  pinned: 'Закреплено',
+  published_at: 'Дата публикации',
+  updated_at: 'Дата изменения',
+  link: 'Ссылка',
   name: 'Название или ник',
   permissions: 'Разрешения',
   label: 'Роль',
@@ -125,6 +136,7 @@ const auditFields: Record<string, string> = {
   admin: 'Администратор',
   owner_id: 'Руководитель',
   club_id: 'Клуб',
+  elo_verified: 'Зачёт Elo',
   club_judge: 'Судья клуба',
   role: 'Роль',
   player_id: 'Игрок',
@@ -271,7 +283,7 @@ export function AdminPanel({
   const { data, error } = useQuery({
     queryKey: ['admin', 'overview', me.id],
     queryFn: async () => overview.parse(await request({ action: 'list' })),
-    enabled: hasPanel(me),
+    enabled: hasPanel(me) && section !== 'news',
   })
   const mutation = useMutation({
     mutationFn: request,
@@ -315,7 +327,13 @@ export function AdminPanel({
       <Search size={16} />
       <input
         type="search"
-        aria-label={section === 'games' ? 'Поиск игр' : 'Поиск пользователей'}
+        aria-label={
+          section === 'elo'
+            ? 'Поиск клуба'
+            : section === 'games'
+              ? 'Поиск игр'
+              : 'Поиск пользователей'
+        }
         placeholder={searchPlaceholder}
         value={query}
         onChange={(ev) => setQuery(ev.target.value)}
@@ -324,6 +342,7 @@ export function AdminPanel({
   )
   const permitted = (key: string) => {
     if (!key || me.admin) return true
+    if (key === 'news') return false
     if (key === 'players') return site(me, 'profiles') || site(me, 'users')
     if (key === 'games') return site(me, 'games') || site(me, 'annul')
     return site(me, key === 'trash' ? 'restore' : key)
@@ -343,6 +362,7 @@ export function AdminPanel({
   )
   function content() {
     if (!current) return <p>Раздел не найден</p>
+    if (section === 'news') return <NewsEditor accountId={me.id} />
     if (error) return <p role="alert">{error.message}</p>
     if (!data) return <p>Загрузка…</p>
     if (!section)
@@ -522,6 +542,57 @@ export function AdminPanel({
           </button>
         </div>
       )
+    if (section === 'elo' && me.admin) {
+      const clubs = d.clubs.filter((c) =>
+        matched(c.name, '@' + c.alias, c.city),
+      )
+      return (
+        <>
+          <p>
+            Зачёт действует на всю историю клуба. При изменении статуса Elo всех
+            затронутых игроков пересчитывается.
+          </p>
+          {search}
+          <div className="admin-list">
+            {clubs.length === 0 && <p>Клубы не найдены</p>}
+            {clubs.map((c) => (
+              <div key={c.id} className="admin-row">
+                <a href={'/clubs/' + c.alias}>
+                  {c.name} · @{c.alias}
+                </a>
+                <span
+                  className={
+                    c.eloVerified ? 'text-primary' : 'text-muted-foreground'
+                  }
+                >
+                  {c.eloVerified ? 'Подтверждён' : 'Вне зачёта'}
+                </span>
+                <button
+                  type="button"
+                  className="dir-edit"
+                  disabled={mutation.isPending}
+                  onClick={() =>
+                    run(
+                      {
+                        action: c.eloVerified ? 'revokeElo' : 'verifyElo',
+                        target: c.id,
+                      },
+                      (c.eloVerified
+                        ? 'Исключить из Elo все партии клуба «'
+                        : 'Учитывать в Elo все подходящие партии клуба «') +
+                        c.name +
+                        '»? Рейтинг будет пересчитан с первой игры.',
+                    )
+                  }
+                >
+                  {c.eloVerified ? 'Отключить Elo' : 'Подтвердить клуб'}
+                </button>
+              </div>
+            ))}
+          </div>
+        </>
+      )
+    }
     if ((section === 'players' && !detail) || section === 'roles') {
       const roles = section === 'roles'
       const rows = results.filter((p) => !roles || p.account)

@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button'
-import { Plus } from 'lucide-react'
+import { Plus } from '@/components/icons'
 import { useState } from 'react'
 import { createSavedGame, judgePath } from './game-api'
 

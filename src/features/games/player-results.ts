@@ -27,6 +27,6 @@ export function playerResults(games: GameSummary[], id: string, days: number) {
     const won = player.details
       ? player.details.victory > 0
       : game.outcome === team
-    return [{ game, role, won, points: player.totalPoints }]
+    return [{ game, role, won, elo: player.elo, points: player.totalPoints }]
   })
 }
