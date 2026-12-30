@@ -2,7 +2,7 @@
   padding: 0 clamp(16px, 2.4vw, 28px);
   --catalog-muted: var(--steel);
 }
-.applications :is(header, h2, li, a, button),
+.applications :is(header, li, a, button),
 .application-actions {
   display: flex;
   align-items: center;
@@ -17,11 +17,12 @@
   flex-wrap: wrap;
 }
 .applications h2 {
+  gap: 12px;
   font-size: clamp(18px, 2vw, 22px);
   font-weight: 750;
   letter-spacing: -0.03em;
 }
-.applications h2 span {
+.applications h2 .heading-count {
   font-size: 14px;
   color: var(--primary);
   background: var(--tint);

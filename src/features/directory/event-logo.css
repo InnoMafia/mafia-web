@@ -1,0 +1,32 @@
+.event-mark {
+  width: 62px;
+  height: 62px;
+  border-radius: 16px;
+  flex: none;
+  overflow: hidden;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.event-emblem {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: var(--primary);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, currentColor 21%, #151923),
+    color-mix(in srgb, currentColor 5%, #0e1119)
+  );
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 24%, transparent);
+  border-radius: inherit;
+}
+.event-emblem > svg {
+  width: 55%;
+  height: 55%;
+}
+.event-mark img {
+  object-fit: contain;
+  min-height: 0;
+}

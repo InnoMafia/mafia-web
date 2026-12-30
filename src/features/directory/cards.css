@@ -88,6 +88,7 @@
   border-left: 1px solid var(--border);
 }
 .deck-numbers b {
+  font-family: var(--font-mono);
   display: block;
   color: var(--foreground);
   font-variant-numeric: tabular-nums;
@@ -153,6 +154,7 @@
 }
 .deck-line > svg,
 .deck-value {
+  font-family: var(--font-mono);
   margin-left: auto;
   flex-shrink: 0;
   text-align: right;
@@ -168,24 +170,16 @@
 .deck-value[data-sign='-1'] {
   color: #ff887e;
 }
-.deck-role > svg,
 .deck-role > img {
   width: 22px;
   height: 22px;
-}
-.deck-role i {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  margin: 5px;
-  background: #ff7f87;
 }
 .deck-mini .deck-role {
   font-weight: 650;
 }
 .deck-icon {
-  background: var(--tint);
-  color: var(--primary);
+  background: var(--surface);
+  color: var(--foreground);
   border-radius: 10px;
   border: 1px solid #ffffff1a;
   display: inline-grid;
@@ -195,22 +189,6 @@
   flex-shrink: 0;
   font-weight: 650;
   overflow: hidden;
-}
-.deck-icon[data-color='1'] {
-  background: #b49aff20;
-  color: #cebaff;
-}
-.deck-icon[data-color='2'] {
-  background: #ffa16620;
-  color: #ffcc89;
-}
-.deck-icon[data-color='3'] {
-  background: #64f6bd18;
-  color: #81dabc;
-}
-.deck-icon[data-color='4'] {
-  background: #f67a911a;
-  color: #ffa6ac;
 }
 .deck-person {
   width: fit-content;
@@ -302,49 +280,6 @@
     width: 28px;
     height: 28px;
   }
-}
-.deck-toggle {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--primary);
-  cursor: pointer;
-  padding: 10px 14px;
-  font-size: 14px;
-  font-weight: 600;
-  margin-left: auto;
-}
-.deck-toggle:hover,
-.deck-toggle[aria-pressed='true'] {
-  background: var(--tint);
-  border-radius: 11px;
-}
-@container entity (max-width:650px) {
-  .deck-toggle {
-    flex-direction: column;
-    font-size: 12px;
-    gap: 5px;
-    padding: 9px 5px;
-  }
-}
-@container entity (max-width:460px) {
-  .deck-toggle {
-    font-size: 11px;
-  }
-}
-@container entity (max-width:335px) {
-  .deck-toggle {
-    flex-direction: row;
-    font-size: 12px;
-    padding: 7px 3px;
-  }
-  .deck-toggle svg {
-    display: none;
-  }
-}
-.deck-panel .dir-table .deck-person {
-  white-space: normal;
-  min-width: 96px;
 }
 .deck-panel .dir-table .deck-person small {
   white-space: nowrap;

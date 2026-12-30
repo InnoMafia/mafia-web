@@ -1,13 +1,11 @@
-import { Gamepad2, Layers, Users } from 'lucide-react'
+import { Gamepad2, Users } from '@/components/icons'
 
 export function EventCounts({
   players,
   games,
-  rounds,
 }: {
   players: number
   games?: number
-  rounds?: number
 }) {
   return (
     <>
@@ -21,12 +19,6 @@ export function EventCounts({
         <span role="img" aria-label={'Игр: ' + games} title="Игры">
           <Gamepad2 aria-hidden size={15} />
           <b>{games}</b>
-        </span>
-      )}
-      {rounds != null && rounds > 0 && (
-        <span role="img" aria-label={'Туров: ' + rounds} title="Туры">
-          <Layers aria-hidden size={15} />
-          <b>{rounds}</b>
         </span>
       )}
     </>

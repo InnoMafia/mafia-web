@@ -53,7 +53,8 @@
     .dir-edit,
     .deck-line,
     .deck-person,
-    .club-social a,
+    .club-contact-line a,
+    .game-card-meta a,
     .entity-controls a
   ) {
   color: var(--primary);
@@ -175,7 +176,6 @@
   border-color: var(--highlight);
   background-color: #7dd3fc0c;
 }
-.dir-player-card,
 .dir-club-card {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -184,42 +184,8 @@
   min-height: 98px;
   padding: 20px;
 }
-.dir-player-card .dir-icon {
-  width: 51px;
-  height: 51px;
-  font-size: 23px;
-}
-.dir-player-card h3 {
-  font-size: 18px;
-  letter-spacing: -0.025em;
-}
-.dir-player-card > svg,
 .dir-club-card > svg {
   color: #c4cbd7;
-}
-.player-aliases {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 21px;
-  overflow: hidden;
-  margin-top: 6px;
-  color: var(--muted-foreground);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-}
-.player-aliases > span {
-  position: relative;
-  min-width: 0;
-}
-.player-aliases > span + span::before {
-  content: '';
-  position: absolute;
-  top: 0.25em;
-  left: -11px;
-  height: 0.95em;
-  border-left: 1px solid #ffffff30;
 }
 .dir-club-card {
   min-height: 139px;
@@ -284,20 +250,6 @@
     column-gap: 9px;
   }
 }
-@media (max-width: 420px) {
-  .dir-player-card {
-    padding: 15px;
-    gap: 11px;
-    min-height: 84px;
-  }
-  .dir-player-card .dir-icon {
-    width: 45px;
-    height: 45px;
-  }
-  .dir-player-card h3 {
-    font-size: 17px;
-  }
-}
 .dir-empty {
   padding: 40px 18px;
   color: var(--muted-foreground);
@@ -326,6 +278,9 @@
 }
 .dir-table :is(td, th):nth-child(2) {
   text-align: left;
+}
+.dir-table td:not(:nth-child(2)) {
+  font-family: var(--font-mono);
 }
 .dir-table th {
   color: var(--steel);
@@ -444,4 +399,31 @@
 
 .dir-content section[aria-label='Игры'] {
   margin-top: 20px;
+}
+
+.dir-table.standings-table :is(td, th):first-child {
+  width: 1%;
+  text-align: center;
+}
+.dir-table.standings-table :is(td, th):nth-child(n + 3) {
+  width: 1%;
+  min-width: clamp(65px, 6cqw, 90px);
+}
+.dir-table[data-wide='true'] {
+  container-type: inline-size;
+}
+.dir-table[data-wide='true'] :is(td, th):nth-child(2) {
+  min-width: clamp(164px, 24cqw, 280px);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background-color: #181b22;
+}
+.dir-table.cup-roster :is(td, th):nth-child(2) {
+  width: clamp(164px, 33cqw, 360px);
+}
+.dir-table[data-wide='true'] :is(td, th) {
+  padding-inline: clamp(7px, 1cqw, 12px);
 }

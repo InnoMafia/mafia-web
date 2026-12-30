@@ -4,7 +4,6 @@
   --catalog-muted: var(--steel);
 }
 .catalog-heading,
-.catalog-heading h2,
 .catalog-actions,
 .catalog-tabs,
 .catalog-tabs button,
@@ -15,9 +14,7 @@
 .catalog-tags,
 .catalog-tags button,
 .event-main,
-.event-details,
 .event-stats,
-.event-details span,
 .event-stats span {
   display: flex;
   align-items: center;
@@ -26,8 +23,7 @@
 .catalog-heading,
 .catalog-actions,
 .catalog-tags,
-.event-stats,
-.event-details {
+.event-stats {
   flex-wrap: wrap;
 }
 .catalog-heading {
@@ -40,15 +36,15 @@
   font-weight: 780;
   gap: 12px;
 }
-.catalog-heading h2 span {
+.catalog-heading h2 .heading-count {
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 4px 9px;
   color: #b8c5d8;
+  min-width: 2em;
   font-weight: 650;
   font-size: 13px;
   background: var(--surface);
-  letter-spacing: 0;
 }
 .catalog-actions:empty {
   display: none;
@@ -91,12 +87,10 @@
 .catalog-filters svg,
 .catalog-sheet svg,
 .event-stats svg,
-.event-details svg,
 .event-arrow {
   width: 17px;
   height: 17px;
   flex: none;
-  stroke-width: 1.75;
 }
 .catalog-toggle {
   height: 44px;
@@ -201,15 +195,13 @@
   margin-top: 30px;
 }
 .catalog-group > h3 {
-  display: flex;
-  align-items: center;
   gap: 10px;
   font-size: 19px;
   font-weight: 700;
   letter-spacing: -0.02em;
   margin: 0 0 14px;
 }
-.catalog-group > h3 span {
+.catalog-group > h3 .heading-count {
   color: var(--catalog-muted);
   font-size: 14px;
   font-weight: 500;
@@ -359,7 +351,7 @@ html:has(.catalog-sheet[open]) {
   }
 }
 .catalog[data-kind='tournaments'] .dir-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(345px, 100%), 1fr));
 }
 .event-tile {
   padding: 21px 22px 18px;
@@ -389,59 +381,20 @@ html:has(.catalog-sheet[open]) {
   margin-left: auto;
   color: #b7c3d4;
 }
-.event-mark {
-  width: 62px;
-  height: 62px;
-  border-radius: 16px;
-  flex: none;
-  overflow: hidden;
-  position: relative;
-  display: grid;
-  place-items: center;
-}
-.event-emblem {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  color: var(--primary);
-  background: linear-gradient(
-    145deg,
-    color-mix(in srgb, currentColor 21%, #151923),
-    color-mix(in srgb, currentColor 5%, #0e1119)
-  );
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 24%, transparent);
-  border-radius: inherit;
-}
-.event-emblem > svg {
-  width: 55%;
-  height: 55%;
-}
-.event-mark img {
-  object-fit: contain;
-  min-height: 0;
-}
-.event-details,
 .event-stats {
   color: var(--catalog-muted);
   font-size: 13px;
   font-weight: 500;
   line-height: 20px;
   gap: 6px 15px;
-}
-.event-stats {
   border-top: 1px solid var(--border);
   padding-top: 15px;
 }
-.event-details span,
 .event-stats span {
   gap: 7px;
-}
-.event-stats span {
   white-space: nowrap;
 }
-.event-stats svg,
-.event-details svg {
+.event-stats svg {
   height: 16px;
   width: 16px;
 }
@@ -449,37 +402,11 @@ html:has(.catalog-sheet[open]) {
   font-weight: 660;
   color: #dfe6f1;
 }
-.event-stats span:nth-child(2) {
-  border-left: 1px solid var(--border);
-  padding-left: 15px;
-}
 .event-closed {
   margin-left: auto;
   font-size: 12px;
   font-weight: 600;
 }
-.catalog[data-kind='tournaments'] .event-tile {
-  padding: 23px 24px 18px;
-}
-.catalog[data-kind='tournaments'] .event-mark {
-  width: 82px;
-  height: 82px;
-  border-radius: 19px;
-}
-.catalog[data-kind='tournaments'] .event-main {
-  gap: 19px;
-}
-.catalog[data-kind='tournaments'] .event-title h3 {
-  font-size: 21px;
-}
-.event-details {
-  margin-top: 11px;
-}
-.event-details svg {
-  height: 15px;
-  width: 15px;
-}
-
 @container (max-width:1040px) {
   .catalog-dropdown {
     padding-inline: 11px;
@@ -488,25 +415,9 @@ html:has(.catalog-sheet[open]) {
   .catalog-filters {
     gap: 8px;
   }
-  .catalog[data-kind='tournaments'] .event-mark {
-    width: 68px;
-    height: 68px;
-  }
-  .catalog[data-kind='tournaments'] .event-main {
-    gap: 14px;
-  }
-  .catalog[data-kind='tournaments'] .event-tile {
-    padding: 18px;
-  }
-  .catalog[data-kind='tournaments'] .event-title h3 {
-    font-size: 19px;
-  }
   .event-stats {
     column-gap: 9px;
     font-size: 12px;
-  }
-  .event-stats span:nth-child(2) {
-    padding-left: 9px;
   }
 }
 @container (max-width:760px) {
@@ -561,32 +472,22 @@ html:has(.catalog-sheet[open]) {
   .catalog-toggle {
     height: 42px;
   }
-  .catalog[data-kind='tournaments'] .event-tile,
   .catalog .event-tile {
     padding: 17px 16px;
     gap: 14px;
   }
-  .catalog[data-kind='tournaments'] .event-main,
   .event-main {
     gap: 13px;
   }
-  .event-title h3,
-  .catalog[data-kind='tournaments'] .event-title h3 {
+  .event-title h3 {
     font-size: 18px;
   }
   .event-stats {
     padding-top: 12px;
   }
-  .event-details {
-    margin-top: 9px;
-    font-size: 12px;
-    gap: 4px 11px;
-  }
-  .event-details span,
   .event-stats span {
     gap: 5px;
   }
-  .event-details svg,
   .event-stats svg {
     width: 14px;
     height: 14px;
@@ -600,7 +501,6 @@ html:has(.catalog-sheet[open]) {
   .catalog-toggle {
     padding: 0 8px;
   }
-  .catalog[data-kind='tournaments'] .event-mark,
   .event-mark {
     width: 51px;
     height: 51px;
@@ -621,7 +521,7 @@ html:has(.catalog-sheet[open]) {
 .catalog-heading.section-banner h2 {
   font-size: clamp(29px, 3.3cqw, 44px);
 }
-.catalog-heading.section-banner h2 span {
+.catalog-heading.section-banner h2 .heading-count {
   background: #1b334d;
   border-color: #354f69;
   color: #a6ddff;
@@ -658,7 +558,7 @@ html:has(.catalog-sheet[open]) {
     font-size: clamp(21px, 7cqw, 26px);
     gap: 8px;
   }
-  .catalog-heading.section-banner h2 span {
+  .catalog-heading.section-banner h2 .heading-count {
     padding: 3px 6px;
     font-size: 12px;
   }
@@ -681,17 +581,8 @@ html:has(.catalog-sheet[open]) {
   position: relative;
   min-width: 0;
 }
-.member-card .dir-player-card {
-  height: 100%;
-  padding-right: 64px;
-  grid-template-columns: auto minmax(0, 1fr);
-  overflow-wrap: anywhere;
-}
 .member-trigger {
   position: absolute;
-  right: 13px;
-  top: 50%;
-  transform: translateY(-50%);
   display: grid;
   place-items: center;
   width: 40px;

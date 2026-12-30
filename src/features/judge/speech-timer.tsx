@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button'
-import { Pause, Play, RotateCcw, Square } from 'lucide-react'
+import { Pause, Play, RotateCcw, Square } from '@/components/icons'
 import { useEffect, useState } from 'react'
 import { countdownDurations, type SendAction } from './game'
 import { playerLabel, type Game } from './game-state'

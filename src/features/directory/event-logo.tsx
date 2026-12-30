@@ -1,4 +1,5 @@
-import { ChartColumn, Trophy } from 'lucide-react'
+import './event-logo.css'
+import { ChartColumn, Trophy } from '@/components/icons'
 import { Avatar } from '../access/account'
 import type { Competition } from './api'
 
@@ -12,7 +13,7 @@ export function EventLogo({ event }: { event: Competition }) {
         id={event.id}
         fallback={
           <span className="event-emblem">
-            <Icon strokeWidth={1.7} />
+            <Icon />
           </span>
         }
       />

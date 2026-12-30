@@ -1,5 +1,5 @@
 import { Fragment, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { CalendarDays, X } from 'lucide-react'
+import { CalendarDays, X } from '@/components/icons'
 import type { GameSummary } from '../games/game-api'
 import { PlayerHistory } from './player-history'
 import { playerResults } from '../games/player-results'

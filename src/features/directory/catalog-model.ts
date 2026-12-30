@@ -8,7 +8,6 @@ import {
   type Directory,
   type Profile,
   type Section,
-  methods,
   isMember,
 } from './api'
 
@@ -50,6 +49,10 @@ export function participates(event: Competition, id: string, played: boolean) {
   )
 }
 
+export function comparePlayerElo(a: Profile, b: Profile) {
+  return b.elo - a.elo || b.eloGames - a.eloGames || a.id.localeCompare(b.id)
+}
+
 export function catalogEntries(
   { kind, d, games, club }: CatalogProps,
   account: ReturnType<typeof useAccount>,
@@ -74,29 +77,29 @@ export function catalogEntries(
           admins.add(grant.playerId)
       }
     }
-    return d.players
-      .filter((p) => !club || isMember(p, club))
-      .map((p) => {
-        const team = club ?? clubs.get(p.clubId)
-        return {
-          type: 'player',
-          player: p,
-          club: team,
-          id: p.id,
-          name: p.name,
-          city: p.city.trim(),
-          count: 0,
-          games: p.stats.games,
-          mine: false,
-          text: normalizeSearch(p.name + ' @' + p.alias),
-          role:
-            club?.ownerId === p.id
-              ? 'Руководитель'
-              : admins.has(p.id)
-                ? 'Админ клуба'
-                : undefined,
-        }
-      })
+    const players = d.players.filter((p) => !club || isMember(p, club))
+    if (!club && !inAdmin) players.sort(comparePlayerElo)
+    return players.map((p) => {
+      const team = club ?? clubs.get(p.clubId)
+      return {
+        type: 'player',
+        player: p,
+        club: team,
+        id: p.id,
+        name: p.name,
+        city: p.city.trim(),
+        count: 0,
+        games: p.stats.games,
+        mine: false,
+        text: normalizeSearch(p.name + ' @' + p.alias),
+        role:
+          club?.ownerId === p.id
+            ? 'Руководитель'
+            : admins.has(p.id)
+              ? 'Админ клуба'
+              : undefined,
+      }
+    })
   }
   if (kind === 'clubs') {
     const sizes = new Map<string, number>()
@@ -157,10 +160,10 @@ export function catalogEntries(
   return entries
 }
 
-const facets = ['city', 'club', 'extra'] as const
+const facets = ['city', 'club', 'month'] as const
 export type Facet = (typeof facets)[number]
 export type Filters = Record<Facet, string[]> & { sort: string }
-export const emptyFilters: Filters = { city: [], club: [], extra: [], sort: '' }
+export const emptyFilters: Filters = { city: [], club: [], month: [], sort: '' }
 type Option = [string, string]
 export type Field = {
   key: Facet
@@ -227,46 +230,29 @@ export function filterFields(
   const sort: Option[] = [['name', 'По алфавиту']]
   sort.push(['count', 'Больше игроков'])
   if (kind === 'ratings') sort.push(['games', 'Больше игр'])
-  let title: string
-  let options: Option[]
-  switch (kind) {
-    case 'clubs':
-      title = 'Состав'
-      options = [
-        ['small', 'До 29 игроков'],
-        ['mid', '30–70 игроков'],
-        ['large', 'Более 70 игроков'],
-      ]
-      break
-    case 'ratings':
-      title = 'Подсчёт баллов'
-      options = Object.entries(methods)
-      break
-    case 'tournaments': {
-      title = 'Месяц'
-      const months = new Set(
-        entries
-          .filter(
-            (r) => !split || r.type !== 'event' || r.event.closed === archive,
-          )
-          .map((r) => dateOf(r).slice(0, 7))
-          .filter(Boolean),
-      )
-      options = [...months]
-        .sort()
-        .map((m) => [
-          m,
-          monthFormat
-            .format(new Date(m + '-01'))
-            .replace(/^./, (s) => s.toUpperCase()),
-        ])
-      sort.push(
-        ['rounds', 'Больше туров'],
-        ['reverse', archive ? 'Сначала старые' : 'Сначала поздние'],
-      )
-    }
+  if (kind === 'tournaments') {
+    const months = new Set(
+      entries
+        .filter(
+          (r) => !split || r.type !== 'event' || r.event.closed === archive,
+        )
+        .map((r) => dateOf(r).slice(0, 7))
+        .filter(Boolean),
+    )
+    const options: Option[] = [...months]
+      .sort()
+      .map((m) => [
+        m,
+        monthFormat
+          .format(new Date(m + '-01'))
+          .replace(/^./, (s) => s.toUpperCase()),
+      ])
+    sort.push(
+      ['rounds', 'Больше туров'],
+      ['reverse', archive ? 'Сначала старые' : 'Сначала поздние'],
+    )
+    fields.push({ key: 'month', title: 'Месяц', placeholder: 'Месяц', options })
   }
-  fields.push({ key: 'extra', title, placeholder: title, options })
   return {
     fields,
     sort: {
@@ -284,10 +270,7 @@ export function filterFields(
 export function facetValue(r: Entry, key: Facet) {
   if (key === 'city') return r.city
   if (key === 'club') return r.club?.id ?? 'none'
-  if (r.type === 'player') return ''
-  if (r.type === 'club')
-    return r.count < 30 ? 'small' : r.count <= 70 ? 'mid' : 'large'
-  return r.event.kind === 'ratings' ? r.event.method : dateOf(r).slice(0, 7)
+  return dateOf(r).slice(0, 7)
 }
 export function fits(r: Entry, filters: Filters, skip?: Facet) {
   return facets.every(

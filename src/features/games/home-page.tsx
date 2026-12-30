@@ -1,15 +1,16 @@
 import { matchesSearch, searchPlaceholder } from '@/lib/search'
 import { gameControl } from '../access/management'
 import { useManagement } from '../access/account'
-import { useDirectory } from '../directory/api'
+import { PlayerAvatar } from '../directory/player-card'
+import { eventLink, useDirectory, type Competition } from '../directory/api'
 import { Dashboard } from './dashboard'
 import { useQueryClient } from '@tanstack/react-query'
 import { AppNav } from '@/components/app-nav'
 import { Popover } from '@base-ui/react/popover'
-import { Search, Trophy } from 'lucide-react'
+import { ArrowLeft, NotebookPen, Search } from '@/components/icons'
 import { useState } from 'react'
 import { RoleIcon } from '../judge/role-icon'
-import { outcomeLabels } from '../judge/game-state'
+import { isCivilian, outcomeLabels } from '../judge/game-state'
 import { DeleteGameButton } from './delete-game-button'
 import { judgePath, type GameSummary } from './game-api'
 import './home-page.css'
@@ -82,6 +83,75 @@ function ScoreDetails({
   )
 }
 
+type GameHeaderProps = {
+  game: GameSummary
+  canJudge: boolean
+} & (
+  | { variant: 'card'; onDeleted: () => void }
+  | { variant: 'protocol'; event?: Competition }
+)
+
+export function GameHeader(props: GameHeaderProps) {
+  const { game, canJudge } = props
+  const { id, number, outcome, round, table } = game
+  const title = 'Игра ' + number
+  const Heading = props.variant === 'protocol' ? 'h1' : 'div'
+  const NumberLabel = props.variant === 'protocol' ? 'div' : 'h2'
+  return (
+    <header className="game-card-header" data-outcome={outcome || undefined}>
+      {props.variant === 'protocol' && props.event && (
+        <a className="game-event-link" href={eventLink(props.event) + '/games'}>
+          <ArrowLeft size={16} aria-hidden="true" />
+          <span>{props.event.name}</span>
+        </a>
+      )}
+      <Heading className="game-winner">
+        {outcome ? outcomeLabels[outcome] : 'В процессе'}
+      </Heading>
+      <div className="game-card-meta">
+        <NumberLabel className="game-card-number">
+          {props.variant === 'protocol' ? (
+            title
+          ) : (
+            <a
+              className="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+              href={!outcome && canJudge ? judgePath(id) : '/games/' + id}
+            >
+              {title}
+            </a>
+          )}
+          {!!round && (
+            <span>
+              Тур {round} · Стол {table}
+            </span>
+          )}
+          {game.excluded && <span>Вне зачёта</span>}
+        </NumberLabel>
+        {canJudge && (
+          <a className="game-judge-link" href={judgePath(id)}>
+            <NotebookPen aria-hidden="true" size={16} />
+            Судить
+          </a>
+        )}
+        {props.variant === 'card' && canJudge && !outcome && !round && (
+          <DeleteGameButton
+            id={id}
+            number={number}
+            onDeleted={props.onDeleted}
+          />
+        )}
+      </div>
+      {props.variant === 'protocol' && game.archived && (
+        <div className="game-archive">
+          {[game.eventName, game.clubName, 'В архиве']
+            .filter(Boolean)
+            .join(' · ')}
+        </div>
+      )}
+    </header>
+  )
+}
+
 export function GamePreview({
   players,
   ciEnabled,
@@ -90,6 +160,7 @@ export function GamePreview({
   ciEnabled: boolean
 }) {
   const { data } = useDirectory()
+  const rated = players.some((player) => player.elo)
   if (players.length === 0) {
     return <p className="text-muted-foreground text-sm">Игроки не указаны.</p>
   }
@@ -104,70 +175,67 @@ export function GamePreview({
           >
             <thead className="text-muted-foreground text-xs">
               <tr>
-                <th scope="col" className="w-8">
+                <th scope="col" className="result-number">
                   №
                 </th>
                 <th scope="col">Игрок</th>
-                <th scope="col" className="w-14 text-center">
+                <th scope="col" className="result-role text-center">
                   Роль
                 </th>
-                {ciEnabled && (
-                  <th
-                    scope="col"
-                    title="Компенсация за первую ночь"
-                    className="w-14 text-right"
-                  >
-                    Ci
-                  </th>
-                )}
-                <th scope="col" className="w-16 text-right">
+                <th scope="col" className="result-points text-right">
                   Баллы
                 </th>
+                {rated && (
+                  <th className="result-elo text-right" scope="col">
+                    Δ Elo
+                  </th>
+                )}
               </tr>
             </thead>
             <tbody>
               {players.map((player) => {
-                const alias = player.playerId
-                  ? data?.players.find((p) => p.id === player.playerId)?.alias
-                  : player.alias
+                const profile = player.playerId
+                  ? data?.players.find((p) => p.id === player.playerId)
+                  : undefined
+                const alias = player.playerId ? profile?.alias : player.alias
                 const points = pointsFormat.format(player.totalPoints)
                 return (
                   <tr key={player.place} className="border-border border-t">
                     <td className="text-muted-foreground text-xs">
                       {player.place}
                     </td>
-                    <th scope="row" className="pr-1 font-medium break-all">
+                    <th
+                      scope="row"
+                      className="player-strip pr-1 font-medium break-all"
+                      data-background={profile?.appearance.background}
+                    >
                       {alias ? (
                         <a
-                          className="hover:underline"
+                          className="player-compact hover:underline"
                           href={'/players/' + alias}
                           title={'@' + alias}
                         >
-                          {player.name}
-                          {players.some(
-                            (p) =>
-                              p.place !== player.place &&
-                              p.name === player.name,
-                          ) && ' @' + alias}
+                          {profile && <PlayerAvatar player={profile} />}
+                          <span>
+                            <span data-nick={profile?.appearance.nicknameColor}>
+                              {player.name}
+                            </span>
+                            {players.some(
+                              (p) =>
+                                p.place !== player.place &&
+                                p.name === player.name,
+                            ) && ' @' + alias}
+                          </span>
                         </a>
                       ) : (
                         player.name
                       )}
                     </th>
                     <td className="text-center">
-                      <RoleIcon role={player.role} />
+                      {!isCivilian(player.role) && (
+                        <RoleIcon role={player.role} />
+                      )}
                     </td>
-                    {ciEnabled && (
-                      <td className="text-right text-muted-foreground">
-                        {player.details?.ci ? (
-                          <span className="text-primary">
-                            {signedFormat.format(player.details.ci)}
-                          </span>
-                        ) : (
-                          '—'
-                        )}
-                      </td>
-                    )}
                     <td
                       className={
                         player.totalPoints < 0
@@ -195,6 +263,20 @@ export function GamePreview({
                         points
                       )}
                     </td>
+                    {rated && (
+                      <td className="text-right font-semibold">
+                        {player.elo ? (
+                          <span
+                            className="elo-line"
+                            data-sign={Math.sign(player.elo.delta)}
+                          >
+                            {signedFormat.format(player.elo.delta)}
+                          </span>
+                        ) : (
+                          '—'
+                        )}
+                      </td>
+                    )}
                   </tr>
                 )
               })}
@@ -266,88 +348,29 @@ export function EventGames({
               Ничего не найдено.
             </li>
           )}
-          {visible.map(
-            ({
-              id,
-              outcome,
-              players,
-              number,
-              eventId,
-              round,
-              table,
-              excluded,
-              canEdit,
-              ciEnabled,
-            }) => {
-              return (
-                <li key={id}>
-                  <article className="app-panel game-card overflow-hidden">
-                    <header
-                      className="game-card-header flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-3"
-                      data-outcome={outcome}
-                    >
-                      <h2 className="font-semibold">
-                        <a
-                          className="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
-                          href={
-                            closed ||
-                            outcome ||
-                            !gameControl(user, eventId, canEdit, table)
-                              ? '/games/' + id
-                              : judgePath(id)
-                          }
-                        >
-                          Игра {number}
-                        </a>
-                        {!!round && (
-                          <span className="block text-xs font-normal">
-                            Тур {round} · Стол {table}
-                          </span>
-                        )}
-                      </h2>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span
-                          className={
-                            outcome ? 'game-winner' : 'text-primary text-xs'
-                          }
-                        >
-                          {outcome && outcome !== 'draw' && (
-                            <Trophy aria-hidden="true" size={16} />
-                          )}
-                          {excluded && 'Вне зачёта · '}
-                          {outcome ? outcomeLabels[outcome] : 'В процессе'}
-                        </span>
-                        {!closed &&
-                          gameControl(user, eventId, canEdit, table) && (
-                            <a
-                              className="text-xs hover:underline"
-                              href={judgePath(id)}
-                            >
-                              Судить
-                            </a>
-                          )}
-                        {!closed &&
-                          !outcome &&
-                          !round &&
-                          gameControl(user, eventId, canEdit, table) && (
-                            <DeleteGameButton
-                              id={id}
-                              number={number}
-                              onDeleted={removeFromList}
-                            />
-                          )}
-                      </div>
-                    </header>
-                    {outcome && (
-                      <div className="px-4 pb-2">
-                        <GamePreview players={players} ciEnabled={ciEnabled} />
-                      </div>
-                    )}
-                  </article>
-                </li>
-              )
-            },
-          )}
+          {visible.map((game) => (
+            <li key={game.id}>
+              <article className="app-panel game-card overflow-hidden">
+                <GameHeader
+                  variant="card"
+                  game={game}
+                  canJudge={
+                    !closed &&
+                    gameControl(user, game.eventId, game.canEdit, game.table)
+                  }
+                  onDeleted={removeFromList}
+                />
+                {game.outcome && (
+                  <div className="game-scoreboard px-4 pb-2">
+                    <GamePreview
+                      players={game.players}
+                      ciEnabled={game.ciEnabled}
+                    />
+                  </div>
+                )}
+              </article>
+            </li>
+          ))}
         </ul>
       )}
     </section>

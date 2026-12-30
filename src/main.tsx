@@ -1,3 +1,4 @@
+import { IconContext } from '@/components/icons'
 import { useAccount } from './features/access/account'
 import {
   Component,
@@ -24,6 +25,8 @@ import './features/directory/directory.css'
 const AuthPage = lazy(async () => ({
   default: (await import('./features/access/auth-page')).AuthPage,
 }))
+const ShopPage = lazy(() => import('./features/directory/player-shop'))
+const NewsPage = lazy(() => import('./features/news/news-page'))
 const DirectoryPage = lazy(() => import('./features/directory/directory-page'))
 const queries = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 15000 } },
@@ -136,20 +139,28 @@ if (!root) throw new Error('Root element is missing')
 
 createRoot(root).render(
   <StrictMode>
-    <QueryClientProvider client={queries}>
-      <PageBoundary>
-        <Suspense fallback={<p role="status">Загрузка…</p>}>
-          {['/login', '/register'].includes(window.location.pathname) ? (
-            <AuthPage />
-          ) : judgeRoute ? (
-            <JudgeRoute id={judgeRoute[1]} />
-          ) : window.location.pathname === '/' ? (
-            <HomePage />
-          ) : (
-            <DirectoryPage />
-          )}
-        </Suspense>
-      </PageBoundary>
-    </QueryClientProvider>
+    <IconContext.Provider
+      value={{ weight: 'fill', size: 24, 'aria-hidden': true }}
+    >
+      <QueryClientProvider client={queries}>
+        <PageBoundary>
+          <Suspense fallback={<p role="status">Загрузка…</p>}>
+            {['/login', '/register'].includes(window.location.pathname) ? (
+              <AuthPage />
+            ) : judgeRoute ? (
+              <JudgeRoute id={judgeRoute[1]} />
+            ) : window.location.pathname === '/' ? (
+              <HomePage />
+            ) : /^\/news\/?$/.test(window.location.pathname) ? (
+              <NewsPage />
+            ) : /^\/shop\/?$/.test(window.location.pathname) ? (
+              <ShopPage />
+            ) : (
+              <DirectoryPage />
+            )}
+          </Suspense>
+        </PageBoundary>
+      </QueryClientProvider>
+    </IconContext.Provider>
   </StrictMode>,
 )

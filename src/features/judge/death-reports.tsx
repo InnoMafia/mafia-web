@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button'
 import { AlertDialog } from '@base-ui/react/alert-dialog'
-import { Trash2 } from 'lucide-react'
+import { Trash2 } from '@/components/icons'
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 import type { GameAction } from './game'
 import { placeOf, playerLabel, type Game, type Report } from './game-state'

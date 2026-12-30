@@ -1,4 +1,5 @@
-import { MapPin, Search } from 'lucide-react'
+import { ClubArtwork } from '../directory/club-artwork'
+import { MapPin, Search } from '@/components/icons'
 import { useAccountQuery } from '../access/account'
 import {
   isMember,
@@ -8,6 +9,9 @@ import {
 } from '../directory/api'
 import { EventCounts } from '../directory/event-counts'
 import { ClubMark } from '../directory/cards'
+import { PlayerCompetitions } from '../directory/player-competitions'
+import { HomeSeat, WeeklyElo } from './personal-summary'
+import { HomeNews } from '../news/home-news'
 import './dashboard.css'
 
 export function Dashboard({ d }: { d: Directory }) {
@@ -25,9 +29,16 @@ export function Dashboard({ d }: { d: Directory }) {
       </p>
     )
   const club = personalClub(d, account.data)
+  const player = d.players.find((p) => p.id === account.data.id)
   return (
-    <main>
-      <ClubBanner club={club} d={d} />
+    <main className="home-dashboard">
+      <HomeNews />
+      {player && <HomeSeat events={d.events} id={player.id} />}
+      <div className="home-identity">
+        <ClubBanner club={club} d={d} />
+        {player && <WeeklyElo player={player} />}
+      </div>
+      {player && <PlayerCompetitions d={d} p={player} home />}
     </main>
   )
 }
@@ -35,9 +46,10 @@ export function Dashboard({ d }: { d: Directory }) {
 export function ClubBanner({ club, d }: { club?: Club; d: Directory }) {
   return (
     <a
-      className="home-club section-banner"
+      className={club ? 'home-club app-panel' : 'home-club section-banner'}
       href={club ? '/clubs/' + club.alias : '/clubs'}
     >
+      {club && <ClubArtwork style={club.clubStyle} />}
       {club ? (
         <div className="home-club-body">
           <ClubMark club={club} />

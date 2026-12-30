@@ -1,6 +1,6 @@
 import { AliasInput } from '@/components/alias-input'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { ArrowRight, ChevronRight, Eye, EyeOff } from 'lucide-react'
+import { ArrowRight, ChevronRight, Eye, EyeOff } from '@/components/icons'
 import { Brand } from '@/components/brand'
 import { Button } from '@/components/ui/button'
 import { client } from '../games/game-api'
@@ -40,7 +40,9 @@ function PasswordField({ register }: { register: boolean }) {
 
 export function AuthPage() {
   const register = window.location.pathname === '/register'
-  const club = new URLSearchParams(location.search).get('club')
+  const params = new URLSearchParams(location.search)
+  const club = params.get('club')
+  const shop = params.get('from') === 'shop'
   const joinClub = club && /^[a-z0-9_]{3,24}$/.test(club) ? club : ''
   const [profile, setProfile] = useState(false)
   const [error, setError] = useState('')
@@ -93,9 +95,11 @@ export function AuthPage() {
       window.location.assign(
         joinClub
           ? '/clubs/' + joinClub
-          : register
-            ? '/players/' + value('alias').toLowerCase()
-            : '/',
+          : shop
+            ? '/shop'
+            : register
+              ? '/players/' + value('alias').toLowerCase()
+              : '/',
       )
     } catch {
       setBusy(false)
@@ -194,7 +198,7 @@ export function AuthPage() {
             <a
               href={
                 (register ? '/login' : '/register') +
-                (joinClub ? '?club=' + joinClub : '')
+                (joinClub ? '?club=' + joinClub : shop ? '?from=shop' : '')
               }
             >
               {register ? 'Войти' : 'Зарегистрироваться'}

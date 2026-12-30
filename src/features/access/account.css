@@ -21,7 +21,7 @@
   object-fit: cover;
   border-radius: inherit;
 }
-.dir-icon:has(.account-avatar) {
+.dir-icon:not([data-frame]):has(.account-avatar) {
   overflow: hidden;
 }
 .membership,

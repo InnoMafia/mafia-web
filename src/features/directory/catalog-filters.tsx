@@ -5,7 +5,7 @@ import {
   Search,
   SlidersHorizontal,
   X,
-} from 'lucide-react'
+} from '@/components/icons'
 import { matchesSearch, searchPlaceholder } from '@/lib/search'
 import {
   emptyFilters,
@@ -170,19 +170,21 @@ export function CatalogFilters({
     <>
       <div className="catalog-filters">
         <SearchBox value={query} onChange={onQuery} label={label} />
-        <button
-          type="button"
-          className="catalog-toggle filter-trigger"
-          aria-haspopup="dialog"
-          data-active={!!active.length}
-          onClick={() => {
-            setDraft(value)
-            sheet.current?.showModal()
-          }}
-        >
-          <SlidersHorizontal aria-hidden />
-          Фильтры{active.length > 0 && <b>{active.length}</b>}
-        </button>
+        {fields.some((field) => field.options.length > 0) && (
+          <button
+            type="button"
+            className="catalog-toggle filter-trigger"
+            aria-haspopup="dialog"
+            data-active={!!active.length}
+            onClick={() => {
+              setDraft(value)
+              sheet.current?.showModal()
+            }}
+          >
+            <SlidersHorizontal aria-hidden />
+            Фильтры{active.length > 0 && <b>{active.length}</b>}
+          </button>
+        )}
         <label className="catalog-dropdown" data-active={!!value.sort}>
           <ListFilter aria-hidden />
           <span>

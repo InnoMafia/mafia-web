@@ -1,11 +1,20 @@
 import { Button } from '@/components/ui/button'
-import { Check, X, Plus, Minus, Moon, Vote } from 'lucide-react'
+import {
+  Check,
+  X,
+  Plus,
+  Minus,
+  Moon,
+  Vote,
+  Timer as TimeIcon,
+} from '@/components/icons'
 import { Fragment, useState } from 'react'
 import type { SendAction } from './game'
 import {
   currentDay,
   placeOf,
   playerLabel,
+  isCivilian,
   roleLabels,
   selectableRoles,
   statusLabels,
@@ -26,23 +35,6 @@ const scoreLabels: Record<ScoreField, string> = {
   bonus: 'Допы',
   penalty: 'Минус',
   technical: 'Тех. минус',
-}
-
-function ExtraTimeIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M8 2h5m-2.5 0v3M17 7l1.5-1.5M18.5 13a8 8 0 1 0-8 8M10.5 9v4l2 1" />
-      <path d="M18 15v7m-3.5-3.5h7" strokeWidth="2.5" />
-    </svg>
-  )
 }
 
 function decimal(value: number) {
@@ -144,7 +136,7 @@ function TechnicalScore({
               aria-label={'Начислить ' + label}
               onClick={() => send({ type: 'techFoul', id: player.seat, value })}
             >
-              <Plus aria-hidden="true" />
+              <Plus weight="bold" aria-hidden="true" />
             </Button>
             <span title={label}>
               {value === 0.3 ? 'М' : 'Б'} {count}
@@ -157,7 +149,7 @@ function TechnicalScore({
                 send({ type: 'undoTechFoul', id: player.seat, value })
               }
             >
-              <Minus aria-hidden="true" />
+              <Minus weight="bold" aria-hidden="true" />
             </Button>
           </div>
         )
@@ -258,8 +250,8 @@ export function PlayerTable({
                 aria-label={scoreLabels.bonus}
               >
                 <Plus
+                  weight="bold"
                   size={18}
-                  strokeWidth={3.5}
                   className="mx-auto"
                   aria-hidden="true"
                 />
@@ -272,8 +264,8 @@ export function PlayerTable({
                 aria-label={scoreLabels.penalty}
               >
                 <Minus
+                  weight="bold"
                   size={18}
-                  strokeWidth={3.5}
                   className="mx-auto"
                   aria-hidden="true"
                 />
@@ -342,13 +334,7 @@ export function PlayerTable({
                           onClick={() => send({ type: 'nominate', id })}
                         >
                           {place}
-                          {nominated && (
-                            <Check
-                              aria-hidden="true"
-                              size={16}
-                              strokeWidth={3}
-                            />
-                          )}
+                          {nominated && <Check aria-hidden="true" size={16} />}
                         </Button>
                         {ExitIcon && (
                           <span
@@ -357,7 +343,7 @@ export function PlayerTable({
                             title={exitReason}
                             aria-hidden="true"
                           >
-                            <ExitIcon size={14} strokeWidth={2.5} />
+                            <ExitIcon size={14} />
                           </span>
                         )}
                       </span>
@@ -408,7 +394,7 @@ export function PlayerTable({
                             }
                             onClick={() => send({ type: 'extraSpeech', id })}
                           >
-                            <ExtraTimeIcon />
+                            <TimeIcon size={20} />
                           </Button>
                         </div>
                       </div>
@@ -421,7 +407,7 @@ export function PlayerTable({
                           aria-label={'Фол, игрок ' + place}
                           onClick={() => send({ type: 'foul', id, delta: 1 })}
                         >
-                          <Plus aria-hidden="true" />
+                          <Plus weight="bold" aria-hidden="true" />
                         </Button>
                         <span
                           data-warning={player.fouls >= 3}
@@ -435,7 +421,7 @@ export function PlayerTable({
                           aria-label={'Снять фол, игрок ' + place}
                           onClick={() => send({ type: 'foul', id, delta: -1 })}
                         >
-                          <Minus aria-hidden="true" />
+                          <Minus weight="bold" aria-hidden="true" />
                         </Button>
                       </div>
                     </td>
@@ -486,7 +472,9 @@ export function PlayerTable({
                               </option>
                             ))}
                           </select>
-                          <RoleIcon role={player.role} />
+                          {!isCivilian(player.role) && (
+                            <RoleIcon role={player.role} />
+                          )}
                         </div>
                       </td>
                     )}

@@ -1,3 +1,4 @@
+import { PlayerAvatar, PlayerCard } from './player-card'
 import { searchPlaceholder } from '@/lib/search'
 import { InfoHint } from '@/components/info-hint'
 import { eventRight } from '../access/management'
@@ -27,12 +28,7 @@ export function SettingsForm(props: Props) {
   const u = useManagement()
   const sections: Record<string, string> = {
     ...(org ? { main: 'О турнире' } : {}),
-    ...(org && !c.Closed
-      ? { place: 'Место и дата', streams: 'Трансляции' }
-      : {}),
-    ...(eventRight(u, e.id, 'finish')
-      ? { finish: c.Closed ? 'Возобновление' : 'Завершение' }
-      : {}),
+    ...(org && !c.Closed ? { streams: 'Трансляции' } : {}),
     ...(eventRight(u, e.id, 'delete') ? { delete: 'Удаление турнира' } : {}),
   }
   const current = Object.hasOwn(sections, selected)
@@ -83,7 +79,7 @@ export function SettingsForm(props: Props) {
       {org && (
         <form
           className="cup-stack"
-          hidden={current === 'finish' || current === 'delete'}
+          hidden={current === 'delete'}
           onInvalidCapture={(ev) => {
             const section = (ev.target as HTMLElement).closest<HTMLElement>(
               '[data-part]',
@@ -136,6 +132,27 @@ export function SettingsForm(props: Props) {
               <>
                 <div className="cup-fields">
                   <label>
+                    Описание турнира
+                    <textarea
+                      rows={5}
+                      maxLength={1000}
+                      value={x.Description ?? ''}
+                      onChange={(ev) =>
+                        set({ ...x, Description: ev.target.value })
+                      }
+                    />
+                  </label>
+                </div>
+                <div className="cup-fields">
+                  {field('Date', 'Дата начала', 'date')}
+                  {field('Days', 'Дней', 'number', 1)}
+                  {field('Country', 'Страна')}
+                  {field('City', 'Город')}
+                  {field('Address', 'Адрес')}
+                  {field('Social', 'Страница турнира', 'url')}
+                </div>
+                <div className="cup-fields">
+                  <label>
                     Главный судья
                     <select
                       value={x.Head}
@@ -172,100 +189,73 @@ export function SettingsForm(props: Props) {
             )}
           </section>
           {!c.Closed && (
-            <>
-              <section data-part="place" hidden={current !== 'place'}>
-                <div className="cup-fields">
-                  {field('Date', 'Дата начала', 'date')}
-                  {field('Days', 'Дней', 'number', 1)}
-                  {field('Region', 'Регион')}
-                  {field('Country', 'Страна')}
-                  {field('City', 'Город')}
-                  {field('Address', 'Адрес')}
+            <section data-part="streams" hidden={current !== 'streams'}>
+              <div className="cup-fields">
+                {field('Stream', 'Общий эфир', 'url')}
+              </div>
+              {x.Streams.map((v, i) => (
+                <div className="cup-tools" key={i}>
+                  {(['Day', 'Table', 'URL'] as const).map((k, j) => (
+                    <label key={k}>
+                      {['День', 'Стол', 'Ссылка'][j]}
+                      <input
+                        required
+                        type={j === 2 ? 'url' : 'number'}
+                        min={1}
+                        max={j === 0 ? x.Days : 50}
+                        value={v[k]}
+                        onChange={(ev) =>
+                          set({
+                            ...x,
+                            Streams: x.Streams.map((s, l) =>
+                              i === l
+                                ? {
+                                    ...s,
+                                    [k]:
+                                      j === 2
+                                        ? ev.target.value
+                                        : +ev.target.value,
+                                  }
+                                : s,
+                            ),
+                          })
+                        }
+                      />
+                    </label>
+                  ))}
+                  <button
+                    type="button"
+                    className="dir-edit"
+                    onClick={() =>
+                      set({
+                        ...x,
+                        Streams: x.Streams.filter((_, l) => l !== i),
+                      })
+                    }
+                  >
+                    Убрать
+                  </button>
                 </div>
-              </section>
-              <section data-part="streams" hidden={current !== 'streams'}>
-                <div className="cup-fields">
-                  {field('Social', 'Социальная сеть', 'url')}
-                  {field('Stream', 'Общий эфир', 'url')}
-                </div>
-                {x.Streams.map((v, i) => (
-                  <div className="cup-tools" key={i}>
-                    {(['Day', 'Table', 'URL'] as const).map((k, j) => (
-                      <label key={k}>
-                        {['День', 'Стол', 'Ссылка'][j]}
-                        <input
-                          required
-                          type={j === 2 ? 'url' : 'number'}
-                          min={1}
-                          max={j === 0 ? x.Days : 50}
-                          value={v[k]}
-                          onChange={(ev) =>
-                            set({
-                              ...x,
-                              Streams: x.Streams.map((s, l) =>
-                                i === l
-                                  ? {
-                                      ...s,
-                                      [k]:
-                                        j === 2
-                                          ? ev.target.value
-                                          : +ev.target.value,
-                                    }
-                                  : s,
-                              ),
-                            })
-                          }
-                        />
-                      </label>
-                    ))}
-                    <button
-                      type="button"
-                      className="dir-edit"
-                      onClick={() =>
-                        set({
-                          ...x,
-                          Streams: x.Streams.filter((_, l) => l !== i),
-                        })
-                      }
-                    >
-                      Убрать
-                    </button>
-                  </div>
-                ))}
-                <button
-                  type="button"
-                  className="dir-edit"
-                  onClick={() =>
-                    set({
-                      ...x,
-                      Streams: [
-                        ...x.Streams,
-                        { Day: 1, Table: x.Streams.length + 1, URL: '' },
-                      ],
-                    })
-                  }
-                >
-                  + Эфир стола
-                </button>
-              </section>
-            </>
+              ))}
+              <button
+                type="button"
+                className="dir-edit"
+                onClick={() =>
+                  set({
+                    ...x,
+                    Streams: [
+                      ...x.Streams,
+                      { Day: 1, Table: x.Streams.length + 1, URL: '' },
+                    ],
+                  })
+                }
+              >
+                + Эфир стола
+              </button>
+            </section>
           )}
           <SaveBar to={to} busy={loading} />
         </form>
-      )}
-      {current === 'finish' && (
-        <div className="settings-operation">
-          <p>
-            {c.Closed
-              ? 'После возобновления можно будет редактировать турнир.'
-              : 'Завершено игр · ' +
-                c.Fixtures.filter((f) => f.Finished).length +
-                ' из ' +
-                c.Fixtures.length +
-                '. После завершения турнира итоговые места будут зафиксированы.'}
-          </p>
-          <TournamentStatus {...props} />
-        </div>
       )}
       {current === 'delete' && (
         <div className="settings-operation">
@@ -289,6 +279,8 @@ export function Participants({ c, d, manager, save, fail }: Props) {
         .filter((id) => !rows.some((m) => m.ID === id))
         .map(member),
     ])
+  const players = new Map(d.players.map((p) => [p.id, p]))
+  const clubs = new Map(d.clubs.map((c) => [c.id, c]))
   const options = query
     ? d.players
         .filter(
@@ -349,14 +341,24 @@ export function Participants({ c, d, manager, save, fail }: Props) {
             <div className="cup-tools">
               {options.map((p) => (
                 <button
-                  className="dir-edit"
+                  className="dir-edit player-strip"
+                  data-background={p.appearance.background}
                   key={p.id}
                   onClick={() => {
                     add([p.id])
                     set('')
                   }}
                 >
-                  + {p.name} · @{p.alias}
+                  +{' '}
+                  <span className="player-compact">
+                    <PlayerAvatar player={p} />
+                    <span>
+                      <span data-nick={p.appearance.nicknameColor}>
+                        {p.name}
+                      </span>{' '}
+                      · @{p.alias}
+                    </span>
+                  </span>
                 </button>
               ))}
               {!options.length && 'Нет доступных игроков'}
@@ -369,39 +371,75 @@ export function Participants({ c, d, manager, save, fail }: Props) {
           )}
         </section>
       )}
-      <div className="dir-table">
-        <table>
-          <thead>
-            <tr>
-              <th>№</th>
-              <th>Игрок</th>
-              {c.Settings.Teams && <th>Команда</th>}
-              {edit ? (
-                <>
-                  <th>Подтверждён</th>
-                  <th>Оплачено</th>
-                  <th>Дисквалификация</th>
-                  <th />
-                </>
-              ) : (
-                <th>Статус</th>
-              )}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((m, i) => {
-              const p = d.players.find((a) => a.id === m.ID)
-              return (
-                <tr key={m.ID}>
-                  <td>{i + 1}</td>
-                  <td>
-                    <a href={'/players/' + p?.alias}>
-                      {p?.name} · @{p?.alias}
-                    </a>
-                  </td>
-                  {c.Settings.Teams && (
-                    <td>
-                      {edit ? (
+      {!edit ? (
+        <div className="dir-grid">
+          {rows.map((m, i) => {
+            const player = players.get(m.ID)
+            const status = m.DQ
+              ? 'Дисквалифицирован'
+              : m.Confirmed
+                ? 'Подтверждён'
+                : 'В списке'
+            const role = ['№ ' + (i + 1), c.Settings.Teams && m.Team, status]
+              .filter(Boolean)
+              .join(' · ')
+            return player ? (
+              <PlayerCard
+                key={m.ID}
+                player={player}
+                club={clubs.get(player.clubId)}
+                role={role}
+              />
+            ) : (
+              <div key={m.ID} className="dir-empty">
+                {role}
+              </div>
+            )
+          })}
+        </div>
+      ) : (
+        <div className="dir-table cup-roster" data-wide="true">
+          <table>
+            <thead>
+              <tr>
+                <th>№</th>
+                <th>Игрок</th>
+                {c.Settings.Teams && <th>Команда</th>}
+                <th>Подтверждён</th>
+                <th>Оплачено</th>
+                <th>Дисквалификация</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((m, i) => {
+                const p = players.get(m.ID)
+                return (
+                  <tr key={m.ID}>
+                    <td>{i + 1}</td>
+                    <td
+                      className="player-strip"
+                      data-background={p?.appearance.background}
+                    >
+                      {p ? (
+                        <a
+                          className="player-compact"
+                          href={'/players/' + p.alias}
+                        >
+                          <PlayerAvatar player={p} />
+                          <span>
+                            <span data-nick={p.appearance.nicknameColor}>
+                              {p.name}
+                            </span>{' '}
+                            · @{p.alias}
+                          </span>
+                        </a>
+                      ) : (
+                        '—'
+                      )}
+                    </td>
+                    {c.Settings.Teams && (
+                      <td>
                         <input
                           aria-label="Команда"
                           value={m.Team}
@@ -409,55 +447,39 @@ export function Participants({ c, d, manager, save, fail }: Props) {
                             change(i, { Team: ev.target.value })
                           }
                         />
-                      ) : (
-                        m.Team
-                      )}
-                    </td>
-                  )}
-                  {edit ? (
-                    <>
-                      {(['Confirmed', 'Paid', 'DQ'] as const).map((k, j) => (
-                        <td key={k}>
-                          <input
-                            type="checkbox"
-                            aria-label={
-                              ['Подтверждён', 'Оплачено', 'Дисквалификация'][
-                                j
-                              ] +
-                              ' ' +
-                              p?.name
-                            }
-                            checked={m[k]}
-                            onChange={(ev) =>
-                              change(i, { [k]: ev.target.checked })
-                            }
-                          />
-                        </td>
-                      ))}
-                      <td>
-                        <button
-                          className="dir-edit danger"
-                          onClick={() => update(rows.filter((_, j) => i !== j))}
-                        >
-                          Убрать
-                        </button>
                       </td>
-                    </>
-                  ) : (
+                    )}
+                    {(['Confirmed', 'Paid', 'DQ'] as const).map((k, j) => (
+                      <td key={k}>
+                        <input
+                          type="checkbox"
+                          aria-label={
+                            ['Подтверждён', 'Оплачено', 'Дисквалификация'][j] +
+                            ' ' +
+                            p?.name
+                          }
+                          checked={m[k]}
+                          onChange={(ev) =>
+                            change(i, { [k]: ev.target.checked })
+                          }
+                        />
+                      </td>
+                    ))}
                     <td>
-                      {m.DQ
-                        ? 'Дисквалифицирован'
-                        : m.Confirmed
-                          ? 'Подтверждён'
-                          : 'В списке'}
+                      <button
+                        className="dir-edit danger"
+                        onClick={() => update(rows.filter((_, j) => i !== j))}
+                      >
+                        Убрать
+                      </button>
                     </td>
-                  )}
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
-      </div>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   )
 }
@@ -692,7 +714,7 @@ export function Manage(props: Props) {
     can('officials') || can('seat'),
     can('generate'),
     can('seat'),
-    can('publish') || can('generate'),
+    can('publish') || can('generate') || can('finish'),
   ].map((ok, i) => ok && (!c.Closed || i === 4))
   const [selected, set] = useState(c.Closed && allowed[4] ? 4 : 0)
   const page = allowed[selected] ? selected : allowed.findIndex(Boolean)
@@ -711,8 +733,8 @@ export function Manage(props: Props) {
     <Placement {...props} />,
     <>
       <p>
-        Завершено {c.Fixtures.filter((f) => f.Finished).length} из{' '}
-        {c.Fixtures.length}. После фиксации мест изменения будут заблокированы.
+        Завершено игр · {c.Fixtures.filter((f) => f.Finished).length} из{' '}
+        {c.Fixtures.length}
       </p>
       <div className="cup-tools">
         <a href={'/tournaments/' + e.id + '/results'}>Посмотреть таблицу</a>
@@ -747,6 +769,11 @@ export function Manage(props: Props) {
           </>
         ) : null}
       </div>
+      {can('finish') && (
+        <div className="settings-operation">
+          <TournamentStatus c={c} save={save} />
+        </div>
+      )}
     </>,
   ]
   return (

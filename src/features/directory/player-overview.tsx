@@ -1,8 +1,9 @@
+import { EloHistory } from './elo'
 import { Activity } from './activity'
 import { playerResults, rate, points } from '../games/player-results'
 import { useState } from 'react'
 import { PlayerCompetitions } from './player-competitions'
-import { ChartNoAxesCombined, UserRound } from 'lucide-react'
+import { ChartNoAxesCombined } from '@/components/icons'
 import { RoleIcon } from '../judge/role-icon'
 import { roleLabels } from '../judge/game-state'
 import type { GameSummary } from '../games/game-api'
@@ -39,6 +40,7 @@ export function PlayerOverview({
   const sum = results.reduce((a, r) => a + r.points, 0)
   return (
     <div className="deck-stack">
+      <EloHistory p={p} d={d} games={games} />
       {games.some((g) => !g.excluded && g.createdAt) && (
         <Activity games={games} d={d} playerId={p.id} />
       )}
@@ -89,11 +91,7 @@ export function PlayerOverview({
             <div key={role} className="app-panel profile-role" data-role={role}>
               <span className="role-head">
                 <span aria-hidden>
-                  {role === 'civilian' ? (
-                    <UserRound />
-                  ) : (
-                    <RoleIcon role={role} />
-                  )}
+                  <RoleIcon role={role} />
                 </span>
                 {roleLabels[role]}
                 {n > 0 && <small>{gameCount(n)}</small>}

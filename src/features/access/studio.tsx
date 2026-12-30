@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
-import { Radio, SlidersHorizontal, EyeOff } from 'lucide-react'
+import { Radio, SlidersHorizontal, EyeOff } from '@/components/icons'
 import { z } from 'zod'
 import { Button } from '@/components/ui/button'
 import { client, type GameSummary } from '../games/game-api'
@@ -62,50 +62,44 @@ export function Studio({
 }: {
   event: Competition
   games: GameSummary[]
-  fixtures?: Fixture[]
+  fixtures: Fixture[]
 }) {
   const [slot, setSlot] = useState(0)
   const index = new Map(games.map((g) => [g.id, g]))
   const matches: Match[] = fixtures
-    ? fixtures
-        .filter((f) => !index.get(f.ID)?.excluded)
-        .map((f) => ({
-          id: f.ID,
-          round: f.Round,
-          table: f.Table,
-          number: index.get(f.ID)?.number,
-          finished: f.Finished,
-        }))
-        .sort((a, b) => a.round - b.round || a.table - b.table)
-    : games
-        .filter((g) => !g.excluded)
-        .map((g) => ({ ...g, finished: !!g.outcome }))
+    .filter((f) => !index.get(f.ID)?.excluded)
+    .map((f) => ({
+      id: f.ID,
+      round: f.Round,
+      table: f.Table,
+      number: index.get(f.ID)?.number,
+      finished: f.Finished,
+    }))
+    .sort((a, b) => a.round - b.round || a.table - b.table)
   const tables = [...new Set(matches.map((g) => g.table).filter(Boolean))].sort(
     (a, b) => a - b,
   )
   const channel = tables.includes(slot) ? slot : 0
   return (
     <section className="studio">
-      {fixtures && (
-        <div className="studio-controls app-panel">
-          <b className="hud-title">
-            <Radio size={18} />
-            Источник OBS
-          </b>
-          <select
-            aria-label="Источник OBS"
-            value={channel}
-            onChange={(ev) => setSlot(Number(ev.target.value))}
-          >
-            <option value={0}>Общий эфир</option>
-            {tables.map((t) => (
-              <option key={t} value={t}>
-                Стол {t}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
+      <div className="studio-controls app-panel">
+        <b className="hud-title">
+          <Radio size={18} />
+          Источник OBS
+        </b>
+        <select
+          aria-label="Источник OBS"
+          value={channel}
+          onChange={(ev) => setSlot(Number(ev.target.value))}
+        >
+          <option value={0}>Общий эфир</option>
+          {tables.map((t) => (
+            <option key={t} value={t}>
+              Стол {t}
+            </option>
+          ))}
+        </select>
+      </div>
       <Channel
         key={event.id + ':' + channel}
         event={event}
@@ -292,22 +286,20 @@ function Channel({
             ))}
           </select>
         )}
-        {(Object.keys(scenes) as Scene[])
-          .filter((s) => s !== 'standings' || event.kind === 'tournaments')
-          .map((s) => (
-            <button
-              type="button"
-              className="dir-edit"
-              aria-pressed={scene === s}
-              key={s}
-              onClick={() => {
-                setScene(s)
-                setMessage('')
-              }}
-            >
-              {scenes[s]}
-            </button>
-          ))}
+        {(Object.keys(scenes) as Scene[]).map((s) => (
+          <button
+            type="button"
+            className="dir-edit"
+            aria-pressed={scene === s}
+            key={s}
+            onClick={() => {
+              setScene(s)
+              setMessage('')
+            }}
+          >
+            {scenes[s]}
+          </button>
+        ))}
         <Button
           className="app-primary"
           disabled={

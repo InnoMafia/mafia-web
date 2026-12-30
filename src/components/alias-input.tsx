@@ -1,4 +1,4 @@
-import { AtSign } from 'lucide-react'
+import { AtSign } from '@/components/icons'
 import type { ComponentProps } from 'react'
 
 type Props = Pick<

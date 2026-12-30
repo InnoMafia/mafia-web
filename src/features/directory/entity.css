@@ -1,5 +1,3 @@
-.club-contact-line,
-.club-contact-line > span,
 .entity-controls,
 .entity-links > a,
 .exit-trigger,
@@ -12,31 +10,11 @@
   align-items: center;
   gap: 10px;
 }
-.club-contact-line {
-  gap: 18px;
-  flex-wrap: wrap;
-  margin: -6px 3px 16px;
-  font-size: 14px;
-  color: var(--steel);
-}
-.club-contact-line > span {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.club-contact-line > span svg,
 .entity-links > a svg,
 .settings-back,
 .request-total {
   color: var(--primary);
   flex: none;
-}
-.club-contact-line .club-social {
-  gap: 4px;
-}
-.club-contact-line .club-social a {
-  border: none;
-  background: none;
-  padding: 7px 10px;
 }
 .entity-controls {
   container: entity / inline-size;
@@ -330,7 +308,8 @@
   min-width: 0;
 }
 .edit-group > label:has(textarea),
-.edit-group > label:has([name='city'], [name='clubId'], [name='address']),
+.edit-group > label:has([name='clubId']),
+.edit-group:not(:has([name='address'])) > label:has([name='city']),
 .edit-group > p,
 .identity-image,
 .edit-group > label:only-of-type {
@@ -404,6 +383,12 @@
   padding: 9px 14px;
   font-size: 14px;
 }
+.settings-body form:not([hidden]) + .settings-operation,
+.cup-tools + .settings-operation {
+  border-top: 1px solid var(--border);
+  margin-top: 20px;
+  padding-top: 18px;
+}
 .settings-operation {
   display: grid;
   gap: 24px;
@@ -456,16 +441,6 @@
   }
   .entity-settings h1 {
     margin-bottom: 16px;
-  }
-  .club-contact-line {
-    gap: 7px;
-  }
-  .club-contact-line > span {
-    width: 100%;
-  }
-  .club-contact-line .club-social a {
-    padding-left: 0;
-    margin-right: 8px;
   }
 }
 @media (max-width: 520px) {
@@ -557,34 +532,4 @@
 }
 .settings-body .cup-fields input[type='number'] {
   max-width: 100%;
-}
-@media (max-width: 640px) {
-  .profile-id.section-banner[data-art='clubs'] .club-meta {
-    flex-direction: row;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 4px 9px;
-    max-width: 100%;
-    margin-bottom: 5px;
-  }
-  .profile-id.section-banner[data-art='clubs'] .club-meta > span + span:before {
-    content: '·';
-    margin-right: 9px;
-  }
-  .profile-id.section-banner[data-art='clubs'] {
-    min-height: 148px;
-    align-content: start;
-  }
-  .profile-id.section-banner[data-art='clubs']:not(:has(.club-description)) {
-    --art-height: min(20cqw, 68px);
-    min-height: 130px;
-  }
-  .profile-id.section-banner[data-art='clubs']:not(:has(.club-description))
-    .club-meta {
-    max-width: 67%;
-  }
-  .profile-id.section-banner[data-art='clubs'] .club-description {
-    font-size: 13px;
-    max-width: 58%;
-  }
 }

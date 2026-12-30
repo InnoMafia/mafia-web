@@ -1,5 +1,3 @@
-import { eventRight } from '../access/management'
-import { useManagement } from '../access/account'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { client } from '../games/game-api'
 import type { Competition } from './api'
@@ -49,19 +47,11 @@ export function RatingStatus({ event }: { event: Competition }) {
   )
 }
 
-export function TournamentStatus({
-  c,
-  e,
-  save,
-  busy = false,
-}: Pick<Props, 'c' | 'e' | 'save'> & { busy?: boolean }) {
-  const u = useManagement()
-  if (!eventRight(u, e.id, 'finish')) return null
+export function TournamentStatus({ c, save }: Pick<Props, 'c' | 'save'>) {
   return (
     <button
       type="button"
       className="dir-edit"
-      disabled={busy}
       onClick={() => {
         if (
           window.confirm(

@@ -1,0 +1,126 @@
+.nominations {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.nominations .app-panel.nomination {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  container-type: inline-size;
+  gap: 12px;
+  padding: clamp(12px, 1.3vw, 18px);
+  border-radius: 15px;
+  overflow: hidden;
+}
+.nomination-label,
+.nomination-winner {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+.nomination-label {
+  font-size: 13px;
+  color: var(--steel);
+  font-weight: 600;
+}
+.nomination-label :is(img, svg) {
+  width: 19px;
+  height: 19px;
+  flex: none;
+}
+.nomination[data-award='mvp'] .nomination-label {
+  color: #ffda84;
+}
+.nomination-empty,
+.nomination-winner {
+  min-height: 32px;
+}
+.nomination-empty {
+  color: var(--muted-foreground);
+  display: flex;
+  align-items: center;
+}
+.nomination-winner .deck-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+}
+.nomination-winner [data-nick] {
+  font-size: 15px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+.nomination-winner b {
+  white-space: nowrap;
+  margin-left: auto;
+  color: var(--foreground);
+  font: 600 14px var(--font-mono);
+  text-shadow: 0 1px 5px #090d16;
+}
+.nomination:has(a):is(:hover, :focus-within) {
+  border-color: #7dd3fc77;
+}
+@media (max-width: 990px) {
+  .nominations {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(212px, 65vw);
+    gap: 8px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+    padding-bottom: 4px;
+    margin-bottom: 10px;
+  }
+  .nominations .app-panel.nomination {
+    gap: 8px;
+    padding: 10px 12px;
+    scroll-snap-align: start;
+  }
+}
+@media (max-width: 520px) {
+  .nominations .app-panel.nomination {
+    padding: 9px;
+  }
+  .nomination-label,
+  .nomination-winner {
+    gap: 5px;
+  }
+  .nomination-label {
+    font-size: 12px;
+  }
+  .nomination-label img {
+    width: 16px;
+    height: 16px;
+  }
+  .nomination-winner .deck-icon {
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+  }
+  .nomination-winner [data-nick],
+  .nomination-winner b {
+    font-size: 13px;
+  }
+}
+
+@container (max-width: 195px) {
+  .nomination-winner {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 2px;
+  }
+  .nomination-winner .deck-icon {
+    grid-row: span 2;
+  }
+  .nomination-winner b {
+    margin-left: 0;
+    font-size: 12px;
+    color: var(--steel);
+  }
+}

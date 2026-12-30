@@ -12,6 +12,7 @@ const gameRecordSchema = z.object({
   state: gameSchema,
 })
 const summarySchema = z.object({
+  eloExclusion: z.string().optional(),
   ciEnabled: z.boolean().default(false),
   archived: z.boolean().default(false),
   eventName: z.string().default(''),
@@ -39,6 +40,14 @@ const summarySchema = z.object({
         playerId: z.string().default(''),
         name: z.string(),
         role: z.enum(roles),
+        elo: z
+          .object({
+            after: z.int(),
+            delta: z.int().default(0),
+            team: z.int().default(0),
+            individual: z.int().default(0),
+          })
+          .nullish(),
         totalPoints: z.number().default(0),
         bonus: z.number().default(0),
         details: z

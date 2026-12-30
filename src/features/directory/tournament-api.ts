@@ -18,6 +18,7 @@ export type Member = {
 type Pair = { A: string; B: string; Soft: boolean }
 export type Stream = { Day: number; Table: number; URL: string }
 export type Settings = {
+  Description: string
   Head: string
   Region: string
   Country: string

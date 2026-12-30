@@ -2,7 +2,14 @@ import { searchPlaceholder } from '@/lib/search'
 import { InfoHint } from '@/components/info-hint'
 import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Check, ChevronRight, Plus, Settings2, Trash2, X } from 'lucide-react'
+import {
+  Check,
+  ChevronRight,
+  Plus,
+  Settings2,
+  Trash2,
+  X,
+} from '@/components/icons'
 import { z } from 'zod'
 import { client } from '../games/game-api'
 import { matchPlayer, type Directory, type Profile } from '../directory/api'
@@ -16,9 +23,9 @@ const common = {
   own: 'Исправлять свои игры',
   edit: 'Исправлять любые игры',
   annul: 'Аннулировать и возвращать в зачёт',
-  broadcast: 'Управлять трансляциями',
 }
 const cup = {
+  broadcast: 'Управлять трансляциями турниров',
   members: 'Менять состав участников',
   stages: 'Настраивать стадии',
   generate: 'Создавать игры и очищать незавершённые',
@@ -83,7 +90,7 @@ function defaults(scope: Scope, keys: string[]): Record<string, string[]> {
   return {
     Судья: ['play', 'own'],
     ...(scope === 'club' ? { Модератор: ['review', 'remove'] } : {}),
-    Оператор: ['broadcast'],
+    ...(scope === 'rating' ? {} : { Оператор: ['broadcast'] }),
     Организатор: keys.filter(
       (k) =>
         ![
@@ -118,12 +125,15 @@ function localDate(value?: string) {
 }
 function Identity({ p }: { p: Profile }) {
   return (
-    <span className="grant-person">
-      <span>
+    <span
+      className="grant-person player-strip"
+      data-background={p.appearance.background}
+    >
+      <span className="deck-icon" data-frame={p.appearance.frame}>
         <Avatar scope="player" id={p.id} fallback={Array.from(p.name)[0]} />
       </span>
       <span>
-        {p.name}
+        <span data-nick={p.appearance.nicknameColor}>{p.name}</span>
         <small>@{p.alias}</small>
       </span>
     </span>

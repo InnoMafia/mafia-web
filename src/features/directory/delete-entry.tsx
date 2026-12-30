@@ -1,6 +1,6 @@
 import { adminPrefix } from '../access/management'
 import { useState, useRef } from 'react'
-import { Trash2 } from 'lucide-react'
+import { Trash2 } from '@/components/icons'
 import { client } from '../games/game-api'
 import type { Club, Competition } from './api'
 

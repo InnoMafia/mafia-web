@@ -1,0 +1,119 @@
+.profile-competitions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.profile-competitions > :only-child {
+  grid-column: 1/-1;
+}
+@media (min-width: 1080px) {
+  .profile-competitions
+    > :only-child:has(> .tournament-card + .tournament-card) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .profile-competitions > :only-child:has(> .tournament-card:nth-child(4)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .profile-competitions > :only-child > header {
+    grid-column: 1 / -1;
+  }
+  .profile-competitions > :only-child > .tournament-card + .tournament-card {
+    border-top: 0;
+    border-left: 1px solid var(--border);
+  }
+}
+.profile-all {
+  color: var(--primary);
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+  font-size: 13px;
+}
+.profile-competitions .profile-event {
+  gap: 14px;
+  padding: 14px 20px;
+  min-height: 76px;
+}
+.profile-event .event-mark {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+.profile-event-title {
+  flex: 1;
+  min-width: 0;
+}
+.profile-event-title b {
+  display: block;
+  letter-spacing: -0.015em;
+  font-size: 16px;
+  line-height: 1.25;
+  font-weight: 690;
+}
+.profile-event:hover .profile-event-title b {
+  color: var(--primary);
+}
+.profile-event .club-alias,
+.profile-event .deck-value small {
+  display: block;
+  margin-top: 3px;
+}
+.profile-event .deck-value {
+  max-width: 40%;
+  margin-left: 0;
+}
+.profile-event > svg {
+  margin: 0;
+  color: var(--steel);
+}
+@media (max-width: 870px) {
+  .profile-competitions {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+}
+@media (max-width: 650px) {
+  .profile-event .event-mark {
+    width: 37px;
+    height: 37px;
+    border-radius: 11px;
+  }
+  .profile-competitions .profile-event {
+    gap: 10px;
+    padding: 12px 14px;
+    min-height: 70px;
+  }
+  .profile-event-title b {
+    font-size: 14px;
+  }
+  .profile-event .club-alias {
+    font-size: 12px;
+  }
+  .profile-event .deck-value {
+    font-size: 13px;
+  }
+  .profile-event > svg {
+    display: none;
+  }
+}
+@media (max-width: 365px) {
+  .profile-competitions .profile-event {
+    padding-inline: 11px;
+    gap: 8px;
+  }
+  .profile-event-title b {
+    font-size: 13px;
+  }
+  .profile-event .deck-value,
+  .profile-event .club-alias,
+  .profile-event .deck-value small {
+    font-size: 11px;
+  }
+  .profile-event .event-mark {
+    width: 33px;
+    height: 33px;
+  }
+}

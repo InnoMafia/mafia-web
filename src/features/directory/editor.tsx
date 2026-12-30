@@ -1,3 +1,5 @@
+import { AppearanceEditor } from './appearance-editor'
+import type { Appearance } from './appearance-model'
 import { AliasInput } from '@/components/alias-input'
 import {
   inAdmin,
@@ -15,7 +17,7 @@ import { client } from '../games/game-api'
 import { ImagePicker } from '../access/image-picker'
 import { Avatar, useManagement } from '../access/account'
 import { useRef, useState } from 'react'
-import { Plus, X } from 'lucide-react'
+import { Plus, X } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import {
   methods,
@@ -43,10 +45,14 @@ export function Editor({
   clubId?: string
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const [selected, select] = useState('')
+  const [selected, select] = useState(
+    location.hash === '#appearance' ? 'appearance' : '',
+  )
   const club = record && 'description' in record ? record : undefined
   const profile = record && 'alias' in record ? record : undefined
   const event = record && 'kind' in record ? record : undefined
+  const [appearance, setAppearance] = useState<Appearance>()
+  const [name, setName] = useState(record?.name ?? '')
   const [alias, setAlias] = useState(profile?.alias ?? '')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -109,20 +115,18 @@ export function Editor({
   const to = '/' + kind + '/' + (profile?.alias ?? event?.id ?? '')
   const canEdit =
     !event || (eventRight(u, event.id, 'settings') && !event.closed)
+  const canFinish = event && eventRight(u, event.id, 'finish')
   const removable =
     club && u.clubs[club.id]
       ? club
       : event && eventRight(u, event.id, 'delete')
         ? event
         : undefined
+  const ownProfile =
+    player && !inAdmin && record && 'appearance' in record ? record : undefined
   const sections: Record<string, string> = {
-    ...(canEdit ? { main } : {}),
-    ...(player && !inAdmin && record ? { account: 'Аккаунт' } : {}),
-    ...(club ? { contacts: 'Контакты' } : {}),
-    ...(event && canEdit ? { scoring: 'Подсчёт баллов' } : {}),
-    ...(event && eventRight(u, event.id, 'finish')
-      ? { finish: event.closed ? 'Возобновление' : 'Завершение' }
-      : {}),
+    ...(canEdit || canFinish ? { main } : {}),
+    ...(ownProfile ? { appearance: 'Оформление', account: 'Аккаунт' } : {}),
     ...(removable
       ? { delete: club ? 'Удаление клуба' : 'Удаление рейтинга' }
       : {}),
@@ -135,7 +139,7 @@ export function Editor({
   const fields = canEdit ? (
     <form
       className="dir-form"
-      hidden={!['main', 'contacts', 'scoring'].includes(current)}
+      hidden={current !== 'main' && current !== 'appearance'}
       onInvalidCapture={(ev) => {
         const el = (ev.target as HTMLElement).closest<HTMLElement>(
           '[data-part]',
@@ -159,6 +163,7 @@ export function Editor({
                 new FormData(ev.currentTarget),
                 record,
                 override,
+                appearance,
               )),
           )
         } catch (err) {
@@ -177,7 +182,10 @@ export function Editor({
             {event ? (
               <EventLogo event={event} />
             ) : (
-              <span className="dir-icon">
+              <span
+                className="dir-icon"
+                data-frame={appearance?.frame ?? ownProfile?.appearance.frame}
+              >
                 <Avatar
                   scope={scope}
                   id={record.id}
@@ -196,6 +204,7 @@ export function Editor({
             required
             maxLength={player ? 40 : kind === 'clubs' ? 80 : 100}
             defaultValue={record?.name}
+            onChange={ownProfile ? (e) => setName(e.target.value) : undefined}
           />
         </label>
         {(player || kind === 'clubs') && (
@@ -239,8 +248,17 @@ export function Editor({
             </label>
           </>
         )}
-        {kind === 'clubs' ? (
+        {kind === 'clubs' && (
           <>
+            <label>
+              Адрес
+              <input
+                name="address"
+                maxLength={300}
+                placeholder="Улица, дом, этаж или аудитория"
+                defaultValue={club?.address}
+              />
+            </label>
             <label>
               Описание
               <textarea
@@ -250,8 +268,28 @@ export function Editor({
                 defaultValue={club?.description}
               />
             </label>
+            <label>
+              Telegram
+              <input
+                name="telegram"
+                inputMode="url"
+                maxLength={512}
+                placeholder="https://t.me/…"
+                defaultValue={club?.telegram}
+              />
+            </label>
+            <label>
+              ВКонтакте
+              <input
+                name="vk"
+                inputMode="url"
+                maxLength={512}
+                placeholder="https://vk.com/…"
+                defaultValue={club?.vk}
+              />
+            </label>
           </>
-        ) : null}
+        )}
         {kind !== 'clubs' &&
           (fixedClub ? (
             <input type="hidden" name="clubId" value={fixedClub} />
@@ -293,62 +331,31 @@ export function Editor({
               </select>
             </label>
           ))}
+        {kind === 'ratings' && (
+          <>
+            <label>
+              Способ подсчёта
+              <select name="method" defaultValue={event?.method}>
+                {Object.entries(methods).map(([k, v]) => (
+                  <option key={k} value={k}>
+                    {v}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <CiOption enabled={event?.ciEnabled ?? false} />
+          </>
+        )}
       </div>
-      {kind === 'clubs' && (
-        <div
-          className="edit-group"
-          data-part="contacts"
-          hidden={!!record && current !== 'contacts'}
-        >
-          <label>
-            Адрес
-            <input
-              name="address"
-              maxLength={300}
-              placeholder="Улица, дом, этаж или аудитория"
-              defaultValue={club?.address}
-            />
-          </label>
-          <label>
-            Telegram
-            <input
-              name="telegram"
-              inputMode="url"
-              maxLength={512}
-              placeholder="https://t.me/…"
-              defaultValue={club?.telegram}
-            />
-          </label>
-          <label>
-            ВКонтакте
-            <input
-              name="vk"
-              inputMode="url"
-              maxLength={512}
-              placeholder="https://vk.com/…"
-              defaultValue={club?.vk}
-            />
-          </label>
-        </div>
-      )}
-      {kind === 'ratings' && (
-        <div
-          className="edit-group"
-          data-part="scoring"
-          hidden={!!record && current !== 'scoring'}
-        >
-          <label>
-            Способ подсчёта
-            <select name="method" defaultValue={event?.method}>
-              {Object.entries(methods).map(([k, v]) => (
-                <option key={k} value={k}>
-                  {v}
-                </option>
-              ))}
-            </select>
-          </label>
-          <CiOption enabled={event?.ciEnabled ?? false} />
-        </div>
+      {ownProfile && current === 'appearance' && (
+        <AppearanceEditor
+          player={ownProfile}
+          club={clubs.find((c) => c.id === ownProfile.clubId)}
+          name={name}
+          alias={alias}
+          value={appearance ?? ownProfile.appearance}
+          change={setAppearance}
+        />
       )}
       {kind === 'tournaments' && !record && <CiOption enabled={false} />}
       {error && <p role="alert">{error}</p>}
@@ -375,13 +382,8 @@ export function Editor({
         {current === 'account' && (
           <AccountSettings email={u.email ?? ''} to={to} />
         )}
-        {current === 'finish' && event && (
+        {current === 'main' && canFinish && (
           <div className="settings-operation">
-            <p>
-              {event.closed
-                ? 'После возобновления можно будет добавлять игры и менять настройки.'
-                : 'Итоговая таблица и история игр сохранятся. Новые игры можно будет добавить после возобновления рейтинга.'}
-            </p>
             <RatingStatus event={event} />
           </div>
         )}
@@ -403,7 +405,7 @@ export function Editor({
         }}
       >
         <Plus />
-        {action}
+        <span>{action}</span>
       </Button>
       <dialog
         ref={dialog}

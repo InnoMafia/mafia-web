@@ -1,8 +1,9 @@
+import { PlayerAvatar } from '../directory/player-card'
 import { useDirectory, matchPlayer } from '../directory/api'
 import { useState, useRef, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { Button } from '@/components/ui/button'
-import { Shuffle, Copy } from 'lucide-react'
+import { Shuffle, Copy } from '@/components/icons'
 import type { SendAction } from './game'
 import type { Game, Player } from './game-state'
 
@@ -203,6 +204,8 @@ export function PlayerNameField({
             {matches.map((p, i) => (
               <button
                 type="button"
+                className="player-strip"
+                data-background={p.appearance.background}
                 id={listId + '-' + i}
                 key={p.id}
                 role="option"
@@ -213,10 +216,23 @@ export function PlayerNameField({
                   inputRef.current?.blur()
                 }}
               >
-                <b>{p.name}</b> @{p.alias}{' '}
-                <small>
-                  {directory.data?.clubs.find((c) => c.id === p.clubId)?.name}
-                </small>
+                <span className="player-compact">
+                  <PlayerAvatar player={p} />
+                  <span>
+                    <b>
+                      <span data-nick={p.appearance.nicknameColor}>
+                        {p.name}
+                      </span>
+                    </b>{' '}
+                    @{p.alias}
+                    <small>
+                      {
+                        directory.data?.clubs.find((c) => c.id === p.clubId)
+                          ?.name
+                      }
+                    </small>
+                  </span>
+                </span>
               </button>
             ))}
             {!matches.length && (

@@ -1,5 +1,5 @@
 import { AccountNav, useAccount } from '@/features/access/account'
-import { Users, Building2, Trophy, ChartColumn } from 'lucide-react'
+import { Users, Building2, Trophy, ChartColumn } from '@/components/icons'
 import { Brand } from './brand'
 import type { MouseEventHandler } from 'react'
 
