@@ -3,38 +3,11 @@
   isolation: isolate;
 }
 .club-art {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  overflow: hidden;
-  border-radius: inherit;
-  background: linear-gradient(110deg, transparent, var(--club-tint));
-}
-.club-art::after {
-  content: '';
-  position: absolute;
-  inset: 0 0 0 auto;
-  height: 100%;
-  aspect-ratio: 3;
-  max-width: 100%;
-  background: var(--club-pattern) right center / auto 100% no-repeat;
-  mask-image: linear-gradient(90deg, transparent, #0003 29%, #000 68%);
-}
-.club-art-amethyst {
-  --club-tint: #362c55;
-  --club-pattern: url('../../assets/banners/amethyst.svg');
-}
-.club-art-moonlight {
-  --club-tint: #182b44;
-  --club-pattern: url('../../assets/banners/moonlight.svg');
-}
-.club-art-art-deco {
-  --club-tint: #113132;
-  --club-pattern: url('../../assets/banners/art-deco.svg');
+  background: linear-gradient(110deg, transparent, var(--edge));
+  --scene-mask: linear-gradient(90deg, transparent, #0003 29%, #000 68%);
 }
 :is(.dir-club-card, .club-sample) .club-art::after {
-  mask-image: linear-gradient(90deg, transparent 10%, #0001 43%, #000d 80%);
+  --scene-mask: linear-gradient(90deg, transparent 10%, #0001 43%, #000d 80%);
 }
 .profile-id:has(> .club-contact-line) .club-art::after {
   opacity: 0.42;
@@ -46,6 +19,6 @@
 }
 @media (max-width: 640px) {
   .club-art::after {
-    mask-image: linear-gradient(90deg, transparent 12%, #0002 50%, #000c 88%);
+    --scene-mask: linear-gradient(90deg, transparent 12%, #0002 50%, #000c 88%);
   }
 }

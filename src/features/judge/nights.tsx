@@ -38,7 +38,7 @@ export function Nights({ game, send }: { game: Game; send: SendAction }) {
                     id && (
                       <span
                         key={field}
-                        title={label + ' · ' + playerLabel(game, id)}
+                        title={label + ' ' + playerLabel(game, id)}
                       >
                         <NightIcon field={field} />
                         {placeOf(game, id)}

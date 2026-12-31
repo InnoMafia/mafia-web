@@ -104,10 +104,6 @@
 .club-meta .club-alias {
   font-size: inherit;
 }
-.club-meta > span + span:not(.club-members)::before {
-  content: '·';
-  margin-right: 10px;
-}
 .profile-overall,
 .profile-roles,
 .club-collections {

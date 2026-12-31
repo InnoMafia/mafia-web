@@ -270,7 +270,12 @@ export function Catalog({ kind, d, games, club }: CatalogProps) {
           </div>
         )}
         <div className="catalog-actions">
-          <Editor kind={kind} clubs={d.clubs} clubId={club?.id} />
+          <Editor
+            kind={kind}
+            players={d.players}
+            clubs={d.clubs}
+            clubId={club?.id}
+          />
         </div>
       </div>
       {options && kind !== 'players' ? (

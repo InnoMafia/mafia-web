@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 180" width="540" height="180">
+<svg xmlns="http://www.w3.org/2000/svg" width="3000" height="300" viewBox="-1260 0 1800 180">
   <defs>
     <linearGradient id="jade" x2=".23" y2="1">
       <stop stop-color="#224342"/><stop offset=".6" stop-color="#123537"/><stop offset="1" stop-color="#0b1c21"/>
@@ -13,12 +13,16 @@
       <path fill="#71948b" opacity=".18" d="M-59-101-39-110 0 0ZM59-101 39-110 0 0Z"/>
     </g>
   </defs>
-  <path d="M0 0H540V180H0Z" fill="url(#jade)"/>
+  <path d="M-1260 0H540V180H-1260Z" fill="url(#jade)"/>
   <g opacity=".56">
+    <use href="#fan" x="-1202" y="58"/><use href="#fan" x="-1022" y="58"/><use href="#fan" x="-842" y="58"/><use href="#fan" x="-662" y="58"/><use href="#fan" x="-482" y="58"/><use href="#fan" x="-302" y="58"/><use href="#fan" x="-122" y="58"/><use href="#fan" x="58" y="58"/>
     <use href="#fan" x="238" y="58"/><use href="#fan" x="418" y="58"/>
+    <use href="#fan" x="-1292" y="148"/><use href="#fan" x="-1112" y="148"/><use href="#fan" x="-932" y="148"/><use href="#fan" x="-752" y="148"/><use href="#fan" x="-572" y="148"/><use href="#fan" x="-392" y="148"/><use href="#fan" x="-212" y="148"/><use href="#fan" x="-32" y="148"/>
     <use href="#fan" x="148" y="148"/><use href="#fan" x="328" y="148"/><use href="#fan" x="508" y="148"/>
   </g>
+  <g opacity=".8"><use href="#fan" x="-1202" y="238"/><use href="#fan" x="-1022" y="238"/><use href="#fan" x="-842" y="238"/><use href="#fan" x="-662" y="238"/><use href="#fan" x="-482" y="238"/><use href="#fan" x="-302" y="238"/><use href="#fan" x="-122" y="238"/><use href="#fan" x="58" y="238"/></g>
   <use href="#fan" x="238" y="238"/><use href="#fan" x="598" y="238"/>
+  <g stroke="url(#gold)" opacity=".5" stroke-width="1.3" fill="none"><path d="M-1202 0l180 180 180-180 180 180 180-180 180 180 180-180 180 180L238 0M-1186 0l164 164 164-164m32 0 164 164 164-164m32 0 164 164 164-164m32 0L58 164 222 0"/></g>
   <use href="#fan" x="418" y="164"/>
   <path fill="none" stroke="url(#gold)" stroke-width="1.4" d="M254 0 418 164 540 42M238 0 418 180 540 58M265 35 410 180M540 69 429 180"/>
   <path d="m418 115 11 18-11 19-11-19Z" fill="url(#gold)"/>

@@ -277,3 +277,35 @@ body {
     scroll-padding-bottom: 90px;
   }
 }
+
+button.app-primary.app-create {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 15px;
+  min-height: 40px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.35;
+  border: 1px solid #78caff55;
+  border-radius: 11px;
+  color: #0a1a29;
+  background: linear-gradient(120deg, #7dd3fc, #60a5fa);
+  box-shadow: none;
+  transition: filter 0.15s;
+}
+button.app-create > svg {
+  color: inherit;
+  flex-shrink: 0;
+}
+button.app-create:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+button.app-create:disabled {
+  filter: none;
+  opacity: 0.5;
+  cursor: default;
+}

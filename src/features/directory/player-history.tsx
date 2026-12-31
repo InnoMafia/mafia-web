@@ -54,7 +54,7 @@ function GameRows({
         <span className="game-number">№ {game.number}</span>
         <b
           className="game-name"
-          title={[name, game.clubName].filter(Boolean).join(' · ')}
+          title={[name, game.clubName].filter(Boolean).join(', ')}
         >
           {name}
           {game.archived && <small>В архиве</small>}

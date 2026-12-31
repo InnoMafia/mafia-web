@@ -33,7 +33,7 @@ function calendar(games: GameSummary[], today: Date) {
     const form = plurals.select(count)
     const label =
       longDate.format(date) +
-      ' · ' +
+      ' ' +
       count +
       (form === 'one' ? ' игра' : form === 'few' ? ' игры' : ' игр')
     return { date, played, count, label, future: date > today }
@@ -139,7 +139,7 @@ export function Activity({
                       type="button"
                       className="activity-day"
                       style={style}
-                      aria-label={date.getFullYear() + ' · ' + label}
+                      aria-label={date.getFullYear() + ' ' + label}
                       data-level={Math.min(count, 4)}
                       tabIndex={current === pos ? 0 : -1}
                       onMouseEnter={() => setDetail(label)}

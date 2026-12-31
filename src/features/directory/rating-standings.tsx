@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import type { Breakdown } from './competition-totals'
 import { awardLeaders, playerTotals } from './competition-totals'
 import { Nominations } from './nominations'
 import type { GameSummary } from '../games/game-api'
@@ -14,100 +16,188 @@ function weightedScore(points: number, rate: number) {
   )
 }
 
-export function RatingStandings({
+type Row = Competition['standings'][number]
+type Column = {
+  name: string
+  title?: string
+  scored?: boolean
+  get: (row: Row) => number | string
+  display?: (v: number) => string
+  style?: 'bonus' | 'penalty'
+}
+export function CompetitionStandings({
   event,
   players,
   games,
   self,
+  team = false,
+  sortable = false,
+  frozenTotals,
 }: {
-  event: Competition
+  event: Pick<Competition, 'standings' | 'ciEnabled' | 'method'>
   players: Profile[]
   games: GameSummary[]
   self: string
+  team?: boolean
+  sortable?: boolean
+  frozenTotals?: Record<string, Breakdown>
 }) {
+  const [sort, setSort] = useState({ key: '№', desc: false })
   const profiles = new Map(players.map((p) => [p.id, p]))
-  const totals = playerTotals(games)
+  const totals = frozenTotals
+    ? new Map(Object.entries(frozenTotals))
+    : playerTotals(games)
   const { method, standings, ciEnabled } = event
+  const columns: Column[] = [
+    {
+      name: '№',
+      get: (r) => r.rank,
+      display: (v) => String(v).padStart(2, '0'),
+    },
+    {
+      name: team ? 'Команда' : 'Игрок',
+      get: (r) => (team ? r.playerId : profiles.get(r.playerId)?.name || '—'),
+    },
+    { name: 'Игры', get: (r) => r.games },
+    { name: 'Победы', get: (r) => r.wins },
+    {
+      name: 'WR',
+      title: 'Доля побед',
+      get: (r) => r.rate * 100,
+      display: (v) => fmt(v) + '%',
+    },
+  ]
+  if (!team) {
+    columns.push(
+      {
+        name: 'Допы',
+        get: (r) => totals.get(r.playerId)?.bonus ?? 0,
+        style: 'bonus',
+        display: (v) => (v > 0 ? '+' : '') + fmt(v),
+      },
+      {
+        name: 'Штрафы',
+        title: 'Минусы судьи и технические штрафы',
+        get: (r) => totals.get(r.playerId)?.penalties ?? 0,
+        style: 'penalty',
+        display: (v) => (v > 0 ? '−' + fmt(v) : '0'),
+      },
+      {
+        name: 'ЛХ',
+        title: 'Лучший ход',
+        get: (r) => totals.get(r.playerId)?.bestMove ?? 0,
+      },
+    )
+    if (ciEnabled)
+      columns.push({ name: 'Ci', get: (r) => totals.get(r.playerId)?.ci ?? 0 })
+  }
+  columns.push(
+    { name: 'Среднее', scored: method === 'average', get: (r) => r.average },
+    { name: 'Сумма', scored: method === 'sum', get: (r) => r.points },
+    {
+      name: 'Сумма × WR',
+      scored: method === 'weighted',
+      get: (r) =>
+        method === 'weighted' ? r.score : weightedScore(r.points, r.rate),
+    },
+  )
+  const order = columns.find((c) => c.name === sort.key) ?? columns[0]
+  const rows = sortable
+    ? [...standings].sort((a, b) => {
+        const x = order.get(a),
+          y = order.get(b)
+        const diff =
+          typeof x === 'number'
+            ? x - Number(y)
+            : x.localeCompare(String(y), 'ru')
+        return (sort.desc ? -diff : diff) || a.rank - b.rank
+      })
+    : standings
   return (
     <>
-      <Nominations
-        leaders={awardLeaders(standings, totals)}
-        profiles={profiles}
-      />
+      {!team && (
+        <Nominations
+          leaders={awardLeaders(standings, totals)}
+          profiles={profiles}
+        />
+      )}
       <section className="app-panel deck-panel rating-standings">
-        {standings.length === 0 ? (
+        {!rows.length ? (
           <p className="dir-empty">Пока нет результатов</p>
         ) : (
           <div className="dir-table standings-table" data-wide="true">
-            <table aria-label="Итоговая таблица">
+            <table aria-label={team ? 'Командный зачёт' : 'Таблица'}>
               <thead>
                 <tr>
-                  <th scope="col">№</th>
-                  <th scope="col">Игрок</th>
-                  <th scope="col">Игры</th>
-                  <th scope="col">Победы</th>
-                  <th scope="col" title="Доля побед">
-                    WR
-                  </th>
-                  <th scope="col">Допы</th>
-                  <th scope="col" title="Минусы судьи и технические штрафы">
-                    Штрафы
-                  </th>
-                  <th scope="col" title="Лучший ход">
-                    ЛХ
-                  </th>
-                  {ciEnabled && <th scope="col">Ci</th>}
-                  <th scope="col" data-scored={method === 'average'}>
-                    Среднее
-                  </th>
-                  <th scope="col" data-scored={method === 'sum'}>
-                    Сумма
-                  </th>
-                  <th scope="col" data-scored={method === 'weighted'}>
-                    Сумма × WR
-                  </th>
+                  {columns.map((col) => (
+                    <th
+                      key={col.name}
+                      scope="col"
+                      title={col.title}
+                      data-scored={col.scored}
+                      aria-sort={
+                        sortable && order === col
+                          ? sort.desc
+                            ? 'descending'
+                            : 'ascending'
+                          : undefined
+                      }
+                    >
+                      {sortable ? (
+                        <button
+                          className="sort-heading"
+                          onClick={() =>
+                            setSort({
+                              key: col.name,
+                              desc:
+                                order === col
+                                  ? !sort.desc
+                                  : col !== columns[1] && col !== columns[0],
+                            })
+                          }
+                        >
+                          {col.name}
+                        </button>
+                      ) : (
+                        col.name
+                      )}
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody>
-                {standings.map((row) => {
-                  const player = profiles.get(row.playerId)
-                  const total = totals.get(row.playerId)
-                  const bonus = total?.bonus ?? 0
-                  const penalties = total?.penalties ?? 0
+                {rows.map((row) => {
+                  const player = team ? undefined : profiles.get(row.playerId)
                   return (
-                    <tr key={row.playerId} data-self={row.playerId === self}>
-                      <td data-rank={row.rank}>
-                        {String(row.rank).padStart(2, '0')}
-                      </td>
-                      <td
-                        className="player-strip"
-                        data-background={player?.appearance.background}
-                      >
-                        {player ? <Person p={player} /> : '—'}
-                      </td>
-                      <td>{row.games}</td>
-                      <td>{row.wins}</td>
-                      <td>{fmt(row.rate * 100)}%</td>
-                      <td className="rating-extra" data-bonus={bonus > 0}>
-                        {bonus > 0 ? '+' : ''}
-                        {fmt(bonus)}
-                      </td>
-                      <td className="rating-extra" data-penalty={penalties > 0}>
-                        {penalties > 0 ? '−' + fmt(penalties) : '0'}
-                      </td>
-                      <td>{fmt(total?.bestMove ?? 0)}</td>
-                      {ciEnabled && <td>{fmt(total?.ci ?? 0)}</td>}
-                      <td data-scored={method === 'average'}>
-                        {fmt(row.average)}
-                      </td>
-                      <td data-scored={method === 'sum'}>{fmt(row.points)}</td>
-                      <td data-scored={method === 'weighted'}>
-                        {fmt(
-                          method === 'weighted'
-                            ? row.score
-                            : weightedScore(row.points, row.rate),
-                        )}
-                      </td>
+                    <tr
+                      key={row.playerId}
+                      data-self={!team && row.playerId === self}
+                    >
+                      {columns.map((col, i) => {
+                        if (i === 1)
+                          return (
+                            <td
+                              key={col.name}
+                              className="player-strip"
+                              data-background={player?.appearance.background}
+                            >
+                              {player ? <Person p={player} /> : col.get(row)}
+                            </td>
+                          )
+                        const value = Number(col.get(row))
+                        return (
+                          <td
+                            key={col.name}
+                            data-rank={i === 0 ? row.rank : undefined}
+                            data-scored={col.scored}
+                            className={col.style ? 'rating-extra' : undefined}
+                            data-bonus={col.style === 'bonus' && value > 0}
+                            data-penalty={col.style === 'penalty' && value > 0}
+                          >
+                            {(col.display ?? fmt)(value)}
+                          </td>
+                        )
+                      })}
                     </tr>
                   )
                 })}

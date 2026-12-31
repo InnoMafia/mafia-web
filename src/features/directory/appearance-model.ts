@@ -1,51 +1,53 @@
 import { z } from 'zod'
 
-export const freeFrames = {
-  none: 'Без рамки',
-  ice: 'Лёд',
-  gold: 'Золото',
-  ruby: 'Рубин',
-  neon: 'Неон',
-  mint: 'Мята',
-} as const
 export const frames = {
-  ...freeFrames,
+  none: 'Без рамки',
   orbit: 'Орбита',
   prism: 'Призма',
   carat: 'Карат',
+  ruby: 'Рубин',
+  mint: 'Мята',
+  rose: 'Роза',
+  frost: 'Иней',
+  copper: 'Медь',
+  jade: 'Нефрит',
+  indigo: 'Индиго',
 } as const
-export const freeBackgrounds = {
-  base: 'Без фона',
-  don: 'Дон',
-  chicago: 'Чикаго',
-  eclipse: 'Затмение',
-  midnight: 'Полночь',
-  north: 'Север',
-} as const
-export const backgrounds = {
-  ...freeBackgrounds,
+
+export const scenery = {
   moonlight: 'Лунная гавань',
   amethyst: 'Аметист',
   deco: 'Ар-деко',
+  chicago: 'Чикаго',
+  eclipse: 'Затмение',
+  north: 'Север',
+  midnight: 'Полночь',
+  sakura: 'Сакура',
+  dune: 'Дюны',
+  silver: 'Туман',
 } as const
-export const freeColors = {
-  white: 'Белый',
-  ice: 'Ледяной',
-  champagne: 'Шампанское',
-  coral: 'Коралловый',
-  lilac: 'Сиреневый',
-  mint: 'Мятный',
-} as const
+export const backgrounds = { base: 'Без фона', ...scenery } as const
 export const colors = {
-  ...freeColors,
+  white: 'По умолчанию',
   lagoon: 'Лагуна',
   sakura: 'Сакура',
   amber: 'Янтарь',
+  coral: 'Коралл',
+  lilac: 'Сирень',
+  mint: 'Мята',
+  champagne: 'Шампанское',
+  ice: 'Лёд',
+  iris: 'Ирис',
+  lime: 'Лайм',
 } as const
+export const customKey = z.string().regex(/^custom_[a-zA-Z0-9]{26}$/)
+export function shopKey(names: Record<string, string>) {
+  return z.union([z.enum(Object.keys(names)), customKey])
+}
 export type Appearance = {
-  frame: keyof typeof frames
-  background: keyof typeof backgrounds
-  nicknameColor: keyof typeof colors
+  frame: string
+  background: string
+  nicknameColor: string
 }
 export const initialAppearance: Appearance = {
   frame: 'none',
@@ -54,12 +56,27 @@ export const initialAppearance: Appearance = {
 }
 export const appearanceSchema = z
   .object({
-    frame: z.literal(Object.keys(frames) as Appearance['frame'][]),
-    background: z.literal(
-      Object.keys(backgrounds) as Appearance['background'][],
-    ),
-    nicknameColor: z.literal(
-      Object.keys(colors) as Appearance['nicknameColor'][],
-    ),
+    frame: shopKey(frames),
+    background: shopKey(backgrounds),
+    nicknameColor: shopKey(colors),
   })
   .catch(initialAppearance)
+
+export const frameStyles: Record<string, string> = {
+  solid: 'Сплошная',
+  double: 'Двойная',
+  dashed: 'Штриховая',
+  dotted: 'Точечная',
+  glow: 'С подсветкой',
+}
+export function frameVars(style: string) {
+  const line =
+    style === 'dotted' || style === 'dashed' || style === 'double'
+      ? style
+      : 'solid'
+  return {
+    '--frame-line': line,
+    '--frame-width': style === 'double' ? '4px' : '2px',
+    '--frame-glow': style === 'glow' ? '0 0 0.35em var(--rim)' : 'none',
+  }
+}

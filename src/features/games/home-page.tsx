@@ -122,7 +122,7 @@ export function GameHeader(props: GameHeaderProps) {
           )}
           {!!round && (
             <span>
-              Тур {round} · Стол {table}
+              Тур {round} Стол {table}
             </span>
           )}
           {game.excluded && <span>Вне зачёта</span>}
@@ -145,7 +145,7 @@ export function GameHeader(props: GameHeaderProps) {
         <div className="game-archive">
           {[game.eventName, game.clubName, 'В архиве']
             .filter(Boolean)
-            .join(' · ')}
+            .join(', ')}
         </div>
       )}
     </header>

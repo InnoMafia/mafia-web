@@ -62,6 +62,9 @@ export function PlayerProfileCard({
       data-background={player.appearance.background}
     >
       <div className="player-cover">
+        {player.appearance.background !== 'base' && (
+          <span className="scene-art player-art" aria-hidden="true" />
+        )}
         <PlayerAvatar player={player} className="dir-icon" />
         <div className="player-copy">
           <Heading data-nick={player.appearance.nicknameColor}>
@@ -84,6 +87,9 @@ export function PlayerCardFace({ player, club, role }: Props) {
         className="player-cover"
         data-background={player.appearance.background}
       >
+        {player.appearance.background !== 'base' && (
+          <span className="scene-art player-art" aria-hidden="true" />
+        )}
         <PlayerAvatar player={player} className="dir-icon" />
         <div className="player-copy">
           <h3>

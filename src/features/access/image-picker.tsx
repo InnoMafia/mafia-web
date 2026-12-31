@@ -236,8 +236,8 @@ export function ImagePicker({ scope, id, inline, onLoading }: Props) {
         <Upload size={15} />
         {loading
           ? 'Загрузка…'
-          : inline
-            ? 'Изменить логотип'
+          : inline && !id && !photo
+            ? 'Добавить логотип'
             : scope === 'player'
               ? 'Изменить аватар'
               : 'Изменить логотип'}

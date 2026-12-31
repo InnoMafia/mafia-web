@@ -3,19 +3,19 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { AppNav } from '@/components/app-nav'
 import { Check, Coins, Palette, X } from '@/components/icons'
 import { InfoHint } from '@/components/info-hint'
-import { quantity } from '@/lib/quantity'
-import { useAccountQuery } from '../access/account'
+import { ShopTile, points } from './shop-tile'
+import { useAccountQuery, useAccount } from '../access/account'
 import { client } from '../games/game-api'
 import { fmt, useDirectory, type Profile } from './api'
 import { appearanceSchema } from './appearance-model'
 import { PlayerAvatar, PlayerProfileCard } from './player-card'
 import { categories, usePlayerShop, type ShopItem, type Shop } from './shop-api'
-import './player-shop.css'
 
-const points = (n: number) => quantity(n, 'поинт', 'поинта', 'поинтов')
-function itemName(item: ShopItem) {
+function useItemName(item: ShopItem) {
   const names: Record<string, string> = categories[item.category].names
-  return names[item.key]
+  return (
+    useAccount().shop[item.category + ':' + item.key]?.title || names[item.key]
+  )
 }
 function preview(player: Profile, item: ShopItem) {
   return {
@@ -26,7 +26,7 @@ function preview(player: Profile, item: ShopItem) {
     }),
   }
 }
-function ShopTile({
+function PlayerOffer({
   item,
   player,
   open,
@@ -35,13 +35,15 @@ function ShopTile({
   player: Profile
   open: () => void
 }) {
+  const name = useItemName(item)
   const active = player.appearance[item.category] === item.key
   return (
-    <button
-      type="button"
-      className="shop-tile app-panel"
-      onClick={open}
-      aria-haspopup="dialog"
+    <ShopTile
+      name={name}
+      price={item.price}
+      owned={item.owned}
+      active={active}
+      open={open}
     >
       {item.category === 'background' ? (
         <span className="shop-art look-thumb" data-background={item.key} />
@@ -56,21 +58,7 @@ function ShopTile({
           </strong>
         </span>
       )}
-      <span className="shop-caption">
-        <b>{itemName(item)}</b>
-        {item.owned ? (
-          <span className="shop-owned">
-            <Check size={16} />
-            {active ? 'Выбрано' : 'Куплено'}
-          </span>
-        ) : (
-          <span className="shop-price" aria-label={points(item.price)}>
-            <Coins size={17} />
-            {fmt(item.price)}
-          </span>
-        )}
-      </span>
-    </button>
+    </ShopTile>
   )
 }
 
@@ -87,6 +75,7 @@ function TryOn({
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const cache = useQueryClient()
+  const name = useItemName(item)
   const selected = player.appearance[item.category] === item.key
   const price = item.owned ? 0 : item.price
   const missing =
@@ -120,7 +109,7 @@ function TryOn({
     >
       <div className="shop-dialog-body">
         <div className="shop-line">
-          <h2 id="shop-item">{itemName(item)}</h2>
+          <h2 id="shop-item">{name}</h2>
           <button
             type="button"
             aria-label="Закрыть"
@@ -172,6 +161,11 @@ function TryOn({
 }
 
 function Catalog({ player, shop }: { player: Profile; shop: Shop }) {
+  const settings = useAccount().shop
+  const visible = shop.items.filter(
+    (item) => !settings[item.category + ':' + item.key]?.deleted,
+  )
+
   const [selected, select] = useState<ShopItem>()
   return (
     <>
@@ -205,23 +199,26 @@ function Catalog({ player, shop }: { player: Profile; shop: Shop }) {
           за пересчитанные игры.
         </p>
       )}
-      {Object.entries(categories).map(([category, { title }]) => (
-        <section key={category} aria-label={title} data-section={category}>
-          <h2>{title}</h2>
-          <div className="shop-grid">
-            {shop.items
-              .filter((item) => item.category === category)
-              .map((item) => (
-                <ShopTile
-                  key={item.key}
-                  player={player}
-                  item={item}
-                  open={() => select(item)}
-                />
-              ))}
-          </div>
-        </section>
-      ))}
+      {!visible.length && <p>Пока нет товаров</p>}
+      {Object.entries(categories)
+        .filter(([category]) => visible.some((i) => i.category === category))
+        .map(([category, { title }]) => (
+          <section key={category} aria-label={title} data-section={category}>
+            <h2>{title}</h2>
+            <div className="shop-grid">
+              {visible
+                .filter((item) => item.category === category)
+                .map((item) => (
+                  <PlayerOffer
+                    key={item.key}
+                    player={player}
+                    item={item}
+                    open={() => select(item)}
+                  />
+                ))}
+            </div>
+          </section>
+        ))}
       {selected && (
         <TryOn
           item={selected}

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3000" height="300" viewBox="-1260 0 1800 180">
+ <defs>
+  <linearGradient id="grey" x2="0" y2="1"><stop stop-color="#273746"/><stop offset=".64" stop-color="#bac6cc"/><stop offset="1" stop-color="#354451"/></linearGradient>
+  <linearGradient id="mist" x2="0" y2="1"><stop stop-color="#b9c9d4" stop-opacity="0"/><stop offset="1" stop-color="#bed0dd"/></linearGradient>
+  <path id="pine" d="M0 0l-4 11 2-1-5 11 3-1-6 11 5-2-8 12 11-2v8h4v-8l11 2-8-12 5 2-6-11 3 1-5-11 2 1z"/>
+  <g id="row"><use href="#pine"/><use href="#pine" x="13" y="6"/><use href="#pine" x="28" y="-3"/><use href="#pine" x="44" y="-9"/><use href="#pine" x="56" y="3"/><use href="#pine" x="72" y="-2"/></g>
+ </defs>
+ <path fill="url(#grey)" d="M-1260 0H540V180H-1260Z"/>
+ <circle cx="390" cy="67" r="40" fill="#eaf4f5" opacity=".8"/>
+ <path fill="#697886" d="M-1260 58L-1199 25-1138 63-1009 39-963 58-933 49-848 75-691 31-651 56-626 38-597 56-555 65-431 27-390 44-278 81-218 52-163 64-84 34 0 77 113 18l51 24 61 46 92-58 9 10 7-2 69 55 42-24 26 6 70-32v137H-1260Z"/>
+ <path fill="#c4d2df" d="M263 64l54-34 9 10 7-2 25 21-19-10 2 7-19-14 3 14-10-10-25 16 11-12z"/>
+ <path fill="#405160" d="M-1260 88L-1118 53-994 116-858 77-780 112-681 79-651 84-552 57-436 115-334 63-204 101-160 94-128 100-44 76 0 99 170 49l123 68 123-34 124 41v56H-1260Z"/>
+ <path fill="url(#mist)" d="M-1260 54H540v88H-1260z"/>
+ <g fill="#273744"><use href="#row" x="-1242" y="104"/><use href="#row" x="-1165" y="114"/><use href="#row" x="-1088" y="113"/><use href="#row" x="-1011" y="102"/><use href="#row" x="-934" y="94"/><use href="#row" x="-857" y="96"/><use href="#row" x="-780" y="107"/><use href="#row" x="-703" y="115"/><use href="#row" x="-626" y="110"/><use href="#row" x="-549" y="99"/><use href="#row" x="-472" y="93"/><use href="#row" x="-395" y="99"/><use href="#row" x="-318" y="111"/><use href="#row" x="-241" y="115"/><use href="#row" x="-164" y="107"/><use href="#row" x="-87" y="96"/><use href="#row" x="-10" y="94"/><use href="#row" x="67" y="102"/><use href="#row" x="144" y="113"/><use href="#row" x="221" y="106"/><use href="#row" x="298" y="117"/><use href="#row" x="375" y="105"/><use href="#row" x="454" y="95"/></g>
+ <path fill="url(#mist)" d="M-1260 105H540v54H-1260z"/>
+ <path fill="#182532" d="M-1260 71Q-1164 68-1038 120T-790 112Q-646 60-482 119T-193 101Q-82 54 0 62Q115 73 233 132T540 119v61H-1260Z"/>
+ <g fill="#182532"><use href="#row" x="142" y="96"/><use href="#row" x="219" y="124"/><use href="#row" x="300" y="144"/><use href="#row" x="375" y="132"/><use href="#row" x="457" y="107"/><use href="#pine" transform="translate(513 41) scale(2.5)"/></g>
+ <path fill="#d2dde8" opacity=".8" d="M-490 46l59-19 41 17-44-11 7 11-22-9-33 12 12-9ZM-146 57l62-23 42 21-40-12 11 15-24-16-26 14 9-9Z"/>
+ <g fill="#182532"><use href="#row" x="-912" y="106"/><use href="#row" x="-832" y="89"/><use href="#row" x="-759" y="63"/><use href="#row" x="-693" y="62"/><use href="#pine" transform="translate(-684 27) scale(2.4)"/><use href="#row" x="-602" y="83"/><use href="#row" x="-526" y="102"/><use href="#row" x="-240" y="91"/><use href="#row" x="-170" y="68"/><use href="#row" x="-112" y="50"/><use href="#pine" transform="translate(-35 14) scale(2.1)"/><use href="#row" x="-31" y="34"/><use href="#row" x="45" y="53"/><use href="#row" x="102" y="66"/></g>
+</svg>

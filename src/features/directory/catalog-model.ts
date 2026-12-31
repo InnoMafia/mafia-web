@@ -218,7 +218,7 @@ export function filterFields(
   if (kind !== 'clubs' && !scoped) {
     const teams = new Map<string, string>()
     for (const r of entries)
-      if (r.club) teams.set(r.club.id, r.club.name + ' · @' + r.club.alias)
+      if (r.club) teams.set(r.club.id, r.club.name + ' @' + r.club.alias)
     const options = [...teams].sort((a, b) => collator.compare(a[1], b[1]))
     fields.push({
       key: 'club',

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="540" height="180" viewBox="0 0 540 180">
+<svg xmlns="http://www.w3.org/2000/svg" width="3000" height="300" viewBox="-1260 0 1800 180">
   <defs>
     <linearGradient id="glass" x2="1" y2=".6">
       <stop stop-color="#292345"/><stop offset=".46" stop-color="#6350a0"/><stop offset="1" stop-color="#2a224f"/>
@@ -13,7 +13,12 @@
       <stop stop-color="#a894fc" stop-opacity="0"/><stop offset=".7" stop-color="#f8e5ff"/><stop offset="1" stop-color="#9675df" stop-opacity=".2"/>
     </linearGradient>
   </defs>
-  <path fill="url(#glass)" d="M0 0H540V180H0Z"/>
+  <path fill="url(#glass)" d="M-1260 0H540V180H-1260Z"/>
+  <path fill="#332757" d="M-1260 0H-892L-1122 180H-1260ZM-814 180L-511 0H-663ZM-373 0H-208L-522 180ZM-199 180L69 0H-84Z"/>
+  <path fill="url(#shade)" opacity=".8" d="M-1260 11L-998 180H-1190ZM-939 0H-687L-998 180ZM-774 180L-398 0-630 180ZM-593 180L-373 0-432 129ZM-348 180L-106 0-162 85ZM-68 180L148 0 92 180Z"/>
+  <path fill="url(#light)" opacity=".62" d="M-1224 180L-1063 0-1097 79ZM-1084 180L-827 0-910 94ZM-994 180L-687 0-746 95ZM-681 180L-540 104-260 0ZM-365 180L-193 0-230 87ZM-251 180L-162 85 10 0ZM-123 180L106 48 36 118Z"/>
+  <path fill="#211747" d="M-1056 180L-952 54-981 180ZM-790 0H-716L-981 180ZM-679 180L-428 62-496 180ZM-435 180L-270 79-365 180ZM-194 180L-82 85-123 180ZM-33 180L66 104 92 180Z"/>
+  <path fill="none" stroke="url(#edge)" d="M-998 180L-687 0M-681 180L-540 104-260 0M-365 180L-193 0M-251 180L-162 85 10 0M-68 180L148 0"/>
   <path fill="#35294e" d="M92 180 354 0H148Z"/>
   <path fill="url(#shade)" d="M132 180 380 0 286 134Z"/>
   <path fill="#382872" d="M220 180 380 0 341 88Z"/>

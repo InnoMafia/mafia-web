@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { z } from 'zod'
 import { client } from '../games/game-api'
-import { backgrounds, frames, colors } from './appearance-model'
+import { backgrounds, frames, colors, customKey } from './appearance-model'
 
 export const categories = {
   background: { title: 'Фоны', names: backgrounds },
@@ -15,7 +15,11 @@ const item = z
     price: z.int().positive(),
     owned: z.boolean(),
   })
-  .refine((i) => Object.hasOwn(categories[i.category].names, i.key))
+  .refine(
+    (i) =>
+      Object.hasOwn(categories[i.category].names, i.key) ||
+      customKey.safeParse(i.key).success,
+  )
 const shop = z.object({
   balance: z.int().nonnegative(),
   shortfall: z.int().nonnegative().default(0),

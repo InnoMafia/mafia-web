@@ -36,7 +36,7 @@ const reasons: Record<string, string> = {
 export function EloExclusion({ code }: { code?: string }) {
   return code && reasons[code] ? (
     <p className="mt-3 text-sm text-muted-foreground">
-      Вне зачёта Elo · {reasons[code]}
+      Вне зачёта Elo ({reasons[code]})
     </p>
   ) : null
 }
@@ -71,11 +71,11 @@ export function EloHistory({
       title="Динамика Elo"
       icon={TrendingUp}
       action={
-        <a className="profile-all" href="/players">
-          {place
-            ? 'Место № ' + place
-            : 'Калибровка · ' + p.eloGames + ' / ' + calibration}
-        </a>
+        place ? (
+          <a className="profile-all" href="/players">
+            Место № {place}
+          </a>
+        ) : undefined
       }
     >
       <div className="elo-history">

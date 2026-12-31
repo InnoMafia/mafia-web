@@ -1,7 +1,8 @@
+import { CreateButton } from '@/components/create-button'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
-import { Plus, Trash2 } from '@/components/icons'
+import { Trash2 } from '@/components/icons'
 import {
   categories,
   manageNews,
@@ -204,15 +205,14 @@ export function NewsEditor({ accountId }: { accountId: string }) {
   return (
     <>
       <div className="news-actions">
-        <Button
+        <CreateButton
           type="button"
-          className="app-primary"
+
           disabled={save.isPending}
           onClick={() => edit(empty)}
         >
-          <Plus size={18} />
           Создать пост
-        </Button>
+        </CreateButton>
       </div>
       {notice && <p role="status">{notice}</p>}
       {(error || save.error) && (
@@ -230,7 +230,7 @@ export function NewsEditor({ accountId }: { accountId: string }) {
                   <strong>{p.title}</strong>
                   <small>
                     {status(p)}
-                    {p.publishedAt && ' · ' + newsDate(p.publishedAt)} ·{' '}
+                    {p.publishedAt && ' ' + newsDate(p.publishedAt)}{' '}
                     {categories[p.category]}
                   </small>
                 </div>

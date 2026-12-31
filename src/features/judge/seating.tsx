@@ -77,7 +77,7 @@ export function PlayerNameField({
         ref={inputRef}
         className="judge-field judge-player-nick"
         aria-label={'Ник игрока ' + place}
-        title={[label, exitReason, warning].filter(Boolean).join(' · ')}
+        title={[label, exitReason, warning].filter(Boolean).join(', ')}
         readOnly={locked}
         role="combobox"
         aria-autocomplete="list"

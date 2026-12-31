@@ -377,7 +377,7 @@ export function Voting({ game, send }: { game: Game; send: SendAction }) {
         <div className="judge-panel-header">
           <h2 id="judge-vote-title">
             <BallotIcon />
-            Голосование · день {game.days.length}
+            Голосование (день {game.days.length})
           </h2>
           <label>
             <input
@@ -421,7 +421,7 @@ export function Voting({ game, send }: { game: Game; send: SendAction }) {
                 }
               >
                 <summary>
-                  День {index + 1} ·{' '}
+                  День {index + 1}{' '}
                   {day.stage === 'done'
                     ? day.out.length
                       ? (day.out.length === 1 ? 'Выбыл ' : 'Выбыли ') +

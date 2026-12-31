@@ -1,3 +1,4 @@
+import { CreateButton } from '@/components/create-button'
 import { Button } from '@/components/ui/button'
 import { AlertDialog } from '@base-ui/react/alert-dialog'
 import { Trash2 } from '@/components/icons'
@@ -167,13 +168,12 @@ export function DeathReports({
             </option>
           ))}
         </select>
-        <Button
-          className="judge-compact judge-secondary"
+        <CreateButton
           type="submit"
           disabled={!owners.some((p) => p.seat === Number(owner))}
         >
           Добавить протокол
-        </Button>
+        </CreateButton>
       </form>
       {reports.length === 0 ? (
         <p className="judge-muted">Протоколов пока нет.</p>

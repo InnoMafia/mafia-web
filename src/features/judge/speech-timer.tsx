@@ -47,7 +47,7 @@ export function SpeechTimer({
         ? (left === 0
             ? 'Последним говорил '
             : timer.farewell
-              ? 'Уходящая минута · '
+              ? 'Уходящая минута '
               : 'Говорит ') + speaker
         : 'Готов к запуску'
 
