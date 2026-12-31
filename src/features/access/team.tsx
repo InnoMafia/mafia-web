@@ -80,7 +80,7 @@ export function Applications({ target, d }: { target: string; d: Directory }) {
                   type="button"
                   className="app-primary"
                   disabled={busy}
-                  aria-label={'Принять · ' + p.alias}
+                  aria-label={'Принять ' + p.alias}
                   onClick={() => change('accept', p.id)}
                 >
                   <Check />
@@ -90,7 +90,7 @@ export function Applications({ target, d }: { target: string; d: Directory }) {
                   type="button"
                   className="application-decline"
                   disabled={busy}
-                  aria-label={'Отклонить · ' + p.alias}
+                  aria-label={'Отклонить ' + p.alias}
                   onClick={() => change('reject', p.id)}
                 >
                   <X />

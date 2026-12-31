@@ -1,4 +1,5 @@
 import { IconContext } from '@/components/icons'
+import { ShopTheme } from './features/directory/shop-theme'
 import { useAccount } from './features/access/account'
 import {
   Component,
@@ -144,6 +145,7 @@ createRoot(root).render(
     >
       <QueryClientProvider client={queries}>
         <PageBoundary>
+          <ShopTheme />
           <Suspense fallback={<p role="status">Загрузка…</p>}>
             {['/login', '/register'].includes(window.location.pathname) ? (
               <AuthPage />

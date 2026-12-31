@@ -1,15 +1,9 @@
+import { CreateButton } from '@/components/create-button'
 import { searchPlaceholder } from '@/lib/search'
 import { InfoHint } from '@/components/info-hint'
 import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import {
-  Check,
-  ChevronRight,
-  Plus,
-  Settings2,
-  Trash2,
-  X,
-} from '@/components/icons'
+import { Check, ChevronRight, Settings2, Trash2, X } from '@/components/icons'
 import { z } from 'zod'
 import { client } from '../games/game-api'
 import { matchPlayer, type Directory, type Profile } from '../directory/api'
@@ -31,7 +25,7 @@ const cup = {
   generate: 'Создавать игры и очищать незавершённые',
   seat: 'Генерировать и редактировать рассадку',
   officials: 'Назначать судей на столы',
-  publish: 'Публиковать и скрывать результаты',
+  publish: 'Замораживать и размораживать таблицу',
 }
 const site = {
   users: 'Блокировать и разблокировать игроков',
@@ -114,7 +108,7 @@ const legacy: Record<string, string> = {
   organizer: 'Организатор',
 }
 function idLabel(p: Profile) {
-  return p.name + ' · @' + p.alias
+  return p.name + ' @' + p.alias
 }
 function localDate(value?: string) {
   if (!value) return ''
@@ -197,7 +191,7 @@ export function grantPolicy(
       scope,
       target,
       playerId: entry.playerId,
-      label: was ? was.label + ' · ' + name : name,
+      label: was ? was.label + ', ' + name : name,
       permissions: [...new Set([...(was?.permissions ?? []), ...original])],
       untilFinish: false,
     })
@@ -266,14 +260,13 @@ export function RightsPanel({ scope, target, d, exclude = [] }: Props) {
             </InfoHint>
           )}
         </h2>
-        <button
+        <CreateButton
           type="button"
-          className="dir-edit"
+
           onClick={() => setEditing(null)}
         >
-          <Plus size={16} />
           Добавить
-        </button>
+        </CreateButton>
       </header>
       {staff.map((p) => {
         const g = byID.get(p.id)!
@@ -295,7 +288,7 @@ export function RightsPanel({ scope, target, d, exclude = [] }: Props) {
                 <button
                   type="button"
                   title="Изменить права"
-                  aria-label={'Изменить права · ' + p.alias}
+                  aria-label={'Изменить права ' + p.alias}
                   onClick={() => setEditing(p)}
                 >
                   <Settings2 />
@@ -303,7 +296,7 @@ export function RightsPanel({ scope, target, d, exclude = [] }: Props) {
                 <button
                   type="button"
                   className="danger"
-                  aria-label={'Снять права · ' + p.alias}
+                  aria-label={'Снять права ' + p.alias}
                   title="Снять права"
                   disabled={busy}
                   onClick={() => {
@@ -456,7 +449,7 @@ export function RightsDialog({
                   {options.map((t, i) => (
                     <option key={i} value={i}>
                       {t.label}
-                      {t.custom ? ' · свой шаблон' : ''}
+                      {t.custom ? ' (свой шаблон)' : ''}
                     </option>
                   ))}
                 </select>
@@ -646,7 +639,7 @@ export function ClubLog({ target, d }: { target: string; d: Directory }) {
                 row.reason,
               ]
                 .filter(Boolean)
-                .join(' · ')}
+                .join(', ')}
             </span>
             <small>{new Date(row.happened).toLocaleString('ru')}</small>
           </div>

@@ -130,5 +130,5 @@ export function placeOf(game: Game, id: number) {
 export function playerLabel(game: Game, id: number) {
   const player = game.players.find((entry) => entry.seat === id)
   const number = '№' + placeOf(game, id)
-  return player?.name ? number + ' · ' + player.name : number
+  return player?.name ? number + ' ' + player.name : number
 }

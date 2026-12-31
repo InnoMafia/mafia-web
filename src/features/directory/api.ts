@@ -1,4 +1,10 @@
-import { appearanceSchema, type Appearance } from './appearance-model'
+import {
+  appearanceSchema,
+  scenery,
+  shopKey,
+  type Appearance,
+} from './appearance-model'
+import type { Settings } from './tournament-api'
 import { matchesSearch } from '@/lib/search'
 import { useQuery } from '@tanstack/react-query'
 import { z } from 'zod'
@@ -28,7 +34,7 @@ const profile = base.extend({
   clubId: z.string(),
   stats: standing,
 })
-export const clubStyle = z.enum(['none', 'monogram', 'city', 'seal'])
+export const clubStyle = shopKey({ none: '', ...scenery })
 const club = base.extend({
   clubStyle: clubStyle.catch('none'),
   eloVerified: z.boolean().default(false),
@@ -122,6 +128,8 @@ export async function save(
   record?: Club | Profile | Competition,
   adminOverride = false,
   appearance?: Appearance,
+  logo?: string,
+  settings?: Settings,
 ) {
   const value = (k: string) => String(form.get(k) ?? '').trim()
   const fields = {
@@ -140,6 +148,7 @@ export async function save(
         : await client.POST('/api/v1/clubs', {
             body: {
               ...fields,
+              logo,
               description: value('description'),
               address: value('address'),
               telegram: value('telegram'),
@@ -156,7 +165,9 @@ export async function save(
       kind,
       name: fields.name,
       clubId: value('clubId'),
-      ciEnabled: form.has('ciEnabled'),
+      logo,
+      tournamentSettings: settings as Record<string, never> | undefined,
+      ciEnabled: settings?.CiEnabled ?? form.has('ciEnabled'),
       method: value('method') || 'sum',
     },
   })

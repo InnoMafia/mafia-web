@@ -81,7 +81,7 @@ export function MemberActions({
         <Popover.Trigger
           className="member-trigger"
           title="Действия"
-          aria-label={'Действия · ' + player.alias}
+          aria-label={'Действия ' + player.alias}
         >
           <Ellipsis size={21} />
         </Popover.Trigger>

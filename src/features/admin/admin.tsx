@@ -1,3 +1,4 @@
+import { request, type Command } from './request'
 import { AliasInput } from '@/components/alias-input'
 import { site, hasPanel } from '../access/management'
 import { RightsPanel } from '../access/rights'
@@ -9,6 +10,8 @@ import { z } from 'zod'
 import {
   LayoutDashboard,
   Megaphone,
+  ShoppingBag,
+  Coins,
   Users,
   Building2,
   ChartColumn,
@@ -27,13 +30,18 @@ import { Brand } from '@/components/brand'
 import { useAccount } from '../access/account'
 import { Editor } from '../directory/editor'
 import { type Directory, eventLink } from '../directory/api'
-import { client, type GameSummary, judgePath } from '../games/game-api'
+import { type GameSummary, judgePath } from '../games/game-api'
 import { NewsEditor } from '../news/news-editor'
+import { ShopEditor } from './shop-editor'
+import { Wallets } from './wallets'
 import './admin.css'
+import './shop-admin.css'
 
 const sections = [
   ['', 'Обзор', LayoutDashboard],
   ['news', 'Новости', Megaphone],
+  ['shop', 'Магазин', ShoppingBag],
+  ['balances', 'Балансы', Coins],
   ['players', 'Пользователи', Users],
   ['roles', 'Роли и права', ShieldCheck],
   ['merge', 'Объединение профилей', Merge],
@@ -80,20 +88,8 @@ const historySchema = z.object({
     }),
   ),
 })
-type Command = {
-  action: string
-  target?: string
-  value?: string
-  revision?: number
-  before?: string
-}
-async function request(body: Command) {
-  const res = await client.POST('/api/v1/admin', { body })
-  if (!res.data)
-    throw Error(res.error?.message || 'Не удалось выполнить действие')
-  return res.data.data
-}
 const entities: Record<string, string> = {
+  shop_catalog: 'Магазин',
   site_news: 'Новость',
   games: 'Игра',
   clubs: 'Клуб',
@@ -117,7 +113,12 @@ const operations: Record<string, string> = {
 }
 const date = (v: string) => new Date(v).toLocaleString('ru-RU')
 const auditFields: Record<string, string> = {
-  title: 'Заголовок',
+  price: 'Цена',
+  deleted: 'Удалено',
+  frame_style: 'Стиль рамки',
+  hidden: 'Скрыто',
+  color: 'Цвет',
+  title: 'Название',
   category: 'Категория',
   pinned: 'Закреплено',
   published_at: 'Дата публикации',
@@ -199,7 +200,7 @@ function Log({ d, games }: { d: Directory; games: GameSummary[] }) {
           g.id,
           '№ ' +
             g.number +
-            ' · ' +
+            ' ' +
             d.events.find((e) => e.id === g.eventId)?.name,
         ] as const,
     ),
@@ -222,14 +223,14 @@ function Log({ d, games }: { d: Directory; games: GameSummary[] }) {
           <details key={row.id}>
             <summary>
               <strong>
-                {entities[row.entity]} {names.get(row.target)} ·{' '}
+                {entities[row.entity]} {names.get(row.target)}{' '}
                 {operations[row.operation]}
               </strong>{' '}
               {row.alias ? '@' + row.alias : row.actor || 'Система'}{' '}
               <small>{date(row.happened)}</small>
             </summary>
-            <small>ID объекта · {row.target}</small>
-            {row.actor && <small>ID автора · {row.actor}</small>}
+            <small>ID объекта {row.target}</small>
+            {row.actor && <small>ID автора {row.actor}</small>}
             <div className="admin-grid">
               {[row.previous, row.current_value].map((value, i) => (
                 <div key={i}>
@@ -283,7 +284,7 @@ export function AdminPanel({
   const { data, error } = useQuery({
     queryKey: ['admin', 'overview', me.id],
     queryFn: async () => overview.parse(await request({ action: 'list' })),
-    enabled: hasPanel(me) && section !== 'news',
+    enabled: hasPanel(me) && !['shop', 'balances', 'news'].includes(section),
   })
   const mutation = useMutation({
     mutationFn: request,
@@ -316,7 +317,7 @@ export function AdminPanel({
   const people = d.players.map((p) => ({ ...p, account: accounts.get(p.id) }))
   const label = (id: string) => {
     const p = people.find((p) => p.id === id)
-    return p ? p.name + ' · @' + p.alias : 'Не назначен'
+    return p ? p.name + ' @' + p.alias : 'Не назначен'
   }
   const matched = (...values: string[]) => matchesSearch(query, ...values)
   const results = people.filter((p) =>
@@ -342,7 +343,7 @@ export function AdminPanel({
   )
   const permitted = (key: string) => {
     if (!key || me.admin) return true
-    if (key === 'news') return false
+    if (['news', 'shop', 'balances'].includes(key)) return false
     if (key === 'players') return site(me, 'profiles') || site(me, 'users')
     if (key === 'games') return site(me, 'games') || site(me, 'annul')
     return site(me, key === 'trash' ? 'restore' : key)
@@ -362,6 +363,8 @@ export function AdminPanel({
   )
   function content() {
     if (!current) return <p>Раздел не найден</p>
+    if (section === 'shop') return <ShopEditor />
+    if (section === 'balances') return <Wallets directory={d} />
     if (section === 'news') return <NewsEditor accountId={me.id} />
     if (error) return <p role="alert">{error.message}</p>
     if (!data) return <p>Загрузка…</p>
@@ -443,7 +446,7 @@ export function AdminPanel({
               <div>
                 <b>{t.name}</b>
                 <small>
-                  {entities[t.kind]} · {date(t.removed)}
+                  {entities[t.kind]} {date(t.removed)}
                 </small>
               </div>
               {t.takenAlias && (
@@ -481,20 +484,20 @@ export function AdminPanel({
               {transfer
                 ? d.clubs.map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.name} · @{c.alias}
+                      {c.name} @{c.alias}
                     </option>
                   ))
                 : people
                     .filter((p) => !p.account?.admin && p.id !== me.id)
                     .map((p) => (
                       <option key={p.id} value={p.id}>
-                        {label(p.id)} · {p.stats.games} игр
+                        {label(p.id)} ({p.stats.games} игр)
                       </option>
                     ))}
             </select>
           </label>
           {transfer && selected && (
-            <p>Текущий руководитель · {label(selected.ownerId)}</p>
+            <p>Текущий руководитель {label(selected.ownerId)}</p>
           )}
           <label>
             {transfer ? 'Новый руководитель' : 'Основной профиль'}
@@ -506,7 +509,7 @@ export function AdminPanel({
               <option value="">Выберите игрока</option>
               {eligible.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {label(p.id)} · {p.account?.email || 'Без аккаунта'}
+                  {label(p.id)} {p.account?.email || 'Без аккаунта'}
                 </option>
               ))}
             </select>
@@ -558,7 +561,7 @@ export function AdminPanel({
             {clubs.map((c) => (
               <div key={c.id} className="admin-row">
                 <a href={'/clubs/' + c.alias}>
-                  {c.name} · @{c.alias}
+                  {c.name} @{c.alias}
                 </a>
                 <span
                   className={
@@ -620,12 +623,12 @@ export function AdminPanel({
                   <option value="">Выберите объект</option>
                   {d.clubs.map((c) => (
                     <option key={c.id} value={'/admin/clubs/' + c.alias}>
-                      {c.name} · Клуб
+                      {c.name} (клуб)
                     </option>
                   ))}
                   {d.events.map((e) => (
                     <option key={e.id} value={'/admin' + eventLink(e)}>
-                      {e.name} · {entities[e.kind]}
+                      {e.name} ({entities[e.kind]})
                     </option>
                   ))}
                 </select>
@@ -777,7 +780,7 @@ export function AdminPanel({
               const title =
                 'Игра ' +
                 g.number +
-                ' · ' +
+                ' ' +
                 (g.eventName ||
                   d.events.find((e) => e.id === g.eventId)?.name ||
                   'Архив')
@@ -793,15 +796,15 @@ export function AdminPanel({
                     <b>{title}</b>
                     <small>
                       {g.round
-                        ? 'Тур ' + g.round + ' · Стол ' + g.table + ' · '
+                        ? 'Тур ' + g.round + ' Стол ' + g.table + ' '
                         : ''}
                       {g.excluded ? 'Вне зачёта' : 'В зачёте'}
-                      {g.archived ? ' · В архиве' : ''}
+                      {g.archived ? ' В архиве' : ''}
                     </small>
                   </div>
                   {editable && (
                     <select
-                      aria-label={'Результат · ' + title}
+                      aria-label={'Результат ' + title}
                       value={g.outcome || ''}
                       onChange={(ev) =>
                         run(
@@ -836,7 +839,7 @@ export function AdminPanel({
                   {editable && !g.outcome && !g.round && (
                     <button
                       className="dir-edit danger"
-                      aria-label={'В корзину · ' + title}
+                      aria-label={'В корзину ' + title}
                       onClick={() =>
                         run(
                           { ...command, action: 'trashGame' },

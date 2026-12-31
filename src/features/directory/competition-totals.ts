@@ -3,7 +3,7 @@ import type { selectableRoles } from '../judge/game-state'
 
 type Role = (typeof selectableRoles)[number]
 export type Award = Role | 'mvp'
-type Breakdown = {
+export type Breakdown = {
   bonus: number
   penalties: number
   bestMove: number

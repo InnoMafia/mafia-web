@@ -220,7 +220,7 @@ export default function JudgePage({ saved }: { saved: SavedGame }) {
   }, [confirmation, send, startNextSpeech, timerRef])
 
   useEffect(() => {
-    document.title = 'Судейский пульт · InnoMafia'
+    document.title = 'Судейский пульт InnoMafia'
   }, [])
 
   useEffect(() => {
@@ -246,7 +246,7 @@ export default function JudgePage({ saved }: { saved: SavedGame }) {
       <header className="judge-panel judge-header" id="console">
         <span className="judge-game-number">
           Игра {saved.number}
-          {game.round && ' · Тур ' + game.round + ' · Стол ' + game.table}
+          {game.round && ' Тур ' + game.round + ' Стол ' + game.table}
         </span>
         <h1 className="app-title">Круг {game.days.length}</h1>
         <div className="judge-settings">
@@ -256,7 +256,7 @@ export default function JudgePage({ saved }: { saved: SavedGame }) {
             aria-keyshortcuts="N Т"
             title={
               nextSpeech
-                ? playerLabel(game, nextSpeech.id) + ' · N / Т'
+                ? playerLabel(game, nextSpeech.id) + ' (N / Т)'
                 : 'Нет следующего говорящего'
             }
             disabled={!nextSpeech}
@@ -264,9 +264,9 @@ export default function JudgePage({ saved }: { saved: SavedGame }) {
           >
             <SkipForward aria-hidden="true" />
             {nextSpeech
-              ? (nextSpeech.farewell ? 'Уходящая · №' : 'Следующий · №') +
+              ? (nextSpeech.farewell ? 'Уходящая №' : 'Следующий №') +
                 placeOf(game, nextSpeech.id) +
-                ' · ' +
+                ', ' +
                 nextSpeech.duration +
                 ' с'
               : 'Следующий'}

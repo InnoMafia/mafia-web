@@ -29,20 +29,8 @@ a.dir-player-card:hover {
   container-type: inline-size;
   overflow: hidden;
 }
-.player-cover::before,
-.player-strip[data-background]::before {
-  content: '';
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-image: var(--scene);
-  background-position: 81% center;
-  background-size: auto 100%;
-  background-repeat: no-repeat;
-}
-.player-cover::before {
-  mask-image: linear-gradient(
+.player-art {
+  --scene-mask: linear-gradient(
     90deg,
     transparent 4%,
     #0003 36%,
@@ -137,9 +125,9 @@ a.dir-player-card:hover {
 .dir-player-card:is(.profile-id, .look-banner) .elo-card b {
   font-size: clamp(19px, 24cqw, 30px);
 }
-.dir-player-card:is(.profile-id, .look-banner) .player-cover::before {
-  background-position: right center;
-  mask-image: linear-gradient(90deg, transparent, #0003 32%, #000 84%);
+
+:is(.profile-id, .look-banner) .player-art {
+  --scene-mask: linear-gradient(90deg, transparent, #0009 30%, #000 60%);
 }
 .dir-player-card:is(.profile-id, .look-banner) .player-copy :is(h1, strong) {
   display: block;
@@ -153,9 +141,8 @@ a.dir-player-card:hover {
   margin-top: 8px;
 }
 @container (max-width: 339px) {
-  .dir-player-card:is(.profile-id, .look-banner) .player-cover::before {
-    background-position: 79% center;
-    mask-image: linear-gradient(90deg, transparent 20%, #0002 50%, #000 90%);
+  :is(.profile-id, .look-banner) .player-art {
+    --scene-mask: linear-gradient(90deg, transparent 10%, #0003 43%, #000c 88%);
   }
 }
 @container (min-width: 340px) {
@@ -203,9 +190,13 @@ a.dir-player-card:hover {
   isolation: isolate;
 }
 .player-strip[data-background]::before {
-  left: auto;
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
   width: min(100%, 330px);
-  background-position: right center;
+  background: var(--scene) right center / cover no-repeat;
   opacity: 0.52;
   mask-image: linear-gradient(
     90deg,
@@ -216,15 +207,15 @@ a.dir-player-card:hover {
     transparent
   );
 }
+.club-collections .player-strip[data-background]::before,
 .dir-table .player-strip[data-background]::before {
-  left: 0;
-  right: auto;
-  width: min(100%, 340px);
+  inset: 0;
+  width: auto;
   mask-image: linear-gradient(
     90deg,
     transparent,
-    #0003 35%,
-    #000 76%,
+    #0003 25%,
+    #000 78%,
     transparent
   );
 }

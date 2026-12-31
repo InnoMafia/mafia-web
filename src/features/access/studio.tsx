@@ -232,7 +232,7 @@ function Channel({
             ) : (
               <span>
                 {blocked
-                  ? 'Результаты скрыты'
+                  ? 'Таблица заморожена'
                   : !games.length
                     ? 'Опубликуйте рассадку'
                     : !ready
@@ -249,8 +249,8 @@ function Channel({
             {state.scene !== 'off' && <i />}Эфир{' '}
             <small>
               {state.settings.mode === 'hall' ? 'Зал' : 'Зрительский'}
-              {state.scene !== 'off' && ' · ' + scenes[state.scene]}
-              {state.table > 0 && ' · Стол ' + state.table}
+              {state.scene !== 'off' && ' ' + scenes[state.scene]}
+              {state.table > 0 && ' Стол ' + state.table}
             </small>
           </h3>
           <div className="studio-screen">
@@ -281,7 +281,7 @@ function Channel({
                   g.number && 'Игра ' + g.number,
                 ]
                   .filter(Boolean)
-                  .join(' · ')}
+                  .join(' ')}
               </option>
             ))}
           </select>
@@ -347,7 +347,7 @@ function Channel({
           <SlidersHorizontal size={16} />
           Настройки HUD
         </button>
-        <b>OBS · 1920 × 1080</b>
+        <b>OBS 1920 × 1080</b>
         <input
           aria-label="Адрес OBS"
           readOnly

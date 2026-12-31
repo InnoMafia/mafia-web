@@ -59,7 +59,7 @@ export function Annul({ game }: { game: GameSummary }) {
               ? 'Игра снова будет учтена в статистике.'
               : 'Протокол сохранится. Игра перестанет влиять на статистику.'}
           </p>
-          {game.annulReason && <p>Последняя причина · {game.annulReason}</p>}
+          {game.annulReason && <p>Последняя причина {game.annulReason}</p>}
           <label>
             Причина
             <textarea required minLength={3} maxLength={300} name="reason" />

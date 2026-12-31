@@ -28,7 +28,18 @@ const grant = z.object({
   untilFinish: z.boolean().default(false),
 })
 export type Grant = z.infer<typeof grant>
+const shopSetting = z.object({
+  deleted: z.boolean().default(false),
+  frameStyle: z.string().default(''),
+  title: z.string(),
+  color: z.string(),
+  price: z.int().positive(),
+  hidden: z.boolean(),
+  revision: z.int(),
+})
+export type ShopSetting = z.infer<typeof shopSetting>
 const accountSchema = z.object({
+  shop: z.record(z.string(), shopSetting).default({}),
   avatarFrame: z.string().optional(),
   permissions: z.record(z.string(), z.array(z.string())).default({}),
   grants: z.array(grant).default([]),

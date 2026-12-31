@@ -1,6 +1,4 @@
-import { awardLeaders, playerTotals } from './competition-totals'
-import { Nominations } from './nominations'
-import { InfoHint } from '@/components/info-hint'
+import { CompetitionStandings } from './rating-standings'
 import { searchPlaceholder } from '@/lib/search'
 import { EventHeader } from './page-header'
 import { Controls, hasSection } from './controls'
@@ -23,7 +21,6 @@ import {
   eventLink,
   fmt,
   matchPlayer,
-  tieBreakRules,
   type Directory,
   type Competition,
 } from './api'
@@ -45,7 +42,7 @@ export function TournamentPage({ e, d, games, tab: route }: Page) {
   const can = (k: string) => eventRight(u, e.id, k)
   const org = can('settings')
   const manager = can('members')
-  const showResults = can('play') || can('edit') || can('publish')
+  const showResults = can('publish')
   const tools =
     can('finish') ||
     can('publish') ||
@@ -102,8 +99,9 @@ export function TournamentPage({ e, d, games, tab: route }: Page) {
       setBusy(false)
     }
   }
-  const props = { e, d, c, games, manager, org, save, name, fail }
   const hidden = x.Hidden && !showResults
+  const visibleGames = hidden ? [] : games
+  const props = { e, d, c, games: visibleGames, manager, org, save, name, fail }
   return (
     <>
       {tab !== 'settings' && (
@@ -119,7 +117,7 @@ export function TournamentPage({ e, d, games, tab: route }: Page) {
           />
         </>
       )}
-      <div className="cup">
+      <div className={tab === 'results' ? 'cup-results' : 'cup'}>
         {(issue || message || busy) && (
           <div
             className="cup-status app-panel"
@@ -158,25 +156,28 @@ export function TournamentPage({ e, d, games, tab: route }: Page) {
               <Schedule {...props} />
               <div className="deck-stack cup-aside">
                 <MySeat c={c} e={e} schedule />
-                <TournamentHistory c={c} d={d} games={games} />
+                <TournamentHistory c={c} d={d} games={visibleGames} />
               </div>
             </div>
-          ) : hidden ? (
-            <p className="dir-empty">Организатор скрыл результаты</p>
           ) : (
             <>
-              <p>
-                {c.Closed ? 'Итоговые места' : 'Предварительные результаты'}
-                {x.Hidden ? ' · Скрыты от зрителей' : ''}
-                <InfoHint label="Как распределяются места">
-                  {tieBreakRules}
-                </InfoHint>
-              </p>
-              <Ranking {...props} rows={c.Results} />
+              {x.Hidden && (
+                <p className="frozen-notice">
+                  {hidden
+                    ? 'Таблица заморожена. Обновления появятся после разморозки.'
+                    : 'Таблица заморожена. Вы видите актуальные результаты.'}
+                </p>
+              )}
+              <Ranking {...props} rows={c.Results} frozen={hidden} />
               {x.Teams && (
                 <>
-                  <h2>Командный зачёт</h2>
-                  <Ranking {...props} rows={c.TeamResults} team />
+                  <h2 className="team-heading">Командный зачёт</h2>
+                  <Ranking
+                    {...props}
+                    rows={c.TeamResults}
+                    team
+                    frozen={hidden}
+                  />
                 </>
               )}
             </>
@@ -275,7 +276,7 @@ function Schedule({ c, games, name, e, d }: Props) {
             <option value={0}>Все туры</option>
             {titles.map((v, i) => (
               <option key={i} value={i + 1}>
-                {v} · Тур {i + 1}
+                {v} Тур {i + 1}
               </option>
             ))}
           </select>
@@ -328,7 +329,7 @@ function Schedule({ c, games, name, e, d }: Props) {
           <section key={r}>
             {!!r && (
               <h2>
-                {titles[r - 1]} · Тур {r}
+                {titles[r - 1]} Тур {r}
               </h2>
             )}
             <div
@@ -357,7 +358,7 @@ function Schedule({ c, games, name, e, d }: Props) {
                     <article className="app-panel" key={f.ID}>
                       <div className="cup-line" data-outcome={g?.outcome}>
                         <b>
-                          {!r && 'Тур ' + f.Round + ' · '}Стол {f.Table}
+                          {!r && 'Тур ' + f.Round + ' '}Стол {f.Table}
                         </b>
                         <span>
                           {g?.outcome
@@ -371,7 +372,7 @@ function Schedule({ c, games, name, e, d }: Props) {
                                   : 'Ожидает рассадки'}
                         </span>
                       </div>
-                      {ref && <p>Судья · {name(ref)}</p>}
+                      {ref && <p>Судья {name(ref)}</p>}
                       {f.Players.map((pid, i) => {
                         const player = d.players.find((p) => p.id === pid)
                         const result = g?.outcome
@@ -445,122 +446,84 @@ function Schedule({ c, games, name, e, d }: Props) {
 function Ranking({
   rows,
   team,
-  name,
   games,
   c,
   d,
-}: Props & { rows: Result[]; team?: boolean }) {
-  const [sort, set] = useState(0)
-  const fixtures = team ? [] : c.Fixtures.filter((f) => f.Finished)
-  const byID = new Map(
-    games.filter((g) => g.outcome && !g.excluded).map((g) => [g.id, g]),
+  frozen,
+}: Props & { rows: Result[]; team?: boolean; frozen: boolean }) {
+  const { id } = useManagement()
+  const standings = rows.map(
+    ({ PlayerID, Games, Wins, Rank, Points, Rate, Average, Score }) => ({
+      playerId: PlayerID,
+      games: Games,
+      wins: Wins,
+      rank: Rank,
+      points: Points,
+      rate: Rate,
+      average: Average,
+      score: Score,
+    }),
   )
-  const finished = fixtures.map((f) => byID.get(f.ID))
-  const totals = playerTotals(finished.filter((g) => g !== undefined))
-  const labels = [
-    'Место',
-    team ? 'Команда' : 'Игрок',
-    'Игры',
-    'Победы',
-    '% побед',
-    'Среднее',
-    'Баллы',
-    ...(!team
-      ? [
-          'ЛХ',
-          ...(c.Settings.CiEnabled ? ['Ci'] : []),
-          'Допы',
-          'Штрафы',
-          ...fixtures.map((f) => 'Т' + f.Round + ' · С' + f.Table),
-        ]
-      : []),
-  ]
-  const players = new Map(d.players.map((p) => [p.id, p]))
-  const values = rows.map((r) => {
-    const total = totals.get(r.PlayerID)
-    return {
-      id: r.PlayerID,
-      player: team ? undefined : players.get(r.PlayerID),
-      cells: [
-        r.Rank,
-        team ? r.PlayerID : name(r.PlayerID),
-        r.Games,
-        r.Wins,
-        100 * r.Rate,
-        r.Average,
-        r.Score,
-        ...(team
-          ? []
-          : [
-              total?.bestMove ?? 0,
-              ...(c.Settings.CiEnabled ? [total?.ci ?? 0] : []),
-              total?.bonus ?? 0,
-              total?.penalties ?? 0,
-              ...finished.map(
-                (g) =>
-                  g?.players.find((p) => p.playerId === r.PlayerID)
-                    ?.totalPoints ?? '—',
-              ),
-            ]),
-      ],
-    }
-  })
-  const k = Math.abs(sort)
-  values.sort(
-    ({ cells: a }, { cells: b }) =>
-      (sort < 0 ? -1 : 1) *
-      (k === 1
-        ? String(a[k]).localeCompare(String(b[k]))
-        : (Number(a[k]) || 0) - (Number(b[k]) || 0)),
-  )
-  return rows.length ? (
+  const finished = games
+    .filter((g) => g.outcome && !g.excluded)
+    .sort((a, b) => a.round - b.round || a.table - b.table)
+  return (
     <>
-      {!team && (
-        <Nominations
-          profiles={players}
-          leaders={awardLeaders(
-            rows.map((r) => ({ playerId: r.PlayerID, rank: r.Rank })),
-            totals,
-          )}
-        />
+      <CompetitionStandings
+        event={{ standings, method: 'sum', ciEnabled: c.Settings.CiEnabled }}
+        games={games}
+        players={d.players}
+        self={id}
+        team={team}
+        sortable
+        frozenTotals={frozen ? (c.FrozenTotals ?? {}) : undefined}
+      />
+      {!team && !frozen && finished.length > 0 && (
+        <details className="cup-scores">
+          <summary>Баллы по играм</summary>
+          <div className="dir-table standings-table" data-wide="true">
+            <table aria-label="Баллы по играм">
+              <thead>
+                <tr>
+                  <th>№</th>
+                  <th>Игрок</th>
+                  {finished.map((g) => (
+                    <th key={g.id}>
+                      <a href={'/games/' + g.id}>
+                        Т{g.round} С{g.table}
+                      </a>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {standings.map((r) => {
+                  const player = d.players.find((p) => p.id === r.playerId)
+                  return (
+                    <tr key={r.playerId}>
+                      <td>{String(r.rank).padStart(2, '0')}</td>
+                      <td
+                        className="player-strip"
+                        data-background={player?.appearance.background}
+                      >
+                        {player ? <Person p={player} /> : '—'}
+                      </td>
+                      {finished.map((g) => {
+                        const p = g.players.find(
+                          (p) => p.playerId === r.playerId,
+                        )
+                        return (
+                          <td key={g.id}>{p ? fmt(p.totalPoints) : '—'}</td>
+                        )
+                      })}
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        </details>
       )}
-      <div className="dir-table standings-table" data-wide="true">
-        <table>
-          <thead>
-            <tr>
-              {labels.map((v, i) => (
-                <th key={i}>
-                  <button onClick={() => set(k === i ? -sort : i > 1 ? -i : i)}>
-                    {v}
-                    {i === k ? (sort < 0 ? ' ↓' : ' ↑') : ''}
-                  </button>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {values.map(({ id, player, cells }) => (
-              <tr key={id}>
-                {cells.map((v, j) =>
-                  j === 1 && player ? (
-                    <td
-                      key={j}
-                      className="player-strip"
-                      data-background={player.appearance.background}
-                    >
-                      <Person p={player} />
-                    </td>
-                  ) : (
-                    <td key={j}>{typeof v === 'number' ? fmt(v) : v}</td>
-                  ),
-                )}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
     </>
-  ) : (
-    <p className="dir-empty">Нет участников в зачёте</p>
   )
 }

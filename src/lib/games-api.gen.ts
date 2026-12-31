@@ -1390,6 +1390,8 @@ export interface operations {
                     city?: string;
                     description?: string;
                     id?: string;
+                    /** Format: byte */
+                    logo?: string;
                     name?: string;
                     telegram?: string;
                     vk?: string;
@@ -1493,6 +1495,8 @@ export interface operations {
                     clubId?: string;
                     id?: string;
                     kind?: string;
+                    /** Format: byte */
+                    logo?: string;
                     method?: string;
                     /**
                      * Format: int32
@@ -1500,6 +1504,7 @@ export interface operations {
                      */
                     minimum?: number;
                     name?: string;
+                    tournamentSettings?: Record<string, never>;
                 };
             };
         };

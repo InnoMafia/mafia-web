@@ -1,3 +1,5 @@
+import { CreateButton } from '@/components/create-button'
+import { quantity } from '@/lib/quantity'
 import { PlayerAvatar } from './player-card'
 import { InfoHint } from '@/components/info-hint'
 import { adminPrefix } from '../access/management'
@@ -64,22 +66,21 @@ export function Placement({
           Туры {start}–{start + x.Rounds - 1}
         </b>
         <span>
-          {x.Count / 10} стол. · {x.Count} игроков
+          {quantity(x.Count / 10, 'стол', 'стола', 'столов')}, {x.Count} игроков
         </span>
       </div>
       <p>
-        Создано игр · {games.length} из {(x.Rounds * x.Count) / 10} · С
-        рассадкой · {n}
+        Создано {games.length} из {(x.Rounds * x.Count) / 10} игр, с рассадкой{' '}
+        {n}
       </p>
       {create ? (
         <div>
-          <button
-            className="app-primary"
+          <CreateButton
             disabled={games.length === (x.Rounds * x.Count) / 10}
             onClick={() => save('create', { Stage: stage })}
           >
             Создать игры
-          </button>
+          </CreateButton>
         </div>
       ) : (
         <>
@@ -92,13 +93,12 @@ export function Placement({
             Перезаписать рассадку неначатых игр
           </label>
           <div className="cup-tools">
-            <button
-              className="app-primary"
+            <CreateButton
               disabled={!games.length}
               onClick={() => save('seat', { Stage: stage, Replace: replace })}
             >
               Создать рассадку
-            </button>
+            </CreateButton>
             <InfoHint label="Как формируется рассадка">
               {x.Swiss
                 ? 'Следующий тур формируется по текущим местам после завершения предыдущего.'
@@ -137,8 +137,8 @@ export function Placement({
           )}
           {meetings(c).map(([v, count]) => (
             <div key={v} className="cup-line">
-              <span>Встреч · {v}</span>
-              <b>Пар · {count}</b>
+              <span>Встреч {v}</span>
+              <b>Пар {count}</b>
             </div>
           ))}
         </>
@@ -235,7 +235,7 @@ function Manual({
                           fixtures[Math.floor(ids.indexOf(pid) / 10)]?.Locked
                         }
                       >
-                        {profiles.get(pid)?.name} · @{profiles.get(pid)?.alias}
+                        {profiles.get(pid)?.name} @{profiles.get(pid)?.alias}
                       </option>
                     ))}
                   </select>

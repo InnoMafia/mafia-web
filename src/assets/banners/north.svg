@@ -1,17 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="230" viewBox="0 0 960 230">
+<svg xmlns="http://www.w3.org/2000/svg" width="3000" height="300" viewBox="-1340 0 2300 230">
 <defs>
 <radialGradient id="sky" cx="76%" cy="74%" r="46%" gradientTransform="translate(0 -1.11) scale(1 2.5)">
 <stop stop-color="#54ccac"/>
 <stop offset=".54" stop-color="#0c4c57"/>
 <stop offset="1" stop-color="#0e1a25"/>
 </radialGradient>
-<linearGradient id="fade">
-<stop stop-color="#0e1a25"/>
-<stop offset=".28" stop-color="#0e1a25"/>
-<stop offset=".7" stop-color="#0e1a25" stop-opacity="0"/>
-</linearGradient>
-</defs>
+
+<linearGradient id="veil" gradientUnits="userSpaceOnUse" x1="140" x2="680"><stop stop-color="white"/><stop offset="1" stop-color="black"/></linearGradient><mask id="west"><path fill="url(#veil)" d="M-1340 0H960V230H-1340Z"/></mask></defs>
+<rect x="-1340" width="2300" height="230" fill="#0e1a25"/>
 <rect width="960" height="230" fill="url(#sky)"/>
+<path stroke="#def2ff" opacity=".65" stroke-width="1.7" stroke-linecap="round" d="M-1330 6h.1M-1299 35h.1M-1267 77h.1M-1247 51h.1M-1230 38h.1M-1205 101h.1M-1195 27h.1M-1165 84h.1M-1141 96h.1M-1121 100h.1M-1099 77h.1M-1071 69h.1M-1052 6h.1M-1032 84h.1M-1022 69h.1M-1000 40h.1M-974 71h.1M-952 33h.1M-941 96h.1M-923 59h.1M-888 91h.1M-876 64h.1M-862 94h.1M-832 91h.1M-822 24h.1M-794 92h.1M-763 42h.1M-746 74h.1M-719 36h.1M-692 34h.1M-679 10h.1M-663 91h.1M-638 36h.1M-611 90h.1M-583 34h.1M-552 9h.1M-517 47h.1M-494 61h.1M-481 100h.1M-456 66h.1M-445 10h.1M-422 89h.1M-392 21h.1M-363 34h.1M-335 104h.1M-320 18h.1M-286 31h.1M-259 80h.1M-224 49h.1M-195 6h.1M-170 100h.1M-152 100h.1M-135 106h.1M-107 79h.1M-79 85h.1M-46 74h.1M-13 90h.1M5 55h.1M35 37h.1M46 22h.1M76 79h.1M93 21h.1M117 46h.1M150 83h.1M172 47h.1M195 18h.1M228 88h.1M249 12h.1M263 105h.1M290 59h.1M325 75h.1M352 98h.1"/>
 <circle cx="452.97" cy="43.99" r="0.29" opacity="0.49" fill="#acf5d6"/>
 <circle cx="826.47" cy="67.25" r="0.37" opacity="0.45" fill="#acf5d6"/>
 <circle cx="531.84" cy="58.38" r="0.68" opacity="0.48" fill="#acf5d6"/>
@@ -87,13 +85,20 @@
 <circle cx="425.8" cy="26.66" r="1.27" opacity="0.45" fill="#acf5d6"/>
 <circle cx="943.63" cy="58.41" r="0.25" opacity="0.72" fill="#acf5d6"/>
 <circle cx="460.18" cy="119.73" r="0.54" opacity="0.81" fill="#acf5d6"/>
+<defs>
+ <linearGradient id="polar" x2="0" y2="1"><stop stop-color="#59ffe9" stop-opacity="0"/><stop offset="1" stop-color="#34b595" stop-opacity=".5"/></linearGradient>
+ <path id="spruce" d="M0 0l-7 24 3-2-7 18 5-4-10 22 7-3-9 23 16-6V90H2V72l16 6-9-23 7 3-10-22 5 4-7-18 3 2Z"/>
+</defs>
+<path fill="url(#polar)" d="M-1340 6Q-1160-49-924 18T-374 39Q-175-32 89 9T595 10L497 105Q214 177-68 100T-550 120Q-718 174-960 93T-1340 133Z"/>
+<path fill="url(#polar)" d="M-1036 11Q-803 80-459 38T34 26Q190 75 429 61L228 105Q16 101-95 65T-407 80Q-733 148-1036 11Z"/>
 <path d="M280 172Q450 120 680 34T926 20Q797 31 755 90T462 182Z" fill="#acf5d6" opacity=".13"/>
  <circle cx="749" cy="98" r="65" fill="#acf5d6"/>
- <path fill="#307782" d="M300 202l227-95 34 9 82-74 88 69 47-25 34 13 67-47 81 53v125H300Z"/>
+ <path fill="#307782" d="M-1340 97L-1212 43-1080 127-967 66-864 122-775 98-677 152-556 58-502 102-478 94-357 169-245 103-184 127-132 83-76 91 17 158 111 84 162 122 210 103 300 154 419 102 527 107l 34 9 82-74 88 69 47-25 34 13 67-47 81 53v125H-1340Z"/>
  <path fill="#acf5d6" opacity=".72" d="M566 115l77-73 88 69-69-41 7 18-21-19-26 25 6-21ZM812 99l67-47-21 25 11-3-26 14-9-2Z"/>
- <path fill="#17455a" d="M350 230l234-75 64 7 118-94 72 56 41-15 81 41v80Z"/>
+ <path fill="#9ad7d0" opacity=".58" d="M-608 99l52-41 54 44-53-27 9 15-23-15ZM-162 108l30-25 56 8-46 6-4 8-12-9ZM64 122l47-38 51 38-49-25 4 12-9-8Z"/>
+ <path fill="#17455a" d="M-1340 158L-1204 114-1078 153-942 138-833 178-699 134-601 179-514 131-454 162-373 102-257 183-102 116 10 165 44 156 138 194 268 146 360 169 449 132 584 155l 64 7 118-94 72 56 41-15 81 41v80H-1340Z"/>
  <path fill="#307782" d="M766 68l-20 45-4-10-55 59-37 1ZM840 124l-56-29 12 15-33-30 3-12Z"/>
- <path fill="#0d202f" d="M320 168l226-18 124 50 80 7 210-69v92H320Z"/>
+ <path fill="#0d202f" d="M-1340 163Q-1191 111-1005 178T-693 166Q-593 118-427 178T-124 172Q7 131 212 174L320 168l226-18 124 50 80 7 210-69v92H-1340Z"/>
 <path transform="translate(457 139.29) scale(1.69)" fill="#0d202f" d="M0 0l-7 24 3-2-7 18 5-4-10 22 7-3-9 23 16-6V90H2V72l16 6-9-23 7 3-10-22 5 4-7-18 3 2Z"/>
 <path transform="translate(466 102.71) scale(1.64)" fill="#0d202f" d="M0 0l-7 24 3-2-7 18 5-4-10 22 7-3-9 23 16-6V90H2V72l16 6-9-23 7 3-10-22 5 4-7-18 3 2Z"/>
 <path transform="translate(475 136.31) scale(1.6)" fill="#0d202f" d="M0 0l-7 24 3-2-7 18 5-4-10 22 7-3-9 23 16-6V90H2V72l16 6-9-23 7 3-10-22 5 4-7-18 3 2Z"/>
@@ -152,5 +157,98 @@
 <path transform="translate(952 130.6) scale(1.54)" fill="#0d202f" d="M0 0l-7 24 3-2-7 18 5-4-10 22 7-3-9 23 16-6V90H2V72l16 6-9-23 7 3-10-22 5 4-7-18 3 2Z"/>
 <path transform="translate(961 154.42) scale(1.58)" fill="#0d202f" d="M0 0l-7 24 3-2-7 18 5-4-10 22 7-3-9 23 16-6V90H2V72l16 6-9-23 7 3-10-22 5 4-7-18 3 2Z"/>
 <path transform="translate(970 149.93) scale(1.62)" fill="#0d202f" d="M0 0l-7 24 3-2-7 18 5-4-10 22 7-3-9 23 16-6V90H2V72l16 6-9-23 7 3-10-22 5 4-7-18 3 2Z"/>
-<rect width="960" height="230" fill="url(#fade)"/>
+
+<g fill="#0d202f"><use href="#spruce" transform="translate(-1340 129) scale(1.55)"/>
+<use href="#spruce" transform="translate(-1321 120) scale(1.69)"/>
+<use href="#spruce" transform="translate(-1302 166) scale(0.98)"/>
+<use href="#spruce" transform="translate(-1283 133) scale(1.49)"/>
+<use href="#spruce" transform="translate(-1264 152) scale(1.20)"/>
+<use href="#spruce" transform="translate(-1245 173) scale(0.88)"/>
+<use href="#spruce" transform="translate(-1226 133) scale(1.49)"/>
+<use href="#spruce" transform="translate(-1207 169) scale(0.94)"/>
+<use href="#spruce" transform="translate(-1188 154) scale(1.17)"/>
+<use href="#spruce" transform="translate(-1169 129) scale(1.55)"/>
+<use href="#spruce" transform="translate(-1150 163) scale(1.03)"/>
+<use href="#spruce" transform="translate(-1131 120) scale(1.69)"/>
+<use href="#spruce" transform="translate(-1112 123) scale(1.65)"/>
+<use href="#spruce" transform="translate(-1093 138) scale(1.42)"/>
+<use href="#spruce" transform="translate(-1074 90) scale(2.15)"/>
+<use href="#spruce" transform="translate(-1055 121) scale(1.68)"/>
+<use href="#spruce" transform="translate(-1036 109) scale(1.86)"/>
+<use href="#spruce" transform="translate(-1017 83) scale(2.26)"/>
+<use href="#spruce" transform="translate(-998 125) scale(1.62)"/>
+<use href="#spruce" transform="translate(-979 93) scale(2.11)"/>
+<use href="#spruce" transform="translate(-960 102) scale(1.97)"/>
+<use href="#spruce" transform="translate(-941 134) scale(1.48)"/>
+<use href="#spruce" transform="translate(-922 98) scale(2.03)"/>
+<use href="#spruce" transform="translate(-903 138) scale(1.42)"/>
+<use href="#spruce" transform="translate(-884 141) scale(1.37)"/>
+<use href="#spruce" transform="translate(-865 121) scale(1.68)"/>
+<use href="#spruce" transform="translate(-846 169) scale(0.94)"/>
+<use href="#spruce" transform="translate(-827 142) scale(1.35)"/>
+<use href="#spruce" transform="translate(-808 147) scale(1.28)"/>
+<use href="#spruce" transform="translate(-789 177) scale(0.82)"/>
+<use href="#spruce" transform="translate(-770 134) scale(1.48)"/>
+<use href="#spruce" transform="translate(-751 161) scale(1.06)"/>
+<use href="#spruce" transform="translate(-732 157) scale(1.12)"/>
+<use href="#spruce" transform="translate(-713 121) scale(1.68)"/>
+<use href="#spruce" transform="translate(-694 156) scale(1.14)"/>
+<use href="#spruce" transform="translate(-675 121) scale(1.68)"/>
+<use href="#spruce" transform="translate(-656 111) scale(1.83)"/>
+<use href="#spruce" transform="translate(-637 136) scale(1.45)"/>
+<use href="#spruce" transform="translate(-618 89) scale(2.17)"/>
+<use href="#spruce" transform="translate(-599 111) scale(1.83)"/>
+<use href="#spruce" transform="translate(-580 114) scale(1.78)"/>
+<use href="#spruce" transform="translate(-561 80) scale(2.31)"/>
+<use href="#spruce" transform="translate(-542 123) scale(1.65)"/>
+<use href="#spruce" transform="translate(-523 102) scale(1.97)"/>
+<use href="#spruce" transform="translate(-504 99) scale(2.02)"/>
+<use href="#spruce" transform="translate(-485 141) scale(1.37)"/>
+<use href="#spruce" transform="translate(-466 106) scale(1.91)"/>
+<use href="#spruce" transform="translate(-447 136) scale(1.45)"/>
+<use href="#spruce" transform="translate(-428 153) scale(1.18)"/>
+<use href="#spruce" transform="translate(-409 123) scale(1.65)"/>
+<use href="#spruce" transform="translate(-390 169) scale(0.94)"/>
+<use href="#spruce" transform="translate(-371 151) scale(1.22)"/>
+<use href="#spruce" transform="translate(-352 141) scale(1.37)"/>
+<use href="#spruce" transform="translate(-333 178) scale(0.80)"/>
+<use href="#spruce" transform="translate(-314 136) scale(1.45)"/>
+<use href="#spruce" transform="translate(-295 151) scale(1.22)"/>
+<use href="#spruce" transform="translate(-276 159) scale(1.09)"/>
+<use href="#spruce" transform="translate(-257 114) scale(1.78)"/>
+<use href="#spruce" transform="translate(-238 147) scale(1.28)"/>
+<use href="#spruce" transform="translate(-219 123) scale(1.65)"/>
+<use href="#spruce" transform="translate(-200 100) scale(2.00)"/>
+<use href="#spruce" transform="translate(-181 133) scale(1.49)"/>
+<use href="#spruce" transform="translate(-162 90) scale(2.15)"/>
+<use href="#spruce" transform="translate(-143 102) scale(1.97)"/>
+<use href="#spruce" transform="translate(-124 119) scale(1.71)"/>
+<use href="#spruce" transform="translate(-105 80) scale(2.31)"/>
+<use href="#spruce" transform="translate(-86 121) scale(1.68)"/>
+<use href="#spruce" transform="translate(-67 112) scale(1.82)"/>
+<use href="#spruce" transform="translate(-48 99) scale(2.02)"/>
+<use href="#spruce" transform="translate(-29 146) scale(1.29)"/>
+<use href="#spruce" transform="translate(-10 116) scale(1.75)"/>
+<use href="#spruce" transform="translate(9 134) scale(1.48)"/>
+<use href="#spruce" transform="translate(28 163) scale(1.03)"/>
+<use href="#spruce" transform="translate(47 127) scale(1.58)"/>
+<use href="#spruce" transform="translate(66 167) scale(0.97)"/>
+<use href="#spruce" transform="translate(85 160) scale(1.08)"/>
+<use href="#spruce" transform="translate(104 137) scale(1.43)"/>
+<use href="#spruce" transform="translate(123 177) scale(0.82)"/>
+<use href="#spruce" transform="translate(142 139) scale(1.40)"/>
+<use href="#spruce" transform="translate(161 140) scale(1.38)"/>
+<use href="#spruce" transform="translate(180 159) scale(1.09)"/>
+<use href="#spruce" transform="translate(199 110) scale(1.85)"/>
+<use href="#spruce" transform="translate(218 136) scale(1.45)"/>
+<use href="#spruce" transform="translate(237 125) scale(1.62)"/>
+<use href="#spruce" transform="translate(256 91) scale(2.14)"/>
+<use href="#spruce" transform="translate(275 129) scale(1.55)"/>
+<use href="#spruce" transform="translate(294 94) scale(2.09)"/>
+<use href="#spruce" transform="translate(313 94) scale(2.09)"/>
+<use href="#spruce" transform="translate(332 123) scale(1.65)"/>
+<use href="#spruce" transform="translate(351 83) scale(2.26)"/>
+<use href="#spruce" transform="translate(370 118) scale(1.72)"/>
+<use href="#spruce" transform="translate(389 124) scale(1.63)"/>
+<use href="#spruce" transform="translate(408 100) scale(2.00)"/></g>
 </svg>

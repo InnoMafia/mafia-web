@@ -533,3 +533,95 @@
 .settings-body .cup-fields input[type='number'] {
   max-width: 100%;
 }
+.dir-dialog[data-create='clubs'],
+.dir-dialog[data-create='tournaments'] {
+  width: min(680px, 94vw);
+}
+.dir-dialog[data-create] {
+  overscroll-behavior: contain;
+  scroll-padding-bottom: 82px;
+}
+.dir-dialog[data-create] > .dir-line h2 {
+  font-size: 24px;
+  line-height: 1.2;
+}
+.dir-dialog[data-create] > .dir-form {
+  padding-bottom: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.create-save {
+  display: grid;
+  gap: 10px;
+  position: sticky;
+  bottom: 0;
+  background: #181e29;
+  z-index: 1;
+  padding: 12px 0 18px;
+}
+.dir-dialog[data-create] .crop-dialog {
+  width: min(340px, 100%);
+}
+.dir-dialog[data-create] .crop-dialog .dir-form {
+  padding: 12px 0 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.dir-dialog[data-create='clubs'] .edit-group,
+.dir-dialog[data-create] .cup-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.dir-dialog[data-create] .cup-fields label:only-child {
+  grid-column: 1/-1;
+}
+.dir-dialog[data-create] .cup-fields label,
+.dir-dialog[data-create] .stream-row label,
+.dir-dialog[data-create] :is(input, textarea, select) {
+  min-width: 0;
+}
+.dir-dialog[data-create] .cup-tools {
+  margin: 0;
+}
+.dir-dialog[data-create] .cup-tools label:has(input[type='checkbox']) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.dir-dialog[data-create] .cup-tools input[type='checkbox'] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--primary);
+}
+.dir-dialog[data-create] .dir-form > p:not([role='alert']) {
+  font-size: 14px;
+  color: var(--steel);
+}
+.create-streams {
+  border-block: 1px solid var(--border);
+}
+.create-streams summary {
+  cursor: pointer;
+  padding: 14px 0;
+  font-weight: 650;
+  color: var(--primary);
+}
+.create-streams > :not(summary) {
+  margin-bottom: 16px;
+}
+.create-streams .stream-row {
+  display: grid;
+  grid-template-columns: 80px 80px minmax(0, 1fr) auto;
+  align-items: end;
+  margin-bottom: 16px;
+}
+@media (max-width: 560px) {
+  .dir-dialog[data-create='clubs'] .edit-group,
+  .dir-dialog[data-create] .cup-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .create-streams .stream-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .create-streams .stream-row label:last-of-type {
+    grid-column: 1/-1;
+  }
+}

@@ -34,7 +34,7 @@ const sections = {
     ['ratings', ChartColumn, 'Рейтинги'],
   ],
   ratings: [
-    ['', ListOrdered, 'Итоговая таблица'],
+    ['', ListOrdered, 'Таблица'],
     ['games', Gamepad2, 'Игры'],
   ],
   tournaments: [

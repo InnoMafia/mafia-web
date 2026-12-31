@@ -60,7 +60,7 @@ export function TournamentOverview({
   const place = [x.Country, x.Region, x.City, x.Address]
     .filter(Boolean)
     .join(', ')
-  const series = [x.Series, x.SeriesStage].filter(Boolean).join(' · ')
+  const series = [x.Series, x.SeriesStage].filter(Boolean).join(', ')
   const details = date || place || series || x.Description
   return (
     <div className="deck-layout cup-overview">
@@ -130,7 +130,7 @@ export function TournamentOverview({
                       {s.Name}
                       {s.Final &&
                         s.Name.toLowerCase() !== 'финал' &&
-                        ' · Финал'}
+                        ' (финал)'}
                     </b>
                     <small>
                       {[
@@ -140,7 +140,7 @@ export function TournamentOverview({
                         s.Factor !== 1 && 'Коэффициент ×' + fmt(s.Factor),
                       ]
                         .filter(Boolean)
-                        .join(' · ')}
+                        .join(', ')}
                     </small>
                   </div>
                 </li>
@@ -178,7 +178,7 @@ export function TournamentOverview({
             )}
             {x.Streams.map((v, i) => (
               <ExternalLink key={i} url={v.URL}>
-                День {v.Day} · Стол {v.Table}
+                День {v.Day} Стол {v.Table}
               </ExternalLink>
             ))}
           </Panel>

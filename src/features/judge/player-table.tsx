@@ -292,7 +292,7 @@ export function PlayerTable({
                 status === 'alive'
                   ? undefined
                   : status === 'killed'
-                    ? statusLabels.killed + ' · ночь ' + (shotNight + 1)
+                    ? statusLabels.killed + ', ночь ' + (shotNight + 1)
                     : statusLabels[status]
               const manuallyRemoved = player.status === 'removed'
               const speaking = timer.speaker === id && timerActive
@@ -441,7 +441,7 @@ export function PlayerTable({
                       >
                         {player.bestMove
                           .map((pick) => placeOf(game, pick))
-                          .join(' · ') || 'ЛХ'}
+                          .join(', ') || 'ЛХ'}
                       </Button>
                     </td>
                     {!game.hideRoles && (

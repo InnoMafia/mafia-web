@@ -1,3 +1,4 @@
+import type { Breakdown } from './competition-totals'
 import { client, type GameSummary } from '../games/game-api'
 import type { Directory, Competition } from './api'
 export type Stage = {
@@ -70,6 +71,7 @@ export type Cup = {
   Fixtures: Fixture[]
   Results: Result[]
   TeamResults: Result[]
+  FrozenTotals?: Record<string, Breakdown>
 }
 export type Props = {
   e: Competition

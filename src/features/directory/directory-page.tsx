@@ -31,7 +31,7 @@ import {
 } from '../access/account'
 import { Team, Applications } from '../access/team'
 import { ChevronRight, Gamepad2 } from '@/components/icons'
-import { RatingStandings } from './rating-standings'
+import { CompetitionStandings } from './rating-standings'
 import { AppNav } from '@/components/app-nav'
 import { CreateGameButton } from '../games/create-game-button'
 import type { GameSummary } from '../games/game-api'
@@ -107,8 +107,8 @@ function GamesList({ games, d }: { games: Games; d: Directory }) {
             <b>Игра {g.number}</b>
             <span>
               {e?.name || g.eventName}
-              {g.archived ? ' · В архиве' : ''}
-              {g.round ? ' · Тур ' + g.round + ' · Стол ' + g.table : ''}
+              {g.archived ? ' В архиве' : ''}
+              {g.round ? ' Тур ' + g.round + ' Стол ' + g.table : ''}
             </span>
             <small>{g.outcome ? outcomeLabels[g.outcome] : 'В процессе'}</small>
             <ChevronRight size={16} />
@@ -250,7 +250,12 @@ function ClubPage({ club, d, games }: { club: Club } & Data) {
       ) : inAdmin && !tab ? (
         <div className="account-actions">
           <Editor kind="ratings" clubs={d.clubs} clubId={club.id} />
-          <Editor kind="tournaments" clubs={d.clubs} clubId={club.id} />
+          <Editor
+            kind="tournaments"
+            players={d.players}
+            clubs={d.clubs}
+            clubId={club.id}
+          />
           <a href={base}>Открыть клуб ↗</a>
         </div>
       ) : tab === 'players' || tab === 'tournaments' || tab === 'ratings' ? (
@@ -287,11 +292,7 @@ function CompetitionPage({ e, d, games }: { e: Competition } & Data) {
         actions={actions}
       >
         {!e.closed && can('play') && (
-          <CreateGameButton
-            eventId={e.id}
-            label="Создать игру"
-            className="app-primary"
-          />
+          <CreateGameButton eventId={e.id} label="Создать игру" />
         )}
       </Controls>
       {tab === 'team' ? (
@@ -299,7 +300,7 @@ function CompetitionPage({ e, d, games }: { e: Competition } & Data) {
       ) : tab === 'games' ? (
         <EventGames games={current} closed={e.closed} />
       ) : (
-        <RatingStandings
+        <CompetitionStandings
           event={e}
           players={d.players}
           games={current}
@@ -371,7 +372,7 @@ export default function DirectoryPage() {
   const account = useAccountQuery()
   // These pages use directory data only. Avoid loading the entire game history.
   const needsHistory = inAdmin
-    ? section !== 'news'
+    ? !['shop', 'balances', 'news'].includes(section)
     : !(
         (!key && (section === 'players' || section === 'clubs')) ||
         (section === 'clubs' &&

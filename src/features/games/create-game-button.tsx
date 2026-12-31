@@ -1,24 +1,20 @@
-import { Button } from '@/components/ui/button'
-import { Plus } from '@/components/icons'
+import { CreateButton } from '@/components/create-button'
 import { useState } from 'react'
 import { createSavedGame, judgePath } from './game-api'
 
 export function CreateGameButton({
   label,
   eventId,
-  className,
 }: {
   label: string
   eventId: string
-  className?: string
 }) {
   const [failed, setFailed] = useState(false)
   const [creating, setCreating] = useState(false)
 
   return (
     <div>
-      <Button
-        className={className}
+      <CreateButton
         disabled={creating}
         onClick={async () => {
           setFailed(false)
@@ -33,8 +29,8 @@ export function CreateGameButton({
           }
         }}
       >
-        <Plus size={16} aria-hidden="true" /> {label}
-      </Button>
+        {label}
+      </CreateButton>
       {failed && (
         <p className="mt-1 text-xs text-red-300" role="alert">
           Не удалось создать игру на сервере.

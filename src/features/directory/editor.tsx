@@ -1,3 +1,4 @@
+import { CreateButton } from '@/components/create-button'
 import { AppearanceEditor } from './appearance-editor'
 import type { Appearance } from './appearance-model'
 import { AliasInput } from '@/components/alias-input'
@@ -9,6 +10,7 @@ import {
   site,
 } from '../access/management'
 import { SettingsPage, SaveBar } from './controls'
+import { newTournamentSettings, TournamentFields } from './tournament-fields'
 import { CiOption } from './ci-option'
 import { EventLogo } from './event-logo'
 import { RatingStatus } from './finish'
@@ -17,7 +19,7 @@ import { client } from '../games/game-api'
 import { ImagePicker } from '../access/image-picker'
 import { Avatar, useManagement } from '../access/account'
 import { useRef, useState } from 'react'
-import { Plus, X } from '@/components/icons'
+import { X } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import {
   methods,
@@ -36,11 +38,13 @@ const actions = {
 export function Editor({
   kind,
   clubs,
+  players = [],
   record,
   clubId,
 }: {
   kind: Section
   clubs: Club[]
+  players?: Profile[]
   record?: Club | Profile | Competition
   clubId?: string
 }) {
@@ -56,6 +60,11 @@ export function Editor({
   const [alias, setAlias] = useState(profile?.alias ?? '')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [cup, setCup] = useState(newTournamentSettings)
+  const [selectedClub, setSelectedClub] = useState('')
+  const [session, setSession] = useState(0)
+  const tournament = kind === 'tournaments' && !record
   const player = kind === 'players'
   const u = useManagement()
   const override = inAdmin && (u.admin || (player && site(u, 'profiles')))
@@ -100,6 +109,9 @@ export function Editor({
     event?.clubId ||
     (!player && (clubId || (clubs.length === 1 ? clubs[0].id : undefined)))
   const action = actions[kind]
+  const canPublish =
+    tournament &&
+    clubRight(u, fixedClub || selectedClub || clubs[0].id, 'publish')
   const main = {
     players: 'Профиль',
     clubs: 'О клубе',
@@ -139,8 +151,11 @@ export function Editor({
   const fields = canEdit ? (
     <form
       className="dir-form"
+      key={session}
       hidden={current !== 'main' && current !== 'appearance'}
       onInvalidCapture={(ev) => {
+        const details = (ev.target as HTMLElement).closest('details')
+        if (details) details.open = true
         const el = (ev.target as HTMLElement).closest<HTMLElement>(
           '[data-part]',
         )
@@ -152,7 +167,7 @@ export function Editor({
       }}
       onSubmit={async (ev) => {
         ev.preventDefault()
-        if (busy) return
+        if (busy || loading) return
         setBusy(true)
         setError('')
         try {
@@ -164,6 +179,15 @@ export function Editor({
                 record,
                 override,
                 appearance,
+                !record && !player
+                  ? ev.currentTarget
+                      .querySelector('canvas')
+                      ?.toDataURL('image/jpeg', 0.93)
+                      .split(',')[1]
+                  : undefined,
+                tournament
+                  ? { ...cup, Hidden: canPublish && cup.Hidden }
+                  : undefined,
               )),
           )
         } catch (err) {
@@ -177,6 +201,11 @@ export function Editor({
         data-part="main"
         hidden={!!record && current !== 'main'}
       >
+        {!record && !player && (
+          <div className="identity-image">
+            <ImagePicker inline scope={scope} id="" onLoading={setLoading} />
+          </div>
+        )}
         {record && (
           <div className="identity-image">
             {event ? (
@@ -315,6 +344,11 @@ export function Editor({
               <select
                 name="clubId"
                 required={!player}
+                onChange={
+                  tournament
+                    ? (ev) => setSelectedClub(ev.target.value)
+                    : undefined
+                }
                 defaultValue={
                   record && 'clubId' in record
                     ? record.clubId
@@ -325,7 +359,7 @@ export function Editor({
                 {(!player || u.admin) &&
                   clubs.map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.name} · @{c.alias}
+                      {c.name} @{c.alias}
                     </option>
                   ))}
               </select>
@@ -357,14 +391,34 @@ export function Editor({
           change={setAppearance}
         />
       )}
-      {kind === 'tournaments' && !record && <CiOption enabled={false} />}
-      {error && <p role="alert">{error}</p>}
+      {tournament && (
+        <>
+          <TournamentFields
+            x={cup}
+            set={setCup}
+            players={players}
+            canPublish={canPublish}
+          />
+          <details className="create-streams">
+            <summary>Трансляции</summary>
+            <TournamentFields x={cup} set={setCup} streams />
+          </details>
+        </>
+      )}
+      {record && error && <p role="alert">{error}</p>}
       {record ? (
         <SaveBar to={to} busy={busy} />
       ) : (
-        <Button type="submit" className="app-primary" disabled={busy}>
-          {action}
-        </Button>
+        <div className="create-save">
+          {error && <p role="alert">{error}</p>}
+          <Button
+            type="submit"
+            className="app-primary"
+            disabled={busy || loading}
+          >
+            {action}
+          </Button>
+        </div>
       )}
     </form>
   ) : null
@@ -397,22 +451,28 @@ export function Editor({
     )
   return (
     <>
-      <Button
-        className="app-primary"
+      <CreateButton
+        aria-label={action}
         onClick={() => {
-          dialog.current?.querySelector('form')?.reset()
+          if (dialog.current) dialog.current.scrollTop = 0
           dialog.current?.showModal()
         }}
       >
-        <Plus />
-        <span>{action}</span>
-      </Button>
+        {action}
+      </CreateButton>
       <dialog
         ref={dialog}
         className="dir-dialog"
+        data-create={kind}
+        onCancel={(ev) => {
+          if (busy || loading) ev.preventDefault()
+        }}
         aria-label={action}
         onClose={() => {
           setAlias('')
+          setSelectedClub('')
+          setSession((v) => v + 1)
+          setCup(newTournamentSettings())
           setError('')
         }}
       >
@@ -421,10 +481,10 @@ export function Editor({
           <button
             type="button"
             aria-label="Закрыть"
-            disabled={busy}
+            disabled={busy || loading}
             onClick={() => dialog.current?.close()}
           >
-            <X size={20} />
+            <X size={20} weight="bold" />
           </button>
         </div>
         {fields}

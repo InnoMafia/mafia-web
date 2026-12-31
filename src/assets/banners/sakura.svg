@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3000" height="300" viewBox="-1260 0 1800 180">
+ <defs>
+  <radialGradient id="sky" cx=".91" cy=".61" r=".62"><stop stop-color="#fdaaca"/><stop offset=".42" stop-color="#b64a77"/><stop offset="1" stop-color="#391b31"/></radialGradient>
+  <g id="flower" fill="#ffd6e6"><path d="M0 0Q-10-13 0-15Q10-13 0 0Q10-13 15-5Q17 5 0 0Q17 5 9 12Q0 17 0 0Q0 17-9 12Q-17 5 0 0Q-17 5-15-5Q-10-13 0 0"/><circle r="3" fill="#bd4573"/></g>
+  <g id="branch"><use href="#flower" transform="scale(.7)"/><use href="#flower" transform="translate(15 -7) scale(.5)"/><use href="#flower" transform="translate(21 6) scale(.4)"/></g>
+ </defs>
+ <path fill="url(#sky)" d="M-1260 0H540V180H-1260Z"/>
+ <circle fill="#ffd7d9" cx="351" cy="90" r="42"/>
+
+ <path fill="#b76384" opacity=".34" d="M-1260 83l170-31 125 23 182-37 143 37 31-4 148 28 117-43 50 14 95-22 115 24L87 41l90 50 124 25 239-61V180H-1260Z"/>
+ <path fill="#ffcfd4" opacity=".24" d="M-966 66q160-9 204-1l38 3-99 4ZM-404 43l158-4 92 4-151 3ZM-32 58l120-5 80 6-84 3Z"/>
+ <path fill="#7a345d" d="M-1260 48L-1155 81-1090 64-937 103-841 61-756 93-593 72-527 85-423 58-282 96-161 59-70 93 0 87l134-31 125 70 157-35 124 43v46H-1260Z"/>
+ <path fill="#52203e" d="M-1260 127Q-1140 69-1002 110T-742 105T-520 111T-270 108Q-166 164 0 113Q170 61 295 135T540 114V180H-1260Z"/>
+ <path fill="#301529" d="M-1260 92Q-1096 168-966 140T-703 148Q-596 169-411 117T-89 142Q-44 157 39 166Q154 122 250 155T540 112V180H-1260Z"/>
+ <path fill="#1b0d1d" opacity=".92" d="M-1252 0h92l88 24 61 4 22-13-15 17-70-1-76-17-87 52-23-8V0Z"/>
+ <use href="#branch" x="-1090" y="24"/><use href="#branch" x="-1030" y="30"/>
+ <path fill="#ffccd7" opacity=".73" d="M-505 76q12-4 6 6-8 0-6-6m83-50q12-1 5 5-7 0-5-5m178 61q8-2 4 5-6 0-4-5m240-54q10-2 5 6-7 0-5-6m78 75q8-1 3 6-5-1-3-6m168-42q8-2 4 5-6 0-4-5"/>
+ <path fill="#321321" d="M540 45l-45 18-21-19-46-5-34 12 31-16 45 2-20-20-31-8 35 6 44 37 42-29zM520 42l-12-32-17-10 20 7 16 33M495 53l-27 19-25 6 24-9 21-18"/>
+ <use href="#branch" x="419" y="37"/><use href="#branch" transform="translate(452 16) rotate(35)"/><use href="#branch" x="477" y="41"/><use href="#branch" transform="translate(468 70) rotate(160)"/><use href="#branch" transform="translate(507 18) rotate(-35)"/><use href="#flower" x="529" y="46"/>
+ <path fill="#ffd3df" d="M408 78q10-2 6 7-9-3-6-7m-28 41q9-2 5 5-7 0-5-5m24-89q7 0 3 6-6 0-3-6m95 77q11-5 6 4-6 4-6-4m-69 27q6-9 9 1-7 5-9-1"/>
+</svg>

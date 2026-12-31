@@ -128,7 +128,7 @@ function FilterGroup({
           aria-expanded={expanded}
           onClick={() => setExpanded(!expanded)}
         >
-          {expanded ? 'Свернуть' : 'Показать все · ' + choices.length}
+          {expanded ? 'Свернуть' : 'Показать все ' + choices.length}
         </button>
       )}
     </fieldset>
@@ -276,7 +276,7 @@ export function CatalogFilters({
                   sheet.current?.close()
                 }}
               >
-                Показать · {count}
+                Показать {count}
               </button>
             </footer>
           </div>
